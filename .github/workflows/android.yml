@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  build-apk:
+  validate-and-build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -15,10 +15,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Install dependencies
         run: npm install
-      - name: Build web app
+      - name: Unit tests
+        run: npm test
+      - name: Build web bundle
         run: npm run build
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -27,13 +28,18 @@ jobs:
           java-version: 21
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-      - name: Generate Android project and sync
+      - name: Generate and sync Android project
         run: |
           npx cap add android
           npx cap sync android
-      - name: Build debug APK
+      - name: Assemble APK
         run: cd android && ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Verify APK signature and size
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          apksigner verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
           name: TR-BOOK-debug-apk
