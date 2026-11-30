@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Users, FileText, Settings, ChevronRight,
   Wallet, Download, Share2, X, Check, Languages, LockKeyhole, Fingerprint, Trash2,
-  Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, Eye, EyeOff, AlertCircle
+  Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, BookOpen, AlertCircle
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
@@ -25,7 +25,13 @@ const readPlain = () => {
     return normalizePeople(Array.isArray(value) ? value : []);
   } catch { return []; }
 };
-const bytesToBase64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const bytesToBase64 = (bytes) => {
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < data.length; i += chunkSize) binary += String.fromCharCode(...data.subarray(i, i + chunkSize));
+  return btoa(binary);
+};
 const base64ToBytes = (value) => Uint8Array.from(atob(value), c => c.charCodeAt(0));
 async function deriveEncryptionKey(pin, salt) {
   const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
@@ -83,6 +89,7 @@ export default function App() {
   const [proof, setProof] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [proofPreview, setProofPreview] = useState(null);
 
   const totals = useMemo(() => totalsFor(people), [people]);
   const filtered = people.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || (p.phone || '').includes(query));
@@ -110,12 +117,19 @@ export default function App() {
 
   async function persist(next) {
     const normalized = normalizePeople(next);
-    setPeople(normalized);
-    if (lockConfig && sessionKey) {
-      localStorage.setItem(ENCRYPTED_KEY, await encryptData(sessionKey, normalized));
-    } else if (!lockConfig) {
-      localStorage.setItem(DATA_KEY, JSON.stringify(normalized));
-      localStorage.removeItem(LEGACY_KEY);
+    try {
+      if (lockConfig) {
+        if (!sessionKey) throw new Error('Locked data has no active encryption key');
+        localStorage.setItem(ENCRYPTED_KEY, await encryptData(sessionKey, normalized));
+      } else {
+        localStorage.setItem(DATA_KEY, JSON.stringify(normalized));
+        localStorage.removeItem(LEGACY_KEY);
+      }
+      setPeople(normalized);
+      return true;
+    } catch {
+      setNotice(text('డేటా సేవ్ కాలేదు. స్టోరేజ్ ఖాళీ ఉందో చూడండి.','Could not save data. Check available storage.'));
+      return false;
     }
   }
 
@@ -132,11 +146,11 @@ export default function App() {
     if (!name.trim()) return;
     if (editPerson) {
       const updated = people.map(p => p.id === editPerson.id ? { ...p, name: name.trim(), phone: phone.trim() } : p);
-      await persist(updated);
+      if (!await persist(updated)) return;
       setActive(updated.find(p => p.id === editPerson.id) || null);
     } else {
       const p = { id: crypto.randomUUID(), name: name.trim(), phone: phone.trim(), history: [] };
-      await persist([p, ...people]);
+      if (!await persist([p, ...people])) return;
       openPerson(p);
     }
     setName(''); setPhone(''); setEditPerson(null); setModal('');
@@ -144,7 +158,7 @@ export default function App() {
 
   async function deletePerson(p) {
     if (!confirm(text('ఈ ఖాతా మరియు లావాదేవీలు తొలగించాలా?','Delete this account and all its transactions?'))) return;
-    await persist(people.filter(item => item.id !== p.id));
+    if (!await persist(people.filter(item => item.id !== p.id))) return;
     setActive(null); setTab('home');
   }
 
@@ -161,7 +175,7 @@ export default function App() {
     }
     const tx = { id: crypto.randomUUID(), type, amount: value, date: new Date().toISOString(), note: note.trim(), proof };
     const updated = people.map(p => p.id === target ? { ...p, history: [tx, ...(p.history || [])] } : p);
-    await persist(updated);
+    if (!await persist(updated)) return;
     setActive(updated.find(p => p.id === target));
     setAmount(''); setNote(''); setProof(null); setModal('');
   }
@@ -169,7 +183,7 @@ export default function App() {
   async function removeTransaction(person, tx) {
     if (!confirm(text('ఈ లావాదేవీ తొలగించాలా?','Delete this transaction?'))) return;
     const updated = people.map(p => p.id === person.id ? { ...p, history: p.history.filter(item => item.id !== tx.id) } : p);
-    await persist(updated);
+    if (!await persist(updated)) return;
     setActive(updated.find(p => p.id === person.id));
   }
 
@@ -205,7 +219,7 @@ export default function App() {
     try {
       const value = JSON.parse(await file.text());
       if (!isValidBackup(value)) throw new Error('backup validation');
-      await persist(normalizePeople(value.people));
+      if (!await persist(normalizePeople(value.people))) return;
       setNotice(text('బ్యాకప్ విజయవంతంగా రీస్టోర్ అయింది','Backup restored successfully'));
     } catch {
       setNotice(text('ఈ బ్యాకప్ ఫైల్ సరైనది కాదు','Invalid backup file'));
@@ -275,8 +289,26 @@ export default function App() {
   }
 
   async function shareWhatsApp(person) {
-    const url = `https://wa.me/?text=${encodeURIComponent(statementText(person))}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const message = statementText(person);
+    if (native) {
+      await Share.share({ title: `TR BOOK statement — ${person.name}`, text: message, dialogTitle: text('WhatsApp లేదా ఇతర యాప్ ద్వారా షేర్ చేయండి','Share with WhatsApp or another app') });
+      return;
+    }
+    const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!opened) window.location.href = url;
+  }
+
+  async function shareProof(proofFile) {
+    if (!proofFile?.dataUrl) return;
+    if (native) {
+      const data = proofFile.dataUrl.split(',')[1] || '';
+      const fileName = `TR-BOOK-proof-${Date.now()}-${proofFile.name.replace(/[^a-z0-9._-]/gi,'_')}`;
+      const file = await Filesystem.writeFile({ path: fileName, data, directory: Directory.Cache });
+      await Share.share({ title: proofFile.name, files: [file.uri], dialogTitle: text('ప్రూఫ్ షేర్ చేయండి','Share proof') });
+    } else {
+      const a = document.createElement('a'); a.href = proofFile.dataUrl; a.download = proofFile.name; a.click();
+    }
   }
   function shareEmail(person) {
     const subject = encodeURIComponent(`TR BOOK account statement - ${person.name}`);
@@ -375,11 +407,12 @@ export default function App() {
       <div className="sectionTitle"><h2>{text('ఖాతాలు','Accounts')} <span>{people.length}</span></h2><button className="textbtn" onClick={()=>showPersonModal()}>{text('జోడించు +','Add +')}</button></div><div className="search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={text('పేరు లేదా నంబర్ వెతకండి','Search name or number')}/></div>
       <div className="people">{filtered.map(p=><div className="person" key={p.id}><button className="personMain" onClick={()=>openPerson(p)}><div className="avatar">{p.name.slice(0,1).toUpperCase()}</div><div className="personText"><b>{p.name}</b><small>{p.phone||text('లావాదేవీలు చూడండి','View ledger')}</small></div><div className="personBal"><b className={balance(p)>=0?'due':'credit'}>₹{formatMoney(Math.abs(balance(p)))}</b><small>{balance(p)>=0?text('బాకీ ఉంది','Due'):text('అడ్వాన్స్','Advance')}</small></div><ChevronRight size={18} className="chev"/></button><button className="personMenu" title={text('సవరించు','Edit')} onClick={()=>showPersonModal(p)}><Pencil size={16}/></button></div>)}{filtered.length===0&&<div className="empty">{text('ఖాతాలు లేవు','No accounts yet')}</div>}</div>
     </>}
-    {tab==='ledger'&&current&&<><div className="ledgerHead"><button className="back" onClick={()=>{setActive(null);setTab('home')}}>‹</button><div className="avatar large">{current.name.slice(0,1)}</div><h2>{current.name}</h2>{current.phone&&<p>{current.phone}</p>}<div className="ledgerBalance"><small>{text('ప్రస్తుత బ్యాలెన్స్','Current balance')}</small><strong>₹{formatMoney(Math.abs(balance(current)))}</strong><span>{balance(current)>=0?text('మీరు ఇవ్వాలి','Due from person'):text('మీకు రావాలి','Advance')}</span></div><div className="editPersonLine"><button onClick={()=>showPersonModal(current)}><Pencil size={15}/>{text('ఖాతా వివరాలు సవరించు','Edit account')}</button><button onClick={()=>deletePerson(current)}><Trash2 size={15}/>{text('ఖాతా తొలగించు','Delete account')}</button></div></div><div className="ledgerActions"><button onClick={()=>startTransaction('given',current.id)}><ArrowUpRight/>{text('ఇచ్చాను','Gave')}</button><button onClick={()=>startTransaction('received',current.id)}><ArrowDownLeft/>{text('వచ్చాయి','Received')}</button><button onClick={()=>makePdf(current)}><FileText/>{text('PDF','PDF')}</button></div><div className="shareActions"><button onClick={()=>shareWhatsApp(current)}><MessageCircle size={18}/>{text('WhatsApp','WhatsApp')}</button><button onClick={()=>shareEmail(current)}><Mail size={18}/>{text('Email','Email')}</button><button onClick={()=>makePdf(current,true)}><Share2 size={18}/>{text('PDF Share','Share PDF')}</button></div><div className="sectionTitle"><h2>{text('లావాదేవీలు','Transactions')} <span>{current.history.length}</span></h2></div><div className="history">{current.history.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(tx=><div className="tx" key={tx.id}><div className={'txicon '+tx.type}>{tx.type==='given'?<ArrowUpRight/>:<ArrowDownLeft/>}</div><div className="txdetail"><b>{tx.note||(tx.type==='given'?text('ఇచ్చారు','Given'):text('తిరిగి ఇచ్చారు','Received'))}</b><small>{dateText(tx.date)}{tx.proof?' • 📎 '+tx.proof.name:''}</small>{tx.proof&&<button className="proofLink" onClick={()=>window.open(tx.proof.dataUrl,'_blank')}><Paperclip size={13}/>{text('ప్రూఫ్ చూడండి','View proof')}</button>}</div><b className={tx.type==='given'?'due':'credit'}>{tx.type==='given'?'+':'−'}₹{formatMoney(tx.amount)}</b><button className="deleteTx" title={text('తొలగించు','Delete')} onClick={()=>removeTransaction(current,tx)}><Trash2 size={15}/></button></div>)}{current.history.length===0&&<div className="empty">{text('లావాదేవీలు ఇంకా లేవు','No transactions yet')}</div>}</div></>}
+    {tab==='ledger'&&current&&<><div className="ledgerHead"><button className="back" onClick={()=>{setActive(null);setTab('home')}}>‹</button><div className="avatar large">{current.name.slice(0,1)}</div><h2>{current.name}</h2>{current.phone&&<p>{current.phone}</p>}<div className="ledgerBalance"><small>{text('ప్రస్తుత బ్యాలెన్స్','Current balance')}</small><strong>₹{formatMoney(Math.abs(balance(current)))}</strong><span>{balance(current)>=0?text('మీరు ఇవ్వాలి','Due from person'):text('మీకు రావాలి','Advance')}</span></div><div className="editPersonLine"><button onClick={()=>showPersonModal(current)}><Pencil size={15}/>{text('ఖాతా వివరాలు సవరించు','Edit account')}</button><button onClick={()=>deletePerson(current)}><Trash2 size={15}/>{text('ఖాతా తొలగించు','Delete account')}</button></div></div><div className="ledgerActions"><button onClick={()=>startTransaction('given',current.id)}><ArrowUpRight/>{text('ఇచ్చాను','Gave')}</button><button onClick={()=>startTransaction('received',current.id)}><ArrowDownLeft/>{text('వచ్చాయి','Received')}</button><button onClick={()=>makePdf(current)}><FileText/>{text('PDF','PDF')}</button></div><div className="shareActions"><button onClick={()=>shareWhatsApp(current)}><MessageCircle size={18}/>{text('WhatsApp','WhatsApp')}</button><button onClick={()=>shareEmail(current)}><Mail size={18}/>{text('Email','Email')}</button><button onClick={()=>makePdf(current,true)}><Share2 size={18}/>{text('PDF Share','Share PDF')}</button></div><div className="sectionTitle"><h2>{text('లావాదేవీలు','Transactions')} <span>{current.history.length}</span></h2></div><div className="history">{current.history.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(tx=><div className="tx" key={tx.id}><div className={'txicon '+tx.type}>{tx.type==='given'?<ArrowUpRight/>:<ArrowDownLeft/>}</div><div className="txdetail"><b>{tx.note||(tx.type==='given'?text('ఇచ్చారు','Given'):text('తిరిగి ఇచ్చారు','Received'))}</b><small>{dateText(tx.date)}{tx.proof?' • 📎 '+tx.proof.name:''}</small>{tx.proof&&<button className="proofLink" onClick={()=>setProofPreview(tx.proof)}><Paperclip size={13}/>{text('ప్రూఫ్ చూడండి','View proof')}</button>}</div><b className={tx.type==='given'?'due':'credit'}>{tx.type==='given'?'+':'−'}₹{formatMoney(tx.amount)}</b><button className="deleteTx" title={text('తొలగించు','Delete')} onClick={()=>removeTransaction(current,tx)}><Trash2 size={15}/></button></div>)}{current.history.length===0&&<div className="empty">{text('లావాదేవీలు ఇంకా లేవు','No transactions yet')}</div>}</div></>}
     {tab==='settings'&&<div className="settings"><h2>{text('సెట్టింగ్స్','Settings')}</h2><div className="settingrow" onClick={()=>setLang(lang==='te'?'en':'te')}><Languages/><div><b>{text('భాష','Language')}</b><small>{lang==='te'?'తెలుగు':'English'}</small></div><ChevronRight/></div><div className="settingrow"><ShieldCheck/><div><b>{text('స్థానిక డేటా రక్షణ','Local data protection')}</b><small>{lockConfig?text('AES-GCM encrypted • PIN lock active','AES-GCM encrypted • PIN lock enabled'):text('ఈ డివైస్‌లో మాత్రమే సేవ్ అవుతుంది','Stored on this device only')}</small></div></div><div className="settingrow" onClick={()=>{setPinError('');setPinCurrent('');setPinNew('');setPinConfirm('');setLockModal(true)}}><LockKeyhole/><div><b>{lockConfig?text('PIN మార్చు / Lock తొలగించు','Change PIN / Disable lock'):text('PIN Lock ప్రారంభించు','Set PIN lock')}</b><small>{text('4–8 అంకెల PIN','4–8 digit PIN')}</small></div><ChevronRight/></div>{lockConfig&&<div className="settingrow" onClick={toggleBiometric}><Fingerprint/><div><b>{text('Fingerprint Unlock','Fingerprint unlock')}</b><small>{lockConfig.biometric?text('ఆన్ — ట్యాప్ చేసి ఆఫ్ చేయండి','Enabled — tap to disable'):text('అందుబాటులో ఉంటే enable చేయండి','Enable if available')}</small></div><span className={'switch '+(lockConfig.biometric?'on':'')}></span></div>}<div className="settingrow" onClick={exportBackup}><Download/><div><b>{text('బ్యాకప్ ఎగుమతి','Export backup')}</b><small>{text('JSON — లావాదేవీలు, ప్రూఫ్ ఫైళ్లు','JSON — ledger and proof attachments')}</small></div><ChevronRight/></div><div className="settingrow" onClick={()=>document.getElementById('restore').click()}><Share2/><div><b>{text('బ్యాకప్ రీస్టోర్','Restore backup')}</b><small>{text('JSON ఫైల్ నుండి','Import JSON backup')}</small></div><ChevronRight/><input id="restore" type="file" hidden accept=".json,application/json" onChange={e=>{restoreBackup(e.target.files?.[0]);e.target.value='';}}/></div><div className="settingrow"><BookOpen/><div><b>TR BOOK</b><small>Version 0.1 • Local-only • Cloud sync not enabled</small></div></div></div>}
     <nav className="bottom"><button className={tab==='home'?'selected':''} onClick={()=>{setTab('home');setActive(null)}}><Users/><span>{text('ఖాతాలు','Accounts')}</span></button><button onClick={()=>showPersonModal()}><Plus/><span>{text('జోడించు','Add')}</span></button><button className={tab==='settings'?'selected':''} onClick={()=>setTab('settings')}><Settings/><span>{text('సెట్టింగ్స్','Settings')}</span></button></nav>
     {modal&&<div className="overlay" onClick={()=>setModal('')}><div className="sheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{modal==='person'?(editPerson?text('ఖాతా సవరించు','Edit account'):text('కొత్త ఖాతా','New account')):text(type==='given'?'మీరు ఇచ్చారు':'మీకు వచ్చాయి',type==='given'?'You gave':'You received')}</h3><button onClick={()=>setModal('')}><X/></button></div>{modal==='person'?<><label>{text('పేరు','Name')}</label><input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder={text('పేరు నమోదు చేయండి','Enter name')}/><label>{text('ఫోన్ (ఐచ్చికం)','Phone (optional)')}</label><input className="field" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number"/><button className="primary" onClick={savePerson}><Check/>{editPerson?text('సేవ్ చేయి','Save changes'):text('ఖాతా సృష్టించు','Create account')}</button></>:<><div className="typeSwitch"><button className={type==='given'?'on':''} onClick={()=>setType('given')}>{text('ఇచ్చాను','Gave')}</button><button className={type==='received'?'on':''} onClick={()=>setType('received')}>{text('వచ్చాయి','Received')}</button></div>{!current&&<><label>{text('ఖాతా','Account')}</label><select className="field" value={txnTarget} onChange={e=>setTxnTarget(e.target.value)}><option value="">{text('ఖాతా ఎంచుకోండి','Select account')}</option>{people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}<label>{text('మొత్తం','Amount')}</label><input className="field amount" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="₹ 0"/><label>{text('వివరాలు (ఐచ్చికం)','Note (optional)')}</label><input className="field" value={note} onChange={e=>setNote(e.target.value)} placeholder={text('వివరాలు నమోదు చేయండి','Add a note')}/><label>{text('ప్రూఫ్ (ఐచ్చికం, 700 KB వరకు)','Proof (optional, up to 700 KB)')}</label><label className="filePick"><Paperclip size={17}/>{proof?proof.name:text('ఫైల్ ఎంచుకోండి','Choose file')}<input type="file" hidden accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>handleProof(e.target.files?.[0])}/></label>{proof&&<button className="removeProof" onClick={()=>setProof(null)}>{text('ప్రూఫ్ తొలగించు','Remove proof')}</button>}<button className="primary" onClick={addTransaction}><Check/>{text('సేవ్ చేయి','Save transaction')}</button></>}</div></div>}
     {lockModal&&<div className="overlay" onClick={()=>setLockModal(false)}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{lockConfig?text('PIN మార్చడం / Lock తొలగించడం','Change PIN / Disable lock'):text('PIN Lock సెటప్','Set up PIN lock')}</h3><button onClick={()=>setLockModal(false)}><X/></button></div>{lockConfig&&<><label>{text('ప్రస్తుత PIN','Current PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinCurrent} onChange={e=>setPinCurrent(e.target.value.replace(/\D/g,''))}/></>}<label>{text('కొత్త PIN','New PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinNew} onChange={e=>setPinNew(e.target.value.replace(/\D/g,''))}/><label>{text('PIN మళ్లీ నమోదు చేయండి','Confirm PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinConfirm} onChange={e=>setPinConfirm(e.target.value.replace(/\D/g,''))}/>{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}<button className="primary" onClick={setupOrChangePin}><LockKeyhole/>{text('PIN సేవ్ చేయి','Save PIN')}</button>{lockConfig&&<button className="dangerButton" onClick={disableLock}>{text('PIN Lock తొలగించు','Disable PIN lock')}</button>}<p className="lockNote">{text('PIN ద్వారా మీ లెడ్జర్ AES-GCM encryption తో రక్షించబడుతుంది. PIN మర్చిపోతే బ్యాకప్ నుండి మాత్రమే డేటా రీస్టోర్ చేయగలరు.','The ledger is AES-GCM encrypted with your PIN. If you forget it, restore data from a backup.')}</p></div></div>}
+    {proofPreview&&<div className="overlay proofOverlay" onClick={()=>setProofPreview(null)}><div className="proofViewer" onClick={e=>e.stopPropagation()}><div className="proofViewerHead"><b>{proofPreview.name}</b><button onClick={()=>setProofPreview(null)}><X size={18}/></button></div>{proofPreview.mime?.startsWith('image/')?<img src={proofPreview.dataUrl} alt={proofPreview.name}/>:<iframe title={proofPreview.name} src={proofPreview.dataUrl}/>}<button className="secondary" onClick={()=>shareProof(proofPreview)}><Share2 size={17}/>{text('ప్రూఫ్ షేర్ / సేవ్','Share or save proof')}</button></div></div>}
     {notice&&<div className="toast" onClick={()=>setNotice('')}>{notice}<button><X size={16}/></button></div>}
   </div>;
 }
