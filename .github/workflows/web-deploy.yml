@@ -34,6 +34,8 @@ jobs:
             audit-after.json
             package-lock.json
           retention-days: 30
+      - name: Enforce high-severity dependency audit
+        run: npm audit --audit-level=high
       - name: Validate
         run: |
           npm run lint
