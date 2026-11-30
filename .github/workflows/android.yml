@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: tr-book-android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate-and-build:
     runs-on: ubuntu-latest
