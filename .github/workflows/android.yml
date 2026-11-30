@@ -36,10 +36,26 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-      - name: Generate and sync Android project
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Harden Android app manifest
         run: |
-          npx cap add android
-          npx cap sync android
+          python3 - <<'PY'
+          import re
+          path = "android/app/src/main/AndroidManifest.xml"
+          content = open(path, encoding="utf-8").read()
+          match = re.search(r"<application\\b[^>]*>", content)
+          if not match:
+              raise SystemExit("Android application manifest tag not found")
+          tag = match.group(0)
+          tag = re.sub(r'\\sandroid:allowBackup="[^"]*"', "", tag)
+          tag = re.sub(r'\\sandroid:usesCleartextTraffic="[^"]*"', "", tag)
+          tag = tag[:-1] + ' android:allowBackup="false" android:usesCleartextTraffic="false">'
+          content = content[:match.start()] + tag + content[match.end():]
+          open(path, "w", encoding="utf-8").write(content)
+          PY
+      - name: Sync Capacitor Android
+        run: npx cap sync android
       - name: Assemble APK
         run: cd android && ./gradlew assembleDebug
       - name: Verify APK signature and size
