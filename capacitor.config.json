@@ -1,0 +1,6 @@
+{
+  "appId": "com.trbook.app",
+  "appName": "TR BOOK",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
