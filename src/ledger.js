@@ -1,3 +1,6 @@
+export function balanceSignFor(value) {
+  return Number(value) < 0 ? '-' : '';
+}
 export function balanceFor(history = []) {
   return history.reduce((balance, tx) => balance + (tx.type === 'given' ? Number(tx.amount || 0) : -Number(tx.amount || 0)), 0);
 }
