@@ -26,7 +26,7 @@ This repository is private. GitHub Pages for private repositories requires a sup
 
 ## Development
 ```bash
-npm install
+npm ci
 npm test
 npm run build
 npm run dev
