@@ -1,5 +1,5 @@
 import React,{useMemo,useState}from'react';import{Search,Plus,ArrowDownLeft,ArrowUpRight,BookOpen,Users,FileText,Settings,MoreVertical,Phone,ChevronRight,Wallet,Download,Share2,X,Check,Languages}from'lucide-react';
-const seed=[{id:'1',name:'Sample Customer',phone:'',balance:1250,history:[{id:'a',type:'received',amount:500,date:new Date().toISOString(),note:'Sample received'},{id:'b',type:'given',amount:1750,date:new Date().toISOString(),note:'Sample given'}]}];
+const seed=[];
 const load=()=>{try{return JSON.parse(localStorage.getItem('trbook-data'))||seed}catch{return seed}};
 export default function App(){const[people,setPeople]=useState(load);const[query,setQuery]=useState('');const[lang,setLang]=useState('te');const[active,setActive]=useState(null);const[modal,setModal]=useState('');const[name,setName]=useState('');const[phone,setPhone]=useState('');const[amount,setAmount]=useState('');const[note,setNote]=useState('');const[type,setType]=useState('given');const[tab,setTab]=useState('home');
 const t=(te,en)=>lang==='te'?te:en;const save=(next)=>{setPeople(next);localStorage.setItem('trbook-data',JSON.stringify(next))};
