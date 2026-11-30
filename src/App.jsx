@@ -9,7 +9,6 @@ import { App as CapApp } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
-import { jsPDF } from 'jspdf';
 import { balanceFor, totalsFor, isValidBackup, normalizePeople } from './ledger.js';
 
 const DATA_KEY = 'trbook-data-v2';
@@ -241,6 +240,7 @@ export default function App() {
   }
 
   async function makePdf(person, shareFile = false) {
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const rows = (person.history || []).slice().sort((a,b) => new Date(a.date) - new Date(b.date));
     const due = balance(person);
