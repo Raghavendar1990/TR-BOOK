@@ -13,6 +13,17 @@ A mobile-first personal ledger with a Khatabook-inspired flow (original implemen
 - Optional Android fingerprint authentication for app re-entry while the current session key is available
 - Android debug APK build via GitHub Actions
 
+
+## Web deployment (GitHub Pages)
+
+The Web build is ready to deploy, but GitHub Pages must be enabled once in repository settings:
+
+1. Open **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Push to `main` or rerun **TR BOOK Web Deploy**.
+
+This repository is private. GitHub Pages for private repositories requires a supported paid GitHub plan (Pro, Team, or Enterprise); on GitHub Free, Pages requires a public repository. Do not make this source repository public merely to enable hosting. The deployed Pages website itself is public by default. TR BOOK stores ledger data locally in the browser/device and does not use cloud sync.
+
 ## Development
 ```bash
 npm install
