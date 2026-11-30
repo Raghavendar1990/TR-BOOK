@@ -42,9 +42,12 @@ jobs:
         run: cd android && ./gradlew assembleDebug
       - name: Verify APK signature and size
         run: |
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
-          apksigner verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
-          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          ls -lh "$APK"
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
