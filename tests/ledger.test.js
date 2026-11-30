@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { balanceFor, totalsFor, isValidBackup, normalizePeople } from '../src/ledger.js';
+import { balanceFor, balanceSignFor, totalsFor, isValidBackup, normalizePeople } from '../src/ledger.js';
 describe('ledger calculations', () => {
+  it('keeps advance balances visibly negative in statements', () => {
+    expect(balanceSignFor(45)).toBe('');
+    expect(balanceSignFor(0)).toBe('');
+    expect(balanceSignFor(-45)).toBe('-');
+  });
   it('calculates due as given minus received', () => {
     expect(balanceFor([{ type: 'given', amount: 100 }, { type: 'received', amount: 35 }])).toBe(65);
   });
