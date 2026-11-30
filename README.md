@@ -22,6 +22,8 @@ The Web build is ready to deploy, but GitHub Pages must be enabled once in repos
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. Push to `main` or rerun **TR BOOK Web Deploy**.
 
+If you want the workflow to enable Pages automatically, add a repository secret named `PAGES_ENABLEMENT_TOKEN` containing a GitHub token with repository administration and Pages write permissions. The workflow uses it only for Pages setup; it never prints the token. This is optional—manual setup above is sufficient when Pages is already enabled. A private repository still requires a supported paid plan, and the hosted Pages site is public.
+
 This repository is private. GitHub Pages for private repositories requires a supported paid GitHub plan (Pro, Team, or Enterprise); on GitHub Free, Pages requires a public repository. Do not make this source repository public merely to enable hosting. The deployed Pages website itself is public by default. TR BOOK stores ledger data locally in the browser/device and does not use cloud sync.
 
 ## Development
