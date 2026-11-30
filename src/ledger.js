@@ -10,10 +10,21 @@ export function totalsFor(people = []) {
     return totals;
   }, { given: 0, received: 0 });
 }
+const allowedProofTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+const maxProofDataUrlLength = 960_000;
+function isValidProof(proof) {
+  if (proof == null) return true;
+  if (typeof proof !== 'object' || typeof proof.name !== 'string' || proof.name.length > 255 ||
+      !allowedProofTypes.has(proof.mime) || typeof proof.dataUrl !== 'string' ||
+      proof.dataUrl.length > maxProofDataUrlLength) return false;
+  const prefix = 'data:' + proof.mime + ';base64,';
+  if (!proof.dataUrl.startsWith(prefix)) return false;
+  return /^[A-Za-z0-9+/]*={0,2}$/.test(proof.dataUrl.slice(prefix.length));
+}
 export function isValidBackup(value) {
   return Boolean(value && typeof value === 'object' && Array.isArray(value.people) && value.people.every(p =>
-    p && typeof p.id === 'string' && typeof p.name === 'string' && Array.isArray(p.history) &&
-    p.history.every(tx => tx && (tx.type === 'given' || tx.type === 'received') && Number.isFinite(Number(tx.amount)) && Number(tx.amount) > 0)
+    p && typeof p.id === 'string' && typeof p.name === 'string' && p.name.trim().length > 0 && Array.isArray(p.history) &&
+    p.history.every(tx => tx && (tx.type === 'given' || tx.type === 'received') && Number.isFinite(Number(tx.amount)) && Number(tx.amount) > 0 && isValidProof(tx.proof))
   ));
 }
 export function normalizePeople(list = []) {
