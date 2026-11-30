@@ -29,8 +29,10 @@ jobs:
         run: |
           npm run lint
           npm test
-      - name: Build
+      - name: Build for GitHub Pages project path
         run: npm run build
+        env:
+          VITE_BASE_PATH: /TR-BOOK/
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
