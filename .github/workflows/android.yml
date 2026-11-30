@@ -17,6 +17,20 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Audit and attempt compatible dependency fixes
+        run: |
+          npm audit --json > audit-before.json || true
+          npm audit fix || true
+          npm audit --json > audit-after.json || true
+      - name: Upload dependency audit and generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: TR-BOOK-android-dependency-audit
+          path: |
+            audit-before.json
+            audit-after.json
+            package-lock.json
+          retention-days: 30
       - name: Static lint
         run: npm run lint
       - name: Unit tests
