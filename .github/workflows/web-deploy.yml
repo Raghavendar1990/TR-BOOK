@@ -68,6 +68,9 @@ jobs:
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
+        with:
+          token: ${{ secrets.PAGES_ENABLEMENT_TOKEN || github.token }}
+          enablement: ${{ secrets.PAGES_ENABLEMENT_TOKEN != '' }}
         continue-on-error: true
       - name: Report required one-time Pages setup
         if: steps.pages.outcome != 'success'
