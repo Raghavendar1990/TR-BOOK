@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "android": "cap sync android"
+    "android": "cap sync android",
+    "lint": "eslint src tests"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^9.1.2",
@@ -27,6 +28,9 @@
     "@capacitor/cli": "^7.4.0",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.0",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^16.4.0"
   }
 }
