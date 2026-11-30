@@ -105,7 +105,7 @@ export default function App() {
     if (!lockConfig) return;
     let listener;
     let visibility;
-    const onInactive = () => { setLocked(true); setTab('home'); setActive(null); setPinInput(''); setPinError(''); };
+    const onInactive = () => { setLocked(true); setPeople([]); setTab('home'); setActive(null); setModal(''); setLockModal(false); setProofPreview(null); setPinInput(''); setPinError(''); };
     if (native) {
       CapApp.addListener('appStateChange', ({ isActive }) => { if (!isActive) onInactive(); }).then(handle => { listener = handle; });
     } else {
@@ -363,7 +363,10 @@ export default function App() {
     }
     try {
       await BiometricAuth.authenticate({ reason: 'Unlock TR BOOK', cancelTitle: 'Use PIN', allowDeviceCredential: false, androidTitle: 'TR BOOK unlock', androidSubtitle: 'Verify your fingerprint' });
-      setLocked(false); setPinError('');
+      const encrypted = localStorage.getItem(ENCRYPTED_KEY);
+      if (!encrypted) throw new Error('encrypted ledger missing');
+      const restored = await decryptData(sessionKey, encrypted);
+      setPeople(restored); setLocked(false); setPinError('');
     } catch { setPinError(text('ఫింగర్‌ప్రింట్ వెరిఫికేషన్ కాలేదు','Fingerprint verification was not successful')); }
   }
 
