@@ -72,9 +72,8 @@ jobs:
       - name: Report required one-time Pages setup
         if: steps.pages.outcome != 'success'
         run: |
-          echo "::warning::Build and web artifact succeeded, but GitHub Pages is not enabled/configured for Actions."
-          echo "::warning::Repository Settings > Pages > Build and deployment > Source > GitHub Actions is required; private repositories need a supported paid plan."
+          echo "::warning::Pages site is not enabled/configured for Actions. The deploy action will still be attempted so this job cannot falsely report success."
+          echo "::warning::Repository Settings > Pages > Source > GitHub Actions must be selected; private repositories need a supported paid plan."
       - name: Deploy to GitHub Pages
         id: deployment
-        if: steps.pages.outcome == 'success'
         uses: actions/deploy-pages@v4
