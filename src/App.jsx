@@ -259,14 +259,23 @@ export default function App() {
     y += 7;
     doc.text(`Balance: Rs. ${formatMoney(Math.abs(due))} (${due >= 0 ? 'Due' : 'Advance'})`, 15, y);
     y += 9;
-    doc.setFillColor(9, 125, 100); doc.rect(15, y, 180, 8, 'F');
-    doc.setTextColor(255,255,255); doc.setFontSize(9);
-    doc.text('Date', 17, y + 5.5); doc.text('Description', 47, y + 5.5); doc.text('Given', 122, y + 5.5); doc.text('Received', 147, y + 5.5); doc.text('Balance', 175, y + 5.5);
-    doc.setTextColor(30,40,38); doc.setFont('helvetica', 'normal'); y += 13;
+    const drawTableHeader = (headerY) => {
+      doc.setFillColor(9, 125, 100); doc.rect(15, headerY, 180, 8, 'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+      doc.text('Date', 17, headerY + 5.5); doc.text('Description', 47, headerY + 5.5); doc.text('Given', 122, headerY + 5.5); doc.text('Received', 147, headerY + 5.5); doc.text('Balance', 175, headerY + 5.5);
+      doc.setTextColor(30,40,38); doc.setFont('helvetica', 'normal');
+    };
+    drawTableHeader(y); y += 13;
     let running = 0;
     for (const tx of rows) {
       running += tx.type === 'given' ? Number(tx.amount) : -Number(tx.amount);
-      if (y > 278) { doc.addPage(); y = 18; }
+      if (y > 278) {
+        doc.addPage(); y = 18;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(115,125,122);
+        doc.text('TR BOOK account statement (continued)', 15, y);
+        y += 7;
+        drawTableHeader(y); y += 13;
+      }
       doc.text(dateText(tx.date), 17, y);
       const desc = (tx.note || (tx.type === 'given' ? 'Given' : 'Received')).slice(0, 34);
       doc.text(desc, 47, y);
