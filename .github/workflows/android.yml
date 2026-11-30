@@ -17,6 +17,8 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Static lint
+        run: npm run lint
       - name: Unit tests
         run: npm test
       - name: Build web bundle
