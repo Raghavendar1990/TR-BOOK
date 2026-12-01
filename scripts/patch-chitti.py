@@ -24,7 +24,7 @@ once("else{const url=URL.createObjectURL(blob);const a=document.createElement('a
 once("<span>₹{money(h.monthlyDue)}</span><span>₹{money(h.paid)}</span><em className={'status '+h.status}>{h.status}</em>", "<span>{h.monthlyDue==null?t('నియమం అవసరం','Rule required'):'₹'+money(h.monthlyDue)}</span><span>₹{money(h.paid)}</span><em className={'status '+h.status}>{h.status}</em>", 'rule-required member history display')
 
 # Clear, editable member rows: serial, name + overflow edit menu, phone + WhatsApp.
-once("import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X } from './lucide-react';",
+once("import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X } from 'lucide-react';",
      "import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X, MoreVertical } from './lucide-react';",
      'member row menu icon')
 once("const [draft,setDraft]=useState({value:'',count:2,startDate:today(),duration:2,durationAuto:true,mode:'auto',type:'local',names:[]});",
