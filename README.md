@@ -53,3 +53,55 @@ Ledger data is stored locally first. Optional Google Drive backups are AES-GCM e
 - The approved TR BOOK icon asset (`tr-book-icon.svg`) is used for the app header, web splash, PWA and Android launcher. The separate `tr-book-portrait.svg` asset is used as the header profile fallback.
 
 GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR-BOOK/`. The latest verified Pages workflow must pass before considering the web deployment current.
+
+## Completion checklist (kept in scope)
+
+### Personal ledger
+- [x] Telugu and English UI
+- [x] Person-wise ledger and local-first storage
+- [x] JSON backup and validated restore (including legacy backup formats)
+- [x] PDF statement
+- [x] WhatsApp sharing and optional email draft
+- [x] Proof attachments (JPG, PNG, WEBP, PDF; 700 KB cap)
+- [x] Profile photo/name/mobile/address/DOB/age/gender/email
+
+### Lock and Android
+- [x] PIN-encrypted local ledger (AES-GCM/PBKDF2)
+- [x] Fingerprint unlock on cold start when enabled
+- [x] No background/app-switch re-lock listener (regression test added)
+- [x] Android safe-area CSS and Android packaging
+- [x] Regular app and optional Android Home/default-launcher mode
+- [ ] Release signing keystore / signed release APK
+- [ ] Physical Android install, cold-start, app-switch, PIN and fingerprint testing
+
+### Brand and calculators
+- [x] Blue/Cyan brand, TR logo, splash, PWA/Android icon and header portrait
+- [x] TR ACCOUNTANT app label
+- [x] Standard calculator
+- [x] Simple and compound interest calculators
+- [x] EMI calculator
+- [ ] Verify the newly embedded original portrait icon in the next Android build
+
+### Chitti
+- [x] Local and Fixed Chitti types
+- [x] Auto and Manual modes
+- [x] Member names, phones, WhatsApp links and optional photos
+- [x] Full-screen Chitti creation flow
+- [x] Serial winner/taker schedule
+- [x] Separate old obligation, revised post-taking installment, and post-taking remaining balance
+- [x] Manual rule input when auction/discount formula is unknown (no formula guessed)
+- [x] Member balance sheets/statements and PDF/WhatsApp sharing
+
+### Backup and deployment
+- [x] App-private TR BOOK backup folder; Restore also checks legacy TR ACCOUNTANT folder
+- [x] Encrypted, user-authorized Google Drive backup/restore
+- [ ] Google OAuth Client ID configured and actual Gmail/Drive authorization tested
+- [x] GitHub Pages build/deploy uses `/TR-BOOK/` base path
+- [x] Latest recorded Pages workflow succeeded
+- [ ] Direct live URL/browser verification (network access unavailable in this run)
+- [ ] Repository private visibility (currently Public; GitHub connector does not expose repository-visibility mutation)
+- [ ] Confirm private hosting plan/provider before changing visibility; Pages site is public
+
+Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and are not merged into TR BOOK.
+
+**Verified build currently available:** Debug APK only; self-signed debug certificate. No release signing, OAuth, or physical-device verification yet.
