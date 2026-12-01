@@ -1,7 +1,7 @@
 {
-  "name": "TR ACCOUNTANT",
-  "short_name": "TR ACCOUNTANT",
-  "description": "Your Personal & Business Accountant",
+  "name": "TR BOOK",
+  "short_name": "TR BOOK",
+  "description": "Your personal ledger and chitti accounts",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "theme_color": "#061333",
   "icons": [
     {
-      "src": "tr-accountant-icon.svg",
+      "src": "tr-book-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
