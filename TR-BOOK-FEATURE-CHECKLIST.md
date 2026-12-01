@@ -4,7 +4,7 @@ This is the approved requirements checklist. Do not remove features or redesign 
 
 ## Ledger & People
 - Person-wise accounts/ledger: income, expense, balance, history
-- Person list and profiles; profile fields: photo, name, mobile, address, DOB, email
+- Person list and profiles; profile fields: photo, name, mobile, address, DOB, automatically calculated age, gender, email
 - Proof attachments
 - PDF statements, WhatsApp share, optional email share
 
