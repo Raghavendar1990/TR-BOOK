@@ -45,3 +45,13 @@ describe('Chitti creation navigation', () => {
     expect(styles).toContain('min-height:100%;max-height:none');
   });
 });
+
+
+describe('Profile DOB and gender fields', () => {
+  it('patches the generated profile module before it is written', () => {
+    const patch = read('../scripts/patch-profile-tools.py');
+    expect(patch).toContain('calculateAgeFromDob');
+    expect(patch).toContain('draft.gender');
+    expect(patch.indexOf('DOB age and gender fields')).toBeLessThan(patch.lastIndexOf('p.write_text(s)'));
+  });
+});
