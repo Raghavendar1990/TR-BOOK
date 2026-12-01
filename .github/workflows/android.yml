@@ -18,8 +18,7 @@ jobs:
         run: |
           gzip -dc src/ProfileTools.jsx.gz > src/ProfileTools.jsx
           gzip -dc src/Chitti.jsx.gz > src/Chitti.jsx
-          gzip -dc src/DriveUserMode.jsx.gz > src/DriveUserMode.jsx
-          sed -i '1i import { Capacitor } from "@capacitor/core";' src/DriveUserMode.jsx
+          cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
