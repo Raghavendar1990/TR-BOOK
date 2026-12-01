@@ -2,13 +2,13 @@ from pathlib import Path
 import re
 p = Path('src/Chitti.jsx')
 s = p.read_text()
-once("import { makeWinnerSchedule, memberBalanceSheet, paymentStatus } from './extras.js';", "import { makeWinnerSchedule, memberBalanceSheet, paymentStatus, localDateISO } from './extras.js';", 'local date helper')
-once("const today = () => new Date().toISOString().slice(0, 10);", "const today = () => localDateISO();", 'device-local today')
 def once(old, new, label):
     global s
     if old not in s:
         raise SystemExit('Chitti patch failed: missing ' + label)
     s = s.replace(old, new, 1)
+once("import { makeWinnerSchedule, memberBalanceSheet, paymentStatus } from './extras.js';", "import { makeWinnerSchedule, memberBalanceSheet, paymentStatus, localDateISO } from './extras.js';", 'local date helper')
+once("const today = () => new Date().toISOString().slice(0, 10);", "const today = () => localDateISO();", 'device-local today')
 once("const displayMonthly=takenSerial&&member?.takerMonthly!=null&&member.takerMonthly!==''?Number(member.takerMonthly):monthly;", "const selectedSerial=Math.max(1,Number(payment.month)||1); const displayMonthly=takenSerial&&selectedSerial>takenSerial&&member?.takerMonthly!=null&&member.takerMonthly!==''?Number(member.takerMonthly):monthly;", 'serial-specific monthly due')
 once("const updateChit=async next=>{await onSave(next);};", "const updateChit=async next=>{return await onSave(next);};", 'propagate save result')
 once("function createChit(){", "async function createChit(){", 'await chitti save')
