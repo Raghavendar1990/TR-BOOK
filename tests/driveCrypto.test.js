@@ -28,9 +28,21 @@ describe('user-authorized encrypted Drive backup', () => {
     const payload = { app: 'TR BOOK', people: [{ id: 'p1', name: 'Ledger member' }] };
     const passphrase = 'My private TR BOOK key 2026';
     const envelope = JSON.parse(await encryptDriveBackup(payload, passphrase));
-    expect(envelope.format).toBe('TRBOOK-DRIVE-ENCRYPTED-v1');
+    expect(envelope.format).toBe('TRBOOK-DRIVE-ENCRYPTED-v2');
     expect(envelope.cipher).toBe('AES-256-GCM');
     expect(JSON.stringify(envelope)).not.toContain('Ledger member');
+    await expect(decryptDriveBackup(envelope, passphrase)).resolves.toEqual(payload);
+  }, 15000);
+
+  it('continues to restore existing v1 encrypted Drive backups', async () => {
+    const payload = { app: 'TR BOOK', people: [{ id: 'legacy', name: 'Older backup' }] };
+    const passphrase = 'Existing TR BOOK backup key';
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 180000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(payload)));
+    const envelope = { format: 'TRBOOK-DRIVE-ENCRYPTED-v1', salt: bytesToBase64(salt), iv: bytesToBase64(iv), cipher: bytesToBase64(new Uint8Array(cipher)) };
     await expect(decryptDriveBackup(envelope, passphrase)).resolves.toEqual(payload);
   }, 15000);
 
