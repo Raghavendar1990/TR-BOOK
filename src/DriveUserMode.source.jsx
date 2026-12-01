@@ -1,31 +1,10 @@
 import React, { useState } from 'react';
 import { HardDrive, DownloadCloud, UploadCloud, Home, Smartphone, Settings } from 'lucide-react';
 import { isValidBackup } from './ledger.js';
-import { bytesToBase64, buildDriveMultipartBody } from './driveCrypto.js';
+import { buildDriveMultipartBody, encryptDriveBackup, decryptDriveBackup } from './driveCrypto.js';
 import { Capacitor } from '@capacitor/core';
 
 const labels = (te, en, lang) => lang === 'te' ? te : en;
-
-function encryptDriveBackup(value, passphrase) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  return crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey'])
-    .then(material => crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 180000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt']))
-    .then(async key => {
-      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value)));
-      
-      return JSON.stringify({ format: 'TRBOOK-DRIVE-ENCRYPTED-v1', salt: bytesToBase64(salt), iv: bytesToBase64(iv), cipher: bytesToBase64(cipher) });
-    });
-}
-
-async function decryptDriveBackup(envelope, passphrase) {
-  if (envelope?.format !== 'TRBOOK-DRIVE-ENCRYPTED-v1') throw new Error('Unsupported encrypted backup format');
-  const b64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
-  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(envelope.salt), iterations: 180000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(envelope.iv) }, key, b64(envelope.cipher));
-  return JSON.parse(new TextDecoder().decode(plain));
-}
 
 async function loadGoogleIdentity() {
   if (window.google?.accounts?.oauth2) return window.google;
@@ -45,10 +24,17 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
   const t = (te, en) => labels(te, en, lang);
   const configuredClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
   const [token, setToken] = useState('');
-  const [pass, setPass] = useState(() => { let key = localStorage.getItem('trbook-drive-encryption-key'); if (!key) { const bytes = crypto.getRandomValues(new Uint8Array(32)); key = Array.from(bytes, x => x.toString(16).padStart(2,'0')).join(''); localStorage.setItem('trbook-drive-encryption-key', key); } return key; });
+  const [pass, setPass] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
 
+  function requirePassphrase() {
+    if (pass.trim().length < 12) {
+      setStatus(t('బ్యాకప్ పాస్‌ఫ్రేజ్ కనీసం 12 అక్షరాలు ఉండాలి','Enter a backup passphrase with at least 12 characters'));
+      return false;
+    }
+    return true;
+  }
 
   async function connect() {
     const chosenClientId = configuredClientId.trim();
@@ -83,6 +69,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
       setStatus(t('ముందుగా Google Drive కనెక్ట్ చేయండి', 'Connect Google Drive first'));
       return;
     }
+    if (!requirePassphrase()) return;
     try {
       setBusy(true);
       setStatus('');
@@ -113,6 +100,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
       setStatus(t('ముందుగా Google Drive కనెక్ట్ చేయండి', 'Connect Google Drive first'));
       return;
     }
+    if (!requirePassphrase()) return;
     try {
       setBusy(true);
       setStatus('');
@@ -137,6 +125,9 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
 
   return <div className="drivePanel">
     <div className="extraHeading"><div><h3>{t('Google Drive Backup', 'Google Drive Backup')}</h3><p>{t('మీ Google Driveలో బ్యాకప్', 'Backup to your Google Drive')}</p></div><HardDrive size={21}/></div>
+    <label htmlFor="drive-backup-passphrase">{t('బ్యాకప్ రహస్య పాస్‌ఫ్రేజ్','Backup encryption passphrase')}</label>
+    <input id="drive-backup-passphrase" className="extraField" type="password" autoComplete="new-password" value={pass} onChange={event => setPass(event.target.value)} placeholder={t('కనీసం 12 అక్షరాలు','At least 12 characters')} />
+    <p className="driveHint">{t('ఈ పాస్‌ఫ్రేజ్ సేవ్ చేయబడదు. Restore కోసం ఇదే పాస్‌ఫ్రేజ్ గుర్తుంచుకోండి.','This passphrase is never saved. Keep it safe; you need the same passphrase to restore on any device.')}</p>
     <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? t('Drive కనెక్ట్ అయింది', 'Google Drive connected') : t('Google Drive కనెక్ట్', 'Connect Google Drive')}</button>
     <div className="driveActions"><button className="extraPrimary" disabled={busy || !token} onClick={upload}><UploadCloud size={16}/>{t('Backup', 'Back up')}</button><button className="extraSecondary" disabled={busy || !token} onClick={restore}><DownloadCloud size={16}/>{t('Restore', 'Restore')}</button></div>
     {status && <p className="driveStatus">{status}</p>}
