@@ -75,7 +75,7 @@
 .historyLine{display:grid;grid-template-columns:1.25fr .8fr .8fr .65fr;gap:5px;align-items:center;border-bottom:1px solid #eaf1f8;padding:7px 0;font-size:10px;color:#66809a}
 .historyLine span:nth-child(2),.historyLine span:nth-child(3){text-align:right}
 .status{font-style:normal;text-align:center;padding:4px 5px;border-radius:7px;font-size:9px;font-weight:700}
-.status.paid{background:#e2f8f4;color:#078c7d}.status.partial{background:#fff4df;color:#b5791d}.status.pending{background:#eef3f8;color:#7d91a5}
+.status.paid{background:#e2f8f4;color:#078c7d}.status.partial{background:#fff4df;color:#b5791d}.status.pending{background:#eef3f8;color:#7d91a5}.status.rule-required{background:#fff4df;color:#b5791d}
 .paymentRecords{margin-top:7px}
 .historyExtra{grid-template-columns:1fr 1fr;color:#7189a1}
 .sharePdf{margin:12px 0}
