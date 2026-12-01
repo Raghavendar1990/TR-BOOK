@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { MAX_LOAN_ATTACHMENT_BYTES, validateLoanAttachmentFile, loanAttachmentToBlob } from '../src/loanAttachments.js';
 
 describe('loan proof attachment validation', () => {
-  it('accepts supported non-empty files up to the configured limit', () => {
+  it('accepts supported non-empty files up to the configured 700 KB limit', () => {
     expect(validateLoanAttachmentFile({ type: 'image/png', size: 1 })).toBe(null);
     expect(validateLoanAttachmentFile({ type: 'application/pdf', size: MAX_LOAN_ATTACHMENT_BYTES })).toBe(null);
+    expect(MAX_LOAN_ATTACHMENT_BYTES).toBe(700 * 1024);
   });
   it('rejects empty, unsupported, and oversized uploads', () => {
     expect(validateLoanAttachmentFile({ type: 'image/png', size: 0 })).toBe('empty');

@@ -25,7 +25,7 @@ function summarize(loan) {
   return {totalInterest,paidPrincipal,paidInterest,waivedPrincipal,waivedInterest,balancePrincipal:Math.max(0,Number(loan.amount||0)-paidPrincipal-waivedPrincipal),balanceInterest:Math.max(0,totalInterest-paidInterest-waivedInterest)};
 }
 export function LoanAccountsPanel({lang='te',loans=[],onSave=async()=>true}) {
-  const te=lang==='te', t=(a,b)=>te?a:b; const attachmentLimitLabel=Math.round(MAX_LOAN_ATTACHMENT_BYTES/1024/1024)+' MB';
+  const te=lang==='te', t=(a,b)=>te?a:b; const attachmentLimitLabel=MAX_LOAN_ATTACHMENT_BYTES/1024+' KB';
   const [selected,setSelected]=useState('');
   const [creating,setCreating]=useState(false);
   const [draft,setDraft]=useState({name:'',phone:'',address:'',amount:'',takenDate:dateISO(),rate:'',ratePeriod:'month',interestMode:'simple',interestBasis:'original',notes:'',attachments:[]});

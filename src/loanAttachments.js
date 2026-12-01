@@ -1,4 +1,5 @@
-export const MAX_LOAN_ATTACHMENT_BYTES = 2 * 1024 * 1024;
+// Match the original proof-upload cap. Stored legacy proofs remain readable up to 8 MB.
+export const MAX_LOAN_ATTACHMENT_BYTES = 700 * 1024;
 const MAX_STORED_ATTACHMENT_BYTES = 8 * 1024 * 1024;
 const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 

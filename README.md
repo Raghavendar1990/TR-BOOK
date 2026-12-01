@@ -48,7 +48,7 @@ Ledger data is stored locally first. Optional Google Drive backups are AES-GCM e
 - Chitti: Local and Fixed, Auto/Manual, member serial winner schedule, payments/partial/pending, member statement, and PDF share. Auction/discount formulas are not guessed; taker revised monthly amounts require the agreed rule or a manual amount.
 - Profile fields include photo, name, mobile, address, DOB, automatically calculated age, gender and email. Profile and Chitti data are included in local JSON backup and encrypted with ledger data when PIN protection is enabled.
 - Local backup is stored in the app-private `TR BOOK` directory. Exported JSON is plaintext and must be kept safe.
-- Google Drive backup/restore uses versioned AES-256-GCM with PBKDF2-SHA-256 (180,000 iterations) and remains compatible with earlier encrypted backups and a user-entered passphrase of at least 12 characters. The passphrase is never saved by the app; keep it safe and use the same passphrase when restoring on another device. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available.
+- Google Drive backup/restore uses versioned AES-256-GCM with PBKDF2-SHA-256 (180,000 iterations) and remains compatible with earlier encrypted backups and a user-entered passphrase of at least 12 characters. The passphrase is never saved by the app; keep it safe and use the same passphrase when restoring on another device. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. New loan-proof uploads are capped at 700 KB, matching transaction proofs; validated legacy stored attachments remain readable within the 8 MB compatibility limit.
 - Regular App and Home App modes are included; Home App is a compliant Android default-launcher option, not kiosk mode.
 - The approved TR BOOK icon asset (`tr-book-icon.svg`) is used for the app header, web splash, PWA and Android launcher. The separate `tr-book-portrait.svg` asset is used as the header profile fallback.
 
@@ -62,7 +62,7 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [x] JSON backup and validated restore (including legacy backup formats)
 - [x] PDF statement
 - [x] WhatsApp sharing and optional email draft
-- [x] Loan proof attachment type/size validation and safe preview (2 MB per new upload)
+- [x] Loan proof attachment type/size validation and safe preview (700 KB new-upload cap; legacy restore compatible)
 - [x] Proof attachments (JPG, PNG, WEBP, PDF; 700 KB cap)
 - [x] Profile photo/name/mobile/address/DOB/age/gender/email
 
