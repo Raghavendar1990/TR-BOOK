@@ -88,3 +88,12 @@ export function validateChittiPayment({ mode, status, amount, monthlyDue, afterT
   }
   return null;
 }
+
+export function resolveChittiMemberDetails(draftMember, people = []) {
+  const person = people.find(candidate => candidate.id === draftMember?.personId);
+  return {
+    name: String(draftMember?.name || person?.name || '').trim(),
+    phone: String(draftMember?.phone || person?.phone || ''),
+    personId: draftMember?.personId || ''
+  };
+}
