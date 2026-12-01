@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simpleInterest, compoundInterest, emiAmount, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet } from '../src/extras.js';
+import { simpleInterest, compoundInterest, emiAmount, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet, localDateISO } from '../src/extras.js';
 describe('calculator formulas', () => {
   it('calculates simple interest', () => expect(simpleInterest(10000, 10, 2)).toEqual({ interest: 2000, total: 12000 }));
   it('calculates compound interest and zero rate', () => { expect(compoundInterest(10000, 10, 2, 1).total).toBeCloseTo(12100); expect(compoundInterest(10000, 0, 2, 12).total).toBe(10000); });
@@ -13,4 +13,21 @@ describe('chitti schedule and member statement', () => {
   it('shows rule required for post-taking dues until configured', () => { const chit={value:12000,duration:12,startDate:'2026-01-01',mode:'auto',schedule:[{serial:3,memberId:'a',takenDate:'2026-03-01'}],members:[{id:'a',monthlyOverride:null,takerMonthly:null,payments:[]}]}; const sheet=memberBalanceSheet(chit,'a'); expect(sheet.history[3].monthlyDue).toBeNull(); expect(sheet.history[3].status).toBe('rule-required'); expect(sheet.totalOutstanding).toBeNull(); });
   it('uses manual monthly override for old obligation', () => { const chit={value:12000,duration:12,startDate:'2026-01-01',mode:'manual',schedule:[{serial:3,memberId:'a',takenDate:'2026-03-01'}],members:[{id:'a',monthlyOverride:900,takerMonthly:800,payments:[]}]}; const sheet=memberBalanceSheet(chit,'a'); expect(sheet.oldObligation).toBe(2700); expect(sheet.nonTakerObligation).toBe(10800); });
   it('calculates taker revised installments only when configured', () => { const chit={value:12000,duration:12,startDate:'2026-01-01',mode:'auto',schedule:[{serial:3,memberId:'a',takenDate:'2026-03-01'}],members:[{id:'a',monthlyOverride:1000,takerMonthly:800,payments:[{monthSerial:1,amount:1000},{monthSerial:2,amount:1000},{monthSerial:3,amount:1000}]}]}; const sheet=memberBalanceSheet(chit,'a'); expect(sheet.postTakingObligation).toBe(7200); expect(sheet.postRemaining).toBe(7200); expect(sheet.totalOutstanding).toBe(7200); });
+});
+
+describe('device-local date formatting', () => {
+  it('uses the device calendar date instead of the UTC date', () => {
+    const previousTz = process.env.TZ;
+    process.env.TZ = 'Asia/Kolkata';
+    try {
+      const justAfterMidnightInIndia = new Date('2026-11-30T19:00:00.000Z');
+      expect(localDateISO(justAfterMidnightInIndia)).toBe('2026-12-01');
+    } finally {
+      if (previousTz === undefined) delete process.env.TZ;
+      else process.env.TZ = previousTz;
+    }
+  });
+  it('pads month and day with zeroes', () => {
+    expect(localDateISO(new Date(2026, 0, 2, 12))).toBe('2026-01-02');
+  });
 });
