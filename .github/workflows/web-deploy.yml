@@ -18,6 +18,7 @@ jobs:
         run: |
           gzip -dc src/ProfileTools.jsx.gz > src/ProfileTools.jsx
           gzip -dc src/Chitti.jsx.gz > src/Chitti.jsx
+          python3 scripts/patch-chitti.py
           cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx
       - name: Setup Node
         uses: actions/setup-node@v7
