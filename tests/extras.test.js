@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simpleInterest, compoundInterest, emiAmount, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet, localDateISO } from '../src/extras.js';
+import { simpleInterest, compoundInterest, emiAmount, calculateAgeFromDob, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet, localDateISO } from '../src/extras.js';
 describe('calculator formulas', () => {
   it('calculates simple interest', () => expect(simpleInterest(10000, 10, 2)).toEqual({ interest: 2000, total: 12000 }));
   it('calculates compound interest and zero rate', () => { expect(compoundInterest(10000, 10, 2, 1).total).toBeCloseTo(12100); expect(compoundInterest(10000, 0, 2, 12).total).toBe(10000); });
@@ -32,5 +32,19 @@ describe('device-local date formatting', () => {
   });
   it('pads month and day with zeroes', () => {
     expect(localDateISO(new Date(2026, 0, 2, 12))).toBe('2026-01-02');
+  });
+});
+
+
+describe('profile age calculation', () => {
+  const today = new Date(2026, 11, 1);
+  it('calculates age from DOB and respects whether the birthday has passed', () => {
+    expect(calculateAgeFromDob('1990-12-01', today)).toBe(36);
+    expect(calculateAgeFromDob('1990-12-02', today)).toBe(35);
+  });
+  it('rejects missing, invalid, and future birth dates', () => {
+    expect(calculateAgeFromDob('', today)).toBe('');
+    expect(calculateAgeFromDob('2026-02-30', today)).toBe('');
+    expect(calculateAgeFromDob('2027-01-01', today)).toBe('');
   });
 });
