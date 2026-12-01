@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { HardDrive, DownloadCloud, UploadCloud, Home, Smartphone, Settings } from 'lucide-react';
 import { isValidBackup } from './ledger.js';
-import { bytesToBase64 } from './driveCrypto.js';
+import { bytesToBase64, buildDriveMultipartBody } from './driveCrypto.js';
 import { Capacitor } from '@capacitor/core';
 
 const labels = (te, en, lang) => lang === 'te' ? te : en;
@@ -104,9 +104,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
       if (!search.ok) throw new Error('Drive backup search HTTP ' + search.status);
       const existing = (await search.json()).files || [];
       const boundary = 'TRBOOK' + crypto.randomUUID().replace(/-/g, '');
-      const body = '--' + boundary + '\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n' +
-        JSON.stringify({ name: backupName, mimeType: 'application/json' }) +
-        '\\r\\n--' + boundary + '\\r\\nContent-Type: application/json\\r\\n\\r\\n' + encrypted + '\\r\\n--' + boundary + '--';
+      const body = buildDriveMultipartBody(boundary, { name: backupName, mimeType: 'application/json' }, encrypted);
       const fileId = existing[0]?.id;
       const response = await fetch('https://www.googleapis.com/upload/drive/v3/files' + (fileId ? '/' + encodeURIComponent(fileId) : '') + '?uploadType=multipart&fields=id,name,modifiedTime', {
         method: fileId ? 'PATCH' : 'POST',
