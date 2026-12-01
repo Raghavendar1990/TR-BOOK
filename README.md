@@ -62,6 +62,7 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [x] JSON backup and validated restore (including legacy backup formats)
 - [x] PDF statement
 - [x] WhatsApp sharing and optional email draft
+- [x] Loan proof attachment type/size validation and safe preview (2 MB per new upload)
 - [x] Proof attachments (JPG, PNG, WEBP, PDF; 700 KB cap)
 - [x] Profile photo/name/mobile/address/DOB/age/gender/email
 
@@ -70,6 +71,7 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [x] Fingerprint unlock on cold start when enabled
 - [x] No background/app-switch re-lock listener (regression test added)
 - [x] Android safe-area CSS and Android packaging
+- [x] Local device date for loan entry dates (avoids UTC day drift)
 - [x] Regular app and optional Android Home/default-launcher mode
 - [ ] Release signing keystore / signed release APK
 - [ ] Physical Android install, cold-start, app-switch, PIN and fingerprint testing
