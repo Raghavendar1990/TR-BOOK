@@ -11,6 +11,9 @@ export function emiAmount(principal, annualRate, months) {
   const rate = (Number(annualRate) || 0) / 1200; if (rate === 0) return p / m;
   return p * rate * Math.pow(1 + rate, m) / (Math.pow(1 + rate, m) - 1);
 }
+export function localDateISO(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
 export function monthDate(startDate, serial) {
   // Work in UTC calendar components so the returned YYYY-MM-DD is identical
   // on Android (local timezone), browsers, and the UTC GitHub Actions runner.
