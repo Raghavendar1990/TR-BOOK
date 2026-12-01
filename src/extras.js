@@ -14,7 +14,7 @@ export function emiAmount(principal, annualRate, months) {
 export function monthDate(startDate, serial) {
   // Work in UTC calendar components so the returned YYYY-MM-DD is identical
   // on Android (local timezone), browsers, and the UTC GitHub Actions runner.
-  const match = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(startDate || ''))
+  const match = /^\d{4}-\d{2}-\d{2}$/.test(String(startDate || ''))
     ? String(startDate).split('-').map(Number)
     : null;
   if (!match) return '';
