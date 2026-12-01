@@ -99,17 +99,22 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
       setBusy(true);
       setStatus('');
       const encrypted = await encryptDriveBackup({ app: 'TR BOOK', version: 3, exportedAt: new Date().toISOString(), people, extras }, pass);
+      const backupName = 'TR BOOK encrypted backup';
+      const search = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name contains '" + backupName + "' and mimeType='application/json' and trashed=false") + '&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)', { headers: { Authorization: 'Bearer ' + token } });
+      if (!search.ok) throw new Error('Drive backup search HTTP ' + search.status);
+      const existing = (await search.json()).files || [];
       const boundary = 'TRBOOK' + crypto.randomUUID().replace(/-/g, '');
-      const body = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
-        JSON.stringify({ name: 'TR BOOK encrypted backup ' + new Date().toISOString(), mimeType: 'application/json' }) +
-        '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + encrypted + '\r\n--' + boundary + '--';
-      const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime', {
-        method: 'POST',
+      const body = '--' + boundary + '\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n' +
+        JSON.stringify({ name: backupName, mimeType: 'application/json' }) +
+        '\\r\\n--' + boundary + '\\r\\nContent-Type: application/json\\r\\n\\r\\n' + encrypted + '\\r\\n--' + boundary + '--';
+      const fileId = existing[0]?.id;
+      const response = await fetch('https://www.googleapis.com/upload/drive/v3/files' + (fileId ? '/' + encodeURIComponent(fileId) : '') + '?uploadType=multipart&fields=id,name,modifiedTime', {
+        method: fileId ? 'PATCH' : 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + boundary },
         body
       });
       if (!response.ok) throw new Error('Drive upload HTTP ' + response.status);
-      setStatus(t('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ Driveలో సేవ్ అయింది', 'Encrypted backup uploaded to Drive'));
+      setStatus(fileId ? t('పాత బ్యాకప్‌ను తాజా ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌తో అప్డేట్ చేశాం', 'Updated the existing encrypted Drive backup') : t('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ Driveలో సేవ్ అయింది', 'Encrypted backup uploaded to Drive'));
     } catch (error) {
       setStatus(t('Drive బ్యాకప్ విఫలమైంది', 'Drive backup failed') + ': ' + error.message);
     } finally {
@@ -125,7 +130,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
     try {
       setBusy(true);
       setStatus('');
-      const list = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name contains 'TR BOOK encrypted backup' and mimeType='application/json'") + '&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)', { headers: { Authorization: 'Bearer ' + token } });
+      const list = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name contains 'TR BOOK encrypted backup' and mimeType='application/json' and trashed=false") + '&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)', { headers: { Authorization: 'Bearer ' + token } });
       if (!list.ok) throw new Error('Drive list HTTP ' + list.status);
       const files = (await list.json()).files || [];
       if (!files.length) throw new Error('No encrypted TR BOOK backup found');
