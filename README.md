@@ -5,12 +5,12 @@ A mobile-first personal ledger with a Khatabook-inspired flow (original implemen
 ## Included
 - Person-wise accounts, edit/delete, given/received transactions and balance calculation
 - Telugu / English language toggle
-- Local-only storage; no cloud sync in this phase
+- Local-first storage; optional user-authorized Google Drive backup is encrypted
 - JSON backup and validated restore, including proof attachments
 - Optional transaction proof (JPG, PNG, WEBP or PDF; max 700 KB per attachment)
 - PDF statement export/share, WhatsApp summary sharing and optional email draft
 - PIN lock using PBKDF2-derived AES-GCM encryption for ledger data
-- Optional Android fingerprint authentication for app re-entry while the current session key is available
+- Optional Android fingerprint authentication for cold-start unlock when enabled
 - Android debug APK build via GitHub Actions
 
 
@@ -38,7 +38,7 @@ npm run dev
 GitHub Actions runs tests, web build, Capacitor Android generation, debug APK assembly and signature verification. The installable APK is published as the `TR-BOOK-debug-apk` workflow artifact.
 
 ## Storage and security notes
-Ledger data is stored locally. When PIN lock is enabled, the ledger payload is encrypted with AES-GCM using a key derived from the PIN (PBKDF2-SHA-256). Proofs are included in the encrypted ledger and backups. Use a strong 6–8 digit PIN and keep backups in a safe place. Forgetting the PIN means the encrypted local data cannot be recovered without a backup. Fingerprint is a convenience unlock after the app is backgrounded during the current session; a cold start requires PIN entry. This version has no cloud sync.
+Ledger data is stored locally first. Optional Google Drive backups are AES-GCM encrypted using a separate passphrase before upload. When PIN lock is enabled, the ledger payload is encrypted locally with AES-GCM using a key derived from the PIN (PBKDF2-SHA-256). Proofs are included in the encrypted ledger and backups. Use a strong 6–8 digit PIN and keep backups in a safe place. Forgetting the PIN means the encrypted local data cannot be recovered without a backup. Fingerprint can unlock a cold start when enabled and enrolled; otherwise enter the PIN. The app does not re-lock on minimize, recent apps, or app switching while the process remains active. This version has no cloud sync.
 
 
 ## Feature update
@@ -50,6 +50,6 @@ Ledger data is stored locally. When PIN lock is enabled, the ledger payload is e
 - Local backup is stored in the app-private `TR BOOK` directory. Exported JSON is plaintext and must be kept safe.
 - Google Drive backup/restore uses AES-GCM encryption. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. The encryption passphrase is not stored.
 - Regular App and Home App modes are included; Home App is a compliant Android default-launcher option, not kiosk mode.
-- Logo recreated as a Blue/Cyan vector mark for header, PWA icon, splash, and Android launcher icon. (The exact uploaded raster logo was not transferred into the repository in this run.)
+- The latest approved glossy Blue TR BOOK icon and portrait are used for header fallback, splash, PWA icon, and Android launcher icon.
 
 GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR-BOOK/`. Repository Pages must be enabled and the private repository plan must support Pages.
