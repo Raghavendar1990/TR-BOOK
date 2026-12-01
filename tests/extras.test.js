@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simpleInterest, compoundInterest, emiAmount, calculateAgeFromDob, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet, localDateISO, validateChittiPayment } from '../src/extras.js';
+import { simpleInterest, compoundInterest, emiAmount, calculateAgeFromDob, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet, localDateISO, validateChittiPayment, resolveChittiMemberDetails } from '../src/extras.js';
 describe('calculator formulas', () => {
   it('calculates simple interest', () => expect(simpleInterest(10000, 10, 2)).toEqual({ interest: 2000, total: 12000 }));
   it('calculates compound interest and zero rate', () => { expect(compoundInterest(10000, 10, 2, 1).total).toBeCloseTo(12100); expect(compoundInterest(10000, 0, 2, 12).total).toBe(10000); });
@@ -67,5 +67,19 @@ describe('Chitti payment validation', () => {
     expect(validateChittiPayment({mode:'manual',status:'paid',amount:'1000',monthlyDue:1000})).toBe(null);
     expect(validateChittiPayment({mode:'manual',status:'paid',amount:'1200',monthlyDue:null})).toBe(null);
     expect(validateChittiPayment({mode:'manual',status:'pending',amount:'',monthlyDue:1000})).toBe(null);
+  });
+});
+
+
+describe('Chitti member entry prefill and edits', () => {
+  const people = [{id:'p1',name:'Original name',phone:'9999999999'}];
+  it('uses edited name and phone rather than overwriting them from the linked account', () => {
+    expect(resolveChittiMemberDetails({personId:'p1',name:'Edited name',phone:'8888888888'},people)).toEqual({name:'Edited name',phone:'8888888888',personId:'p1'});
+  });
+  it('prefills from the linked account when draft fields are empty', () => {
+    expect(resolveChittiMemberDetails({personId:'p1',name:'',phone:''},people)).toEqual({name:'Original name',phone:'9999999999',personId:'p1'});
+  });
+  it('keeps manually entered new member details', () => {
+    expect(resolveChittiMemberDetails({name:'New person',phone:'1234567890'},people)).toEqual({name:'New person',phone:'1234567890',personId:''});
   });
 });
