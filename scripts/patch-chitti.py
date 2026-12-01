@@ -117,9 +117,9 @@ once("<div className=\"draftPhoneLine\"><input className=\"extraField\" inputMod
 if "memberPhotoEdit" in s or "draftPhotoLine" in s: raise SystemExit('photo patch already applied')
 exec(photo_patch)
 
-p.write_text(s)
-
 
 # Chitti creation is a full-screen page, not a bottom-sheet modal.
 once('className="extraModalOverlay"', 'className="chittiCreateOverlay"', 'full-screen Chitti creation overlay')
 once('className="extraModal"', 'className="chittiCreatePage"', 'full-screen Chitti creation page')
+
+p.write_text(s)
