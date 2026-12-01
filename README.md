@@ -48,8 +48,8 @@ Ledger data is stored locally first. Optional Google Drive backups are AES-GCM e
 - Chitti: Local and Fixed, Auto/Manual, member serial winner schedule, payments/partial/pending, member statement, and PDF share. Auction/discount formulas are not guessed; taker revised monthly amounts require the agreed rule or a manual amount.
 - Profile and chitti data are included in local JSON backup and encrypted with ledger data when PIN protection is enabled.
 - Local backup is stored in the app-private `TR BOOK` directory. Exported JSON is plaintext and must be kept safe.
-- Google Drive backup/restore uses AES-GCM encryption. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. The encryption passphrase is not stored.
+- Google Drive backup/restore uses AES-256-GCM with PBKDF2-SHA-256 (180,000 iterations) and a user-entered passphrase of at least 12 characters. The passphrase is never saved by the app; keep it safe and use the same passphrase when restoring on another device. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available.
 - Regular App and Home App modes are included; Home App is a compliant Android default-launcher option, not kiosk mode.
-- The approved Telugu TR BOOK logo supplied by the user still needs to replace the older icon asset across the header, splash, PWA and Android launcher. The header portrait fallback remains separate.
+- The approved TR BOOK icon asset (`tr-book-icon.svg`) is used for the app header, web splash, PWA and Android launcher. The separate `tr-book-portrait.svg` asset is used as the header profile fallback.
 
 GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR-BOOK/`. The latest verified Pages workflow must pass before considering the web deployment current.
