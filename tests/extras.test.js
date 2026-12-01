@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simpleInterest, compoundInterest, emiAmount, calculateAgeFromDob, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet, localDateISO } from '../src/extras.js';
+import { simpleInterest, compoundInterest, emiAmount, calculateAgeFromDob, monthDate, makeWinnerSchedule, paymentStatus, memberBalanceSheet, localDateISO, validateChittiPayment } from '../src/extras.js';
 describe('calculator formulas', () => {
   it('calculates simple interest', () => expect(simpleInterest(10000, 10, 2)).toEqual({ interest: 2000, total: 12000 }));
   it('calculates compound interest and zero rate', () => { expect(compoundInterest(10000, 10, 2, 1).total).toBeCloseTo(12100); expect(compoundInterest(10000, 0, 2, 12).total).toBe(10000); });
@@ -46,5 +46,26 @@ describe('profile age calculation', () => {
     expect(calculateAgeFromDob('', today)).toBe('');
     expect(calculateAgeFromDob('2026-02-30', today)).toBe('');
     expect(calculateAgeFromDob('2027-01-01', today)).toBe('');
+  });
+});
+
+
+describe('Chitti payment validation', () => {
+  it('requires the configured post-taking installment before Auto payments', () => {
+    expect(validateChittiPayment({mode:'auto',status:'paid',amount:'',monthlyDue:null,afterTaking:true,takerMonthly:null})).toBe('rule-required');
+    expect(validateChittiPayment({mode:'auto',status:'paid',amount:'',monthlyDue:800,afterTaking:true,takerMonthly:800})).toBe(null);
+  });
+  it('rejects invalid amounts and mismatched Manual payment statuses', () => {
+    expect(validateChittiPayment({mode:'manual',status:'paid',amount:'500',monthlyDue:1000})).toBe('paid-under');
+    expect(validateChittiPayment({mode:'manual',status:'partial',amount:'1000',monthlyDue:1000})).toBe('partial-not-less');
+    expect(validateChittiPayment({mode:'manual',status:'partial',amount:'',monthlyDue:1000})).toBe('partial-amount');
+    expect(validateChittiPayment({mode:'manual',status:'pending',amount:'5',monthlyDue:1000})).toBe('pending-amount');
+    expect(validateChittiPayment({mode:'manual',status:'paid',amount:'',monthlyDue:null})).toBe('rule-amount');
+  });
+  it('accepts valid Manual partial, paid, and pending entries', () => {
+    expect(validateChittiPayment({mode:'manual',status:'partial',amount:'400',monthlyDue:1000})).toBe(null);
+    expect(validateChittiPayment({mode:'manual',status:'paid',amount:'1000',monthlyDue:1000})).toBe(null);
+    expect(validateChittiPayment({mode:'manual',status:'paid',amount:'1200',monthlyDue:null})).toBe(null);
+    expect(validateChittiPayment({mode:'manual',status:'pending',amount:'',monthlyDue:1000})).toBe(null);
   });
 });
