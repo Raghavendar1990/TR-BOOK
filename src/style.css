@@ -147,3 +147,10 @@
 .draftAccountPicker{grid-column:2;background:#eef7ff;border:1px solid #d8eafa;border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:6px}
 .draftAccountPicker label{margin:0;font-size:11px;color:#607b98}
 .draftAccountPicker small{font-size:10px;color:#8296ad;line-height:1.4}
+
+/* Chitti creation is a dedicated full-screen flow, not a bottom-sheet popup */
+.extraModalOverlay{background:#f7fbff;align-items:stretch;justify-content:center;padding:0}
+.extraModal{width:100%;max-width:540px;height:100dvh;max-height:100dvh;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;box-shadow:none}
+.extraModal .extraHeading{position:sticky;top:0;z-index:2;background:#fff;padding:4px 0 12px;margin-bottom:8px}
+.draftMember{grid-template-columns:24px minmax(0,1fr)}
+.extraNotice{bottom:calc(18px + env(safe-area-inset-bottom))}
