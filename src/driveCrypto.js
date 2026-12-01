@@ -7,3 +7,14 @@ export function bytesToBase64(bytes) {
   }
   return btoa(binary);
 }
+
+export function buildDriveMultipartBody(boundary, metadata, encryptedPayload) {
+  const crlf = '\r\n';
+  return '--' + boundary + crlf +
+    'Content-Type: application/json; charset=UTF-8' + crlf + crlf +
+    JSON.stringify(metadata) + crlf +
+    '--' + boundary + crlf +
+    'Content-Type: application/json' + crlf + crlf +
+    encryptedPayload + crlf +
+    '--' + boundary + '--' + crlf;
+}
