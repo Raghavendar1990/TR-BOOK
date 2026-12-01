@@ -29,3 +29,16 @@ describe('TR BOOK product identity and Drive key handling', () => {
     expect(drive).not.toContain('trbook-drive-encryption-key');
   });
 });
+
+
+describe('Chitti creation navigation', () => {
+  it('uses a full-screen creation page instead of the bottom-sheet modal', () => {
+    const patch = read('../scripts/patch-chitti.py');
+    const styles = read('../src/style.css');
+    expect(patch).toContain('className="extraModalOverlay"');
+    expect(patch).toContain('className="chittiCreateOverlay"');
+    expect(patch).toContain('className="chittiCreatePage"');
+    expect(styles).toContain('.chittiCreateOverlay{position:fixed;inset:0');
+    expect(styles).toContain('min-height:100%;max-height:none');
+  });
+});
