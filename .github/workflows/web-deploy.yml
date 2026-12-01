@@ -20,6 +20,12 @@ jobs:
           gzip -dc src/Chitti.jsx.gz > src/Chitti.jsx
           python3 scripts/patch-chitti.py
           cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx
+      - name: Upload generated Chitti source before validation
+        uses: actions/upload-artifact@v6
+        with:
+          name: TRBOOK-Chitti-preflight-source
+          path: src/Chitti.jsx
+          retention-days: 2
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
