@@ -2,6 +2,8 @@ from pathlib import Path
 import re
 p = Path('src/Chitti.jsx')
 s = p.read_text()
+once("import { makeWinnerSchedule, memberBalanceSheet, paymentStatus } from './extras.js';", "import { makeWinnerSchedule, memberBalanceSheet, paymentStatus, localDateISO } from './extras.js';", 'local date helper')
+once("const today = () => new Date().toISOString().slice(0, 10);", "const today = () => localDateISO();", 'device-local today')
 def once(old, new, label):
     global s
     if old not in s:
