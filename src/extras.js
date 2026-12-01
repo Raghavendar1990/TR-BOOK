@@ -69,3 +69,22 @@ export function memberBalanceSheet(chit, memberId) {
   const paidMonths = history.filter(row => row.status === 'paid').length;
   return { member, duration, baseMonthly, monthly, oldMonthly, totalPaid, paidMonths, takenRow, takenSerial, paidBeforeTaking, paidAfterTaking, oldObligation, oldRemaining, remainingInstallments, takerMonthly, postTakingObligation, postRemaining, nonTakerObligation, nonTakerRemaining, totalOutstanding, history };
 }
+
+export function validateChittiPayment({ mode, status, amount, monthlyDue, afterTaking, takerMonthly }) {
+  const hasAmount = amount !== '' && amount !== null && amount !== undefined;
+  const numericAmount = hasAmount ? Number(amount) : 0;
+  if (mode === 'auto' && afterTaking && (takerMonthly == null || takerMonthly === '')) return 'rule-required';
+  if (hasAmount && (!Number.isFinite(numericAmount) || numericAmount < 0)) return 'amount';
+  if (mode !== 'manual') return null;
+  if (status === 'pending') return hasAmount && numericAmount > 0 ? 'pending-amount' : null;
+  if (status === 'partial') {
+    if (!hasAmount || numericAmount <= 0) return 'partial-amount';
+    if (monthlyDue != null && Number.isFinite(Number(monthlyDue)) && numericAmount >= Number(monthlyDue)) return 'partial-not-less';
+    return null;
+  }
+  if (status === 'paid') {
+    if (monthlyDue == null && !hasAmount) return 'rule-amount';
+    if (monthlyDue != null && hasAmount && numericAmount < Number(monthlyDue)) return 'paid-under';
+  }
+  return null;
+}
