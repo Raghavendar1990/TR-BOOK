@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bytesToBase64, buildDriveMultipartBody } from '../src/driveCrypto.js';
+import { bytesToBase64, buildDriveMultipartBody, encryptDriveBackup, decryptDriveBackup } from '../src/driveCrypto.js';
 
 describe('encrypted Drive backup base64 encoding', () => {
   it('round-trips payloads larger than the spread-argument limit', () => {
@@ -19,5 +19,28 @@ describe('Drive multipart upload body', () => {
     expect(body).toContain('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n');
     expect(body).toContain('\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + payload + '\r\n--' + boundary + '--\r\n');
     expect(body).not.toContain(String.raw`\\r\\n`);
+  });
+});
+
+
+describe('user-authorized encrypted Drive backup', () => {
+  it('encrypts and restores a payload using the same passphrase', async () => {
+    const payload = { app: 'TR BOOK', people: [{ id: 'p1', name: 'Ledger member' }] };
+    const passphrase = 'My private TR BOOK key 2026';
+    const envelope = JSON.parse(await encryptDriveBackup(payload, passphrase));
+    expect(envelope.format).toBe('TRBOOK-DRIVE-ENCRYPTED-v1');
+    expect(envelope.cipher).toBe('AES-256-GCM');
+    expect(JSON.stringify(envelope)).not.toContain('Ledger member');
+    await expect(decryptDriveBackup(envelope, passphrase)).resolves.toEqual(payload);
+  }, 15000);
+
+  it('rejects a wrong passphrase and short passphrases', async () => {
+    const envelope = JSON.parse(await encryptDriveBackup({ people: [] }, 'A sufficiently long passphrase'));
+    await expect(decryptDriveBackup(envelope, 'A different wrong passphrase')).rejects.toThrow();
+    await expect(encryptDriveBackup({}, 'short')).rejects.toThrow('at least 12 characters');
+  }, 15000);
+
+  it('rejects malformed encrypted envelopes', async () => {
+    await expect(decryptDriveBackup({ format: 'TRBOOK-DRIVE-ENCRYPTED-v1' }, 'A sufficiently long passphrase')).rejects.toThrow();
   });
 });
