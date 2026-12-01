@@ -1,6 +1,6 @@
 {
-  "name": "TR BOOK",
-  "short_name": "TR BOOK",
+  "name": "TR ACCOUNTANT",
+  "short_name": "TR ACCOUNTANT",
   "description": "Your personal ledger and chitti accounts",
   "start_url": "./",
   "scope": "./",
