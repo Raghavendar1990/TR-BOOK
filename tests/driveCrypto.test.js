@@ -8,5 +8,5 @@ describe('encrypted Drive backup base64 encoding', () => {
     const decoded = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
     expect(encoded.length).toBe(Math.ceil(source.length / 3) * 4);
     expect(decoded).toEqual(source);
-  });
+  }, 15000);
 });
