@@ -367,13 +367,22 @@ export default function App() {
       const key = await deriveEncryptionKey(pinNew, salt);
       const encrypted = await encryptData(key, people);
       const encryptedExtras = await encryptData(key, extras);
-      localStorage.setItem(ENCRYPTED_KEY, encrypted);
-      localStorage.setItem(ENCRYPTED_EXTRA_KEY, encryptedExtras);
-      localStorage.removeItem(EXTRA_KEY);
-      if (pinBiometric && native) await SecureStorage.setItem('trbook-biometric-pin', pinNew);
-      else if (native) await SecureStorage.removeItem('trbook-biometric-pin');
-      localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, biometric: pinBiometric && native }));
-      localStorage.removeItem(DATA_KEY); localStorage.removeItem(LEGACY_KEY);
+      const previousBiometricPin = native ? await SecureStorage.getItem('trbook-biometric-pin') : null;
+      try {
+        if (pinBiometric && native) await SecureStorage.setItem('trbook-biometric-pin', pinNew);
+        else if (native) await SecureStorage.removeItem('trbook-biometric-pin');
+        localStorage.setItem(ENCRYPTED_KEY, encrypted);
+        localStorage.setItem(ENCRYPTED_EXTRA_KEY, encryptedExtras);
+        localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, biometric: pinBiometric && native }));
+        localStorage.removeItem(EXTRA_KEY);
+        localStorage.removeItem(DATA_KEY); localStorage.removeItem(LEGACY_KEY);
+      } catch (storageError) {
+        if (native) {
+          if (previousBiometricPin !== null) await SecureStorage.setItem('trbook-biometric-pin', previousBiometricPin);
+          else await SecureStorage.removeItem('trbook-biometric-pin');
+        }
+        throw storageError;
+      }
       const config = { salt, biometric: pinBiometric && native };
       setLockConfig(config); setSessionKey(key); setLocked(false);
       setLockModal(false); setPinCurrent(''); setPinNew(''); setPinConfirm('');
