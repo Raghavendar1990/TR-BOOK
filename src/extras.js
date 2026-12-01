@@ -12,7 +12,7 @@ export function emiAmount(principal, annualRate, months) {
   return p * rate * Math.pow(1 + rate, m) / (Math.pow(1 + rate, m) - 1);
 }
 export function calculateAgeFromDob(dob, today = new Date()) {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(dob || ''));
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dob || ''));
   if (!match) return '';
   const year = Number(match[1]); const month = Number(match[2]); const day = Number(match[3]);
   const birth = new Date(year, month - 1, day);
