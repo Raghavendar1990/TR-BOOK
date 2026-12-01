@@ -80,7 +80,7 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [x] Standard calculator
 - [x] Simple and compound interest calculators
 - [x] EMI calculator
-- [ ] Verify the newly embedded original portrait icon in the next Android build
+- [x] Verified the new embedded original portrait icon in the latest Android APK and Pages artifact
 
 ### Chitti
 - [x] Local and Fixed Chitti types
@@ -105,3 +105,12 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and are not merged into TR BOOK.
 
 **Verified build currently available:** Debug APK only; self-signed debug certificate. No release signing, OAuth, or physical-device verification yet.
+
+## Latest verification (2026-12-01 18:00 UTC)
+- Android workflow run: `46709169880` — Static lint, unit tests, web bundle, launcher icon rendering, APK assembly, signature verification and artifact upload all succeeded.
+- Pages workflow run: `46709169901` — web build and deploy succeeded.
+- Latest APK artifact: `15521765345` (`TR-BOOK-debug-apk`, 7.76 MB APK).
+- APK SHA-256: `2161b810a5ded2e07246bfa63250f083f126b19d40c387fa92b8d4fc56bbb352`.
+- APK label check: `TR ACCOUNTANT`; debug signature verified. Release signing and physical-device testing remain pending.
+- Web artifact `15517744141` contains `/TR-BOOK/` base path, updated icon and portrait; deploy action succeeded. Direct live URL fetch is still not verified from this environment.
+- Repository visibility is still Public. The available GitHub connector cannot change visibility; do not claim the repository is Private.
