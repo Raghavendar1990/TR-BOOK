@@ -22,7 +22,7 @@ const ENCRYPTED_KEY = 'trbook-secure-ledger';
 const LEGACY_KEY = 'trbook-data';
 const EXTRA_KEY = 'trbook-extra-data';
 const ENCRYPTED_EXTRA_KEY = 'trbook-secure-extra';
-const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', email: '' }, chitties: [], loans: [], appMode: 'regular' };
+const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', age: '', gender: '', email: '' }, chitties: [], loans: [], appMode: 'regular' };
 const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile: { ...defaultExtras.profile, ...((value || {}).profile || {}) }, chitties: Array.isArray((value || {}).chitties) ? value.chitties : [], loans: Array.isArray((value || {}).loans) ? value.loans : [], appMode: value?.appMode === 'home' ? 'home' : 'regular' });
 const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: value.appMode === 'home' ? 'home' : 'regular' }; } catch { return defaultExtras; } };
 const native = Capacitor.isNativePlatform();
