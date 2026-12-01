@@ -15,7 +15,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  pages-enable:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    env:
+      PAGES_TOKEN: ${{ secrets.PAGES_TOKEN }}
+    steps:
+      - name: Enable Pages using repository admin token (if configured)
+        if: ${{ env.PAGES_TOKEN != '' }}
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+          token: ${{ env.PAGES_TOKEN }}
+
   build:
+    needs: pages-enable
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -44,15 +60,7 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Enable/configure GitHub Pages (requires PAGES_TOKEN when not already enabled)
-        if: secrets.PAGES_TOKEN != ''
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-          token: ${{ secrets.PAGES_TOKEN }}
-
-      - name: Configure already-enabled Pages site
-        if: secrets.PAGES_TOKEN == ''
+      - name: Configure existing GitHub Pages site
         uses: actions/configure-pages@v5
 
       - name: Build for GitHub Pages project path
