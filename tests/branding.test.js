@@ -40,7 +40,7 @@ describe('Chitti creation navigation', () => {
     expect(patch).toContain('className="extraModalOverlay"');
     expect(patch).toContain('className="chittiCreateOverlay"');
     expect(patch).toContain('className="chittiCreatePage"');
-    expect(patch.indexOf('full-screen Chitti creation overlay')).toBeLessThan(patch.lastIndexOf('p.write_text(s)'));
+    expect(patch.indexOf('full-screen Chitti creation overlay')).toBeLessThan(patch.lastIndexOf('p.write_text(s, encoding='));
     expect(styles).toContain('.chittiCreateOverlay{position:fixed;inset:0');
     expect(styles).toContain('min-height:100%;max-height:none');
   });
