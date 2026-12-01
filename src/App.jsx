@@ -219,10 +219,13 @@ export default function App() {
     const backup = JSON.stringify({ app: 'TR ACCOUNTANT', version: 3, exportedAt: new Date().toISOString(), people, extras }, null, 2);
     const fileName = `tr-book-backup-${new Date().toISOString().slice(0,10)}.json`;
     if (native) {
-      let file;
-      try { await Filesystem.mkdir({ path: 'TR ACCOUNTANT', directory: Directory.Data, recursive: true }); file = await Filesystem.writeFile({ path: 'TR ACCOUNTANT/' + fileName, data: btoa(unescape(encodeURIComponent(backup))), directory: Directory.Data, recursive: true }); }
-      catch { await Filesystem.mkdir({ path: 'TR ACCOUNTANT', directory: Directory.Cache, recursive: true }); file = await Filesystem.writeFile({ path: 'TR ACCOUNTANT/' + fileName, data: btoa(unescape(encodeURIComponent(backup))), directory: Directory.Cache, recursive: true }); }
-      await Share.share({ title: 'TR ACCOUNTANT backup', text: text('TR ACCOUNTANT బ్యాకప్ ఫైల్','TR ACCOUNTANT backup file'), files: [file.uri], dialogTitle: text('బ్యాకప్ సేవ్ లేదా షేర్ చేయండి','Save or share backup') });
+      try {
+        await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true });
+        const file = await Filesystem.writeFile({ path: 'TR BOOK/' + fileName, data: btoa(unescape(encodeURIComponent(backup))), directory: Directory.Data, recursive: true });
+        await Share.share({ title: 'TR BOOK backup', text: text('TR BOOK బ్యాకప్ ఫైల్','TR BOOK backup file'), files: [file.uri], dialogTitle: text('బ్యాకప్ సేవ్ లేదా షేర్ చేయండి','Save or share backup') });
+      } catch {
+        setNotice(text('ప్రైవేట్ TR BOOK ఫోల్డర్‌లో బ్యాకప్ సేవ్ కాలేదు','Could not save the backup in the private TR BOOK folder'));
+      }
     } else {
       const blob = new Blob([backup], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -236,17 +239,19 @@ export default function App() {
     try {
       const candidates = [];
       for (const directory of [Directory.Data, Directory.Cache]) {
-        try {
-          const listing = await Filesystem.readdir({ path: 'TR ACCOUNTANT', directory });
-          for (const entry of listing.files || []) {
-            if (entry.name?.toLowerCase().endsWith('.json')) candidates.push({ directory, name: entry.name });
-          }
-        } catch { /* Folder may not exist in this private directory. */ }
+        for (const folder of ['TR BOOK', 'TR ACCOUNTANT']) {
+          try {
+            const listing = await Filesystem.readdir({ path: folder, directory });
+            for (const entry of listing.files || []) {
+              if (entry.name?.toLowerCase().endsWith('.json')) candidates.push({ directory, folder, name: entry.name });
+            }
+          } catch { /* Folder may not exist in this private directory. */ }
+        }
       }
-      candidates.sort((a,b) => b.name.localeCompare(a.name));
-      if (!candidates.length) { setNotice(text('TR ACCOUNTANT ఫోల్డర్‌లో బ్యాకప్ లేదు','No JSON backup found in the private TR ACCOUNTANT folder')); return; }
+      candidates.sort((a,b) => b.name.localeCompare(a.name) || (a.folder === 'TR BOOK' ? -1 : 1));
+      if (!candidates.length) { setNotice(text('TR BOOK ఫోల్డర్‌లో బ్యాకప్ లేదు','No JSON backup found in the private TR BOOK folder')); return; }
       const selected = candidates[0];
-      const file = await Filesystem.readFile({ path: 'TR ACCOUNTANT/' + selected.name, directory: selected.directory, encoding: Encoding.UTF8 });
+      const file = await Filesystem.readFile({ path: selected.folder + '/' + selected.name, directory: selected.directory, encoding: Encoding.UTF8 });
       const value = JSON.parse(file.data);
       if (!isValidBackup(value)) throw new Error('backup validation');
       const restored = await restorePayload(value, {
@@ -255,9 +260,9 @@ export default function App() {
         previousExtras: extras
       });
       if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be saved; previous profile/chitti data was kept where possible')); return; }
-      setNotice(text('TR ACCOUNTANT ఫోల్డర్ బ్యాకప్ రీస్టోర్ అయింది','Private TR ACCOUNTANT backup restored'));
+      setNotice(text('TR BOOK ఫోల్డర్ బ్యాకప్ రీస్టోర్ అయింది','Private TR BOOK backup restored'));
     } catch {
-      setNotice(text('TR ACCOUNTANT ఫోల్డర్ నుంచి రీస్టోర్ చేయలేకపోయాం','Could not restore from the private TR ACCOUNTANT folder'));
+      setNotice(text('TR BOOK ఫోల్డర్ నుంచి రీస్టోర్ చేయలేకపోయాం','Could not restore from the private TR BOOK folder'));
     }
   }
 
@@ -275,8 +280,8 @@ export default function App() {
       if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be saved; existing data was retained where possible')); return; }
       if (native) {
         try {
-          await Filesystem.mkdir({ path: 'TR ACCOUNTANT', directory: Directory.Data, recursive: true });
-          await Filesystem.writeFile({ path: 'TR ACCOUNTANT/' + file.name, data: rawBackup, directory: Directory.Data, recursive: true });
+          await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true });
+          await Filesystem.writeFile({ path: 'TR BOOK/' + file.name, data: rawBackup, directory: Directory.Data, recursive: true });
         } catch {
           setNotice(text('డేటా రీస్టోర్ అయింది; స్థానిక బ్యాకప్ కాపీ సేవ్ కాలేదు','Data restored, but the local backup copy could not be saved'));
           return;
