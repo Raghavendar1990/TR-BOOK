@@ -60,9 +60,6 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Configure existing GitHub Pages site
-        uses: actions/configure-pages@v5
-
       - name: Build for GitHub Pages project path
         env:
           VITE_BASE_PATH: /TR-BOOK/
@@ -81,9 +78,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
+      contents: read
       pages: write
       id-token: write
     steps:
+      - name: Configure Pages site
+        uses: actions/configure-pages@v5
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
