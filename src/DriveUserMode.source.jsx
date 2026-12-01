@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HardDrive, DownloadCloud, UploadCloud, Home, Smartphone, Settings } from 'lucide-react';
 import { isValidBackup } from './ledger.js';
 import { buildDriveMultipartBody, encryptDriveBackup, decryptDriveBackup } from './driveCrypto.js';
@@ -20,13 +20,23 @@ async function loadGoogleIdentity() {
   return window.google;
 }
 
-export function DriveBackupPanel({ people, extras, onRestore, lang }) {
+export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail = '', onAccountEmail }) {
   const t = (te, en) => labels(te, en, lang);
   const configuredClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
   const [token, setToken] = useState('');
+  const [connectedEmail, setConnectedEmail] = useState('');
   const [pass, setPass] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    const expected = String(profileEmail || '').trim().toLowerCase();
+    if (connectedEmail && expected && connectedEmail.toLowerCase() !== expected) {
+      setToken('');
+      setConnectedEmail('');
+      setStatus(t('ప్రొఫైల్ Gmail మారింది. అదే Gmailతో Driveను మళ్లీ కనెక్ట్ చేయండి.','Profile Gmail changed. Reconnect Drive with the same Gmail account.'));
+    }
+  }, [profileEmail, connectedEmail]);
 
   function requirePassphrase() {
     if (pass.trim().length < 12) {
@@ -45,19 +55,37 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
       const google = await loadGoogleIdentity();
       const client = google.accounts.oauth2.initTokenClient({
         client_id: chosenClientId,
-        scope: 'https://www.googleapis.com/auth/drive.file',
-        callback: response => {
-          setBusy(false);
-          if (response.error) {
-            setStatus(response.error_description || response.error);
-            setToken('');
-          } else {
+        scope: 'openid email profile https://www.googleapis.com/auth/drive.file',
+        callback: async response => {
+          try {
+            if (response.error || !response.access_token) throw new Error(response.error_description || response.error || 'Google authorization failed');
+            const identity = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: 'Bearer ' + response.access_token }
+            });
+            if (!identity.ok) throw new Error('Could not verify the selected Google account');
+            const user = await identity.json();
+            if (!user.email || !user.email_verified) throw new Error('A verified Google email is required');
+            const expected = String(profileEmail || '').trim().toLowerCase();
+            if (expected && expected !== user.email.toLowerCase()) {
+              throw new Error(t('ప్రొఫైల్‌లోని Gmailతోనే Drive కనెక్ట్ చేయండి','Connect Drive using the same Gmail saved in your profile'));
+            }
+            if (!expected && onAccountEmail) {
+              const saved = await onAccountEmail(user.email);
+              if (saved === false) throw new Error('Could not save the verified Gmail address to your profile');
+            }
             setToken(response.access_token);
-            setStatus(t('Google Drive కనెక్ట్ అయింది', 'Google Drive connected'));
+            setConnectedEmail(user.email);
+            setStatus(t('అదే Gmail ఖాతాతో Google Drive కనెక్ట్ అయింది','Google Drive connected to the same Gmail account') + ': ' + user.email);
+          } catch (error) {
+            setToken('');
+            setConnectedEmail('');
+            setStatus(t('Google Drive కనెక్షన్ విఫలమైంది','Google Drive connection failed') + ': ' + error.message);
+          } finally {
+            setBusy(false);
           }
         }
       });
-      client.requestAccessToken({ prompt: 'consent' });
+      client.requestAccessToken({ prompt: 'select_account' });
     } catch (error) {
       setBusy(false);
       setStatus(t('Google Drive కనెక్షన్ విఫలమైంది', 'Google Drive connection failed') + ': ' + error.message);
@@ -128,7 +156,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
     <label htmlFor="drive-backup-passphrase">{t('బ్యాకప్ రహస్య పాస్‌ఫ్రేజ్','Backup encryption passphrase')}</label>
     <input id="drive-backup-passphrase" className="extraField" type="password" autoComplete="new-password" value={pass} onChange={event => setPass(event.target.value)} placeholder={t('కనీసం 12 అక్షరాలు','At least 12 characters')} />
     <p className="driveHint">{t('ఈ పాస్‌ఫ్రేజ్ సేవ్ చేయబడదు. Restore కోసం ఇదే పాస్‌ఫ్రేజ్ గుర్తుంచుకోండి.','This passphrase is never saved. Keep it safe; you need the same passphrase to restore on any device.')}</p>
-    <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? t('Drive కనెక్ట్ అయింది', 'Google Drive connected') : t('Google Drive కనెక్ట్', 'Connect Google Drive')}</button>
+    <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? connectedEmail : t('Google Drive కనెక్ట్', 'Connect Google Drive')}</button>
     <div className="driveActions"><button className="extraPrimary" disabled={busy || !token} onClick={upload}><UploadCloud size={16}/>{t('Backup', 'Back up')}</button><button className="extraSecondary" disabled={busy || !token} onClick={restore}><DownloadCloud size={16}/>{t('Restore', 'Restore')}</button></div>
     {status && <p className="driveStatus">{status}</p>}
   </div>;
