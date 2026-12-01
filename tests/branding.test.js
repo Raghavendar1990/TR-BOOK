@@ -9,6 +9,8 @@ describe('TR BOOK product identity and Drive key handling', () => {
     const html = read('../index.html');
     const app = read('../src/App.jsx');
     const android = read('../.github/workflows/android.yml');
+    const icon = read('../public/tr-book-icon.svg');
+    const portrait = read('../public/tr-book-portrait.svg');
 
     expect(manifest.name).toBe('TR ACCOUNTANT');
     expect(manifest.short_name).toBe('TR ACCOUNTANT');
@@ -18,9 +20,14 @@ describe('TR BOOK product identity and Drive key handling', () => {
     expect(app).toContain('tr-book-icon.svg');
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
-    expect(android).toContain("Path('public/tr-book-icon.svg')");
-    expect(android).toContain('base64.b64decode');
-    expect(android).toContain('convert /tmp/tr-book-icon.jpg');
+    expect(android).toContain('librsvg2-bin');
+    expect(android).toContain('rsvg-convert -w 512 -h 512 public/tr-book-icon.svg');
+    expect(icon).toContain('aria-label="TR ACCOUNTANT"');
+    expect(icon).toContain('TR ACCOUNTANT</text>');
+    expect(icon).toContain('data:image/jpeg;base64,');
+    expect(icon.length).toBeGreaterThan(10000);
+    expect(portrait).toContain('data:image/jpeg;base64,');
+    expect(portrait.length).toBeGreaterThan(8000);
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
