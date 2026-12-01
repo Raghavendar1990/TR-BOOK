@@ -21,6 +21,7 @@ export function makeWinnerSchedule(memberIds, duration, startDate) {
   return Array.from({ length: count }, (_, i) => ({ serial: i + 1, memberId: ids.length ? ids[i % ids.length] : '', expectedDate: monthDate(startDate, i + 1), takenDate: '', discountAmount: '', takerMonthly: '' }));
 }
 export function paymentStatus(monthlyDue, paidAmount) {
+  if (monthlyDue == null || !Number.isFinite(Number(monthlyDue))) return 'rule-required';
   const due = Math.max(0, Number(monthlyDue) || 0); const paid = Math.max(0, Number(paidAmount) || 0); if (due === 0 || paid >= due) return 'paid'; if (paid > 0) return 'partial'; return 'pending';
 }
 export function memberBalanceSheet(chit, memberId) {
