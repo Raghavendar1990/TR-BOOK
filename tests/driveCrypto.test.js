@@ -14,9 +14,10 @@ describe('encrypted Drive backup base64 encoding', () => {
 describe('Drive multipart upload body', () => {
   it('uses actual CRLF separators and wraps encrypted payload', () => {
     const boundary = 'TRBOOKtest';
-    const body = buildDriveMultipartBody(boundary, { name: 'TR BOOK encrypted backup', mimeType: 'application/json' }, '{\"format\":\"encrypted\"}');
+    const payload = JSON.stringify({ format: 'encrypted' });
+    const body = buildDriveMultipartBody(boundary, { name: 'TR BOOK encrypted backup', mimeType: 'application/json' }, payload);
     expect(body).toContain('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n');
-    expect(body).toContain('\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n{\"format\":\"encrypted\"}\r\n--' + boundary + '--\r\n');
-    expect(body).not.toContain('\\\\r\\\\n');
+    expect(body).toContain('\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + payload + '\r\n--' + boundary + '--\r\n');
+    expect(body).not.toContain(String.raw`\\r\\n`);
   });
 });
