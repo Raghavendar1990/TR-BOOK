@@ -12,7 +12,7 @@ function encryptDriveBackup(value, passphrase) {
     .then(material => crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 180000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt']))
     .then(async key => {
       const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value)));
-      const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+      const b64 = bytes => { const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes); let binary = ''; const chunkSize = 0x8000; for (let i = 0; i < data.length; i += chunkSize) binary += String.fromCharCode(...data.subarray(i, i + chunkSize)); return btoa(binary); };
       return JSON.stringify({ format: 'TRBOOK-DRIVE-ENCRYPTED-v1', salt: b64(salt), iv: b64(iv), cipher: b64(cipher) });
     });
 }
