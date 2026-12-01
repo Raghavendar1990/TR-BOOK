@@ -44,27 +44,15 @@ async function loadGoogleIdentity() {
 export function DriveBackupPanel({ people, extras, onRestore, lang }) {
   const t = (te, en) => labels(te, en, lang);
   const configuredClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
-  const [clientIdInput, setClientIdInput] = useState(() => localStorage.getItem('trbook-drive-client-id') || configuredClientId);
   const [token, setToken] = useState('');
-  const [pass, setPass] = useState('');
+  const [pass, setPass] = useState(() => { let key = localStorage.getItem('trbook-drive-encryption-key'); if (!key) { const bytes = crypto.getRandomValues(new Uint8Array(32)); key = Array.from(bytes, x => x.toString(16).padStart(2,'0')).join(''); localStorage.setItem('trbook-drive-encryption-key', key); } return key; });
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
 
-  function saveClientId(value) {
-    setClientIdInput(value);
-    setToken('');
-    setStatus('');
-    if (value.trim()) localStorage.setItem('trbook-drive-client-id', value.trim());
-    else localStorage.removeItem('trbook-drive-client-id');
-  }
 
   async function connect() {
-    const chosenClientId = clientIdInput.trim();
-    if (!chosenClientId) {
-      setStatus(t('Google OAuth Client ID నమోదు చేయండి', 'Enter a Google OAuth Client ID'));
-      return;
-    }
-    localStorage.setItem('trbook-drive-client-id', chosenClientId);
+    const chosenClientId = configuredClientId.trim();
+    if (!chosenClientId) { setStatus(t('Google Drive కనెక్షన్ ఇంకా సెటప్ కాలేదు', 'Google Drive connection is not configured yet')); return; }
     try {
       setBusy(true);
       setStatus('');
@@ -91,8 +79,8 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
   }
 
   async function upload() {
-    if (!token || pass.length < 8) {
-      setStatus(t('Drive కనెక్ట్ చేసి కనీసం 8 అక్షరాల passphrase నమోదు చేయండి', 'Connect Drive and enter a passphrase of at least 8 characters'));
+    if (!token) {
+      setStatus(t('ముందుగా Google Drive కనెక్ట్ చేయండి', 'Connect Google Drive first'));
       return;
     }
     try {
@@ -121,8 +109,8 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
   }
 
   async function restore() {
-    if (!token || pass.length < 8) {
-      setStatus(t('Drive కనెక్ట్ చేసి కనీసం 8 అక్షరాల passphrase నమోదు చేయండి', 'Connect Drive and enter a passphrase of at least 8 characters'));
+    if (!token) {
+      setStatus(t('ముందుగా Google Drive కనెక్ట్ చేయండి', 'Connect Google Drive first'));
       return;
     }
     try {
@@ -148,15 +136,9 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
   }
 
   return <div className="drivePanel">
-    <div className="extraHeading"><div><h3>{t('Google Drive Backup', 'Google Drive Backup')}</h3><p>{t('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ మాత్రమే', 'Encrypted backups only')}</p></div><HardDrive size={21}/></div>
-    <p className="driveHint">{t('బ్యాకప్ ఫైల్ AES-GCMతో encrypt అవుతుంది. Passphraseను Driveలో సేవ్ చేయదు.', 'Backup is AES-GCM encrypted. The passphrase is never stored in Drive.')}</p>
-    <label>{t('Google OAuth Client ID', 'Google OAuth Client ID')}</label>
-    <input className="extraField" type="text" value={clientIdInput} onChange={e => saveClientId(e.target.value)} placeholder="xxxxx.apps.googleusercontent.com"/>
-    <small className="driveHint">{t('Google Cloud Consoleలో Web OAuth Client ID సృష్టించి ఈ app originను Authorized JavaScript originsలో చేర్చండి.', 'Create a Web OAuth Client ID in Google Cloud Console and add this app origin to Authorized JavaScript origins.')}</small>
-    <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? t('Drive కనెక్ట్ అయింది', 'Drive connected') : t('Google Drive కనెక్ట్', 'Connect Google Drive')}</button>
-    <label>{t('బ్యాకప్ encryption passphrase', 'Backup encryption passphrase')}</label>
-    <input className="extraField" type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder={t('కనీసం 8 అక్షరాలు', 'At least 8 characters')}/>
-    <div className="driveActions"><button className="extraPrimary" disabled={busy || !token || pass.length < 8} onClick={upload}><UploadCloud size={16}/>{t('Driveలో Backup', 'Back up to Drive')}</button><button className="extraSecondary" disabled={busy || !token || pass.length < 8} onClick={restore}><DownloadCloud size={16}/>{t('Drive Restore', 'Restore from Drive')}</button></div>
+    <div className="extraHeading"><div><h3>{t('Google Drive Backup', 'Google Drive Backup')}</h3><p>{t('మీ Google Driveలో బ్యాకప్', 'Backup to your Google Drive')}</p></div><HardDrive size={21}/></div>
+    <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? t('Drive కనెక్ట్ అయింది', 'Google Drive connected') : t('Google Drive కనెక్ట్', 'Connect Google Drive')}</button>
+    <div className="driveActions"><button className="extraPrimary" disabled={busy || !token} onClick={upload}><UploadCloud size={16}/>{t('Backup', 'Back up')}</button><button className="extraSecondary" disabled={busy || !token} onClick={restore}><DownloadCloud size={16}/>{t('Restore', 'Restore')}</button></div>
     {status && <p className="driveStatus">{status}</p>}
   </div>;
 }
