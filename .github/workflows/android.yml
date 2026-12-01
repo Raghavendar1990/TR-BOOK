@@ -17,15 +17,18 @@ jobs:
       - name: Unpack compressed source modules
         run: |
           gzip -dc src/ProfileTools.jsx.gz > src/ProfileTools.jsx
+          python3 scripts/patch-profile-tools.py
           gzip -dc src/Chitti.jsx.gz > src/Chitti.jsx
           python3 scripts/patch-chitti.py
           cp src/Chitti.jsx src/Chitti.source.jsx
           cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx
-      - name: Upload generated Chitti source before validation
+      - name: Upload generated source modules before validation
         uses: actions/upload-artifact@v6
         with:
-          name: TRBOOK-Chitti-preflight-source
-          path: src/Chitti.jsx
+          name: TRBOOK-source-preflight
+          path: |
+            src/Chitti.jsx
+            src/ProfileTools.jsx
           retention-days: 2
       - name: Setup Node
         uses: actions/setup-node@v7
