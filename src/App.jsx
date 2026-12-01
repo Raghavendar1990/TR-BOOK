@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Users, FileText, Settings, ChevronRight,
-  Wallet, Download, Share2, X, Check, Languages, LockKeyhole, Fingerprint, Trash2, Calculator, UserRound,
+  Wallet, Download, Share2, X, Check, Languages, LockKeyhole, Trash2, Calculator, UserRound,
   Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, BookOpen, AlertCircle
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
-remove CapAppimport { Share } from '@capacitor/share';
+import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
-remove biometric importimport { balanceFor, balanceSignFor, totalsFor, isValidBackup, normalizePeople } from './ledger.js';
+import { balanceFor, balanceSignFor, totalsFor, isValidBackup, normalizePeople } from './ledger.js';
 import { ProfilePanel, ToolsPanel } from './ProfileTools.jsx';
 import { ChittiPanel } from './Chitti.jsx';
 import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx';
