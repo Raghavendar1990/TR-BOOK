@@ -171,3 +171,18 @@
 .memberProfileHeading{display:flex;flex-direction:column;gap:4px;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px solid #e3eef8}
 .memberProfileHeading b{color:#1769e0;font-size:15px}
 .memberProfileHeading small{color:#8296ad;font-size:10px;line-height:1.4}
+
+
+.loanListItem{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid #dceafa;background:#f8fcff;border-radius:14px;padding:13px;margin:7px 0;color:#20364e}
+.loanListItem span:last-child{text-align:right;flex-shrink:0}
+.loanListItem b{display:block;color:#1769e0;font-size:14px}
+.loanListItem small{display:block;color:#8296ad;font-size:11px;margin-top:4px}
+.loanAttachment{display:flex;align-items:center;gap:8px;padding:9px 10px;margin:7px 0;background:#f5faff;border:1px solid #e0edf9;border-radius:11px;color:#35658e;font-size:12px;min-width:0}
+.loanAttachment span{overflow-wrap:anywhere}
+.loanAttachment span:first-of-type,.loanAttachment .proofLink{flex:1;min-width:0;text-align:left}
+.loanAttachment button{flex-shrink:0}
+.loanPanel .financeResult{margin:12px 0}
+.loanPanel .financeResult>div{min-width:0}
+.loanPanel h3{font-size:15px;color:#20364e;margin:17px 0 9px}
+.loanPanel p{font-size:12px;color:#7288a0;line-height:1.6;overflow-wrap:anywhere}
+.loanPanel .filePick{cursor:pointer}
