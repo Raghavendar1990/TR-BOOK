@@ -18,7 +18,9 @@ describe('TR BOOK product identity and Drive key handling', () => {
     expect(app).toContain('tr-book-icon.svg');
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR BOOK')");
-    expect(android).toContain('convert public/tr-book-icon.svg');
+    expect(android).toContain("Path('public/tr-book-icon.svg')");
+    expect(android).toContain('base64.b64decode');
+    expect(android).toContain('convert /tmp/tr-book-icon.jpg');
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
