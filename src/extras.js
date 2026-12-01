@@ -11,6 +11,20 @@ export function emiAmount(principal, annualRate, months) {
   const rate = (Number(annualRate) || 0) / 1200; if (rate === 0) return p / m;
   return p * rate * Math.pow(1 + rate, m) / (Math.pow(1 + rate, m) - 1);
 }
+export function calculateAgeFromDob(dob, today = new Date()) {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(dob || ''));
+  if (!match) return '';
+  const year = Number(match[1]); const month = Number(match[2]); const day = Number(match[3]);
+  const birth = new Date(year, month - 1, day);
+  if (birth.getFullYear() !== year || birth.getMonth() !== month - 1 || birth.getDate() !== day) return '';
+  const current = today instanceof Date ? today : new Date(today);
+  if (!Number.isFinite(current.getTime())) return '';
+  const currentDay = new Date(current.getFullYear(), current.getMonth(), current.getDate());
+  if (birth > currentDay) return '';
+  let age = current.getFullYear() - year;
+  if (current.getMonth() < month - 1 || (current.getMonth() === month - 1 && current.getDate() < day)) age -= 1;
+  return age >= 0 ? age : '';
+}
 export function localDateISO(date = new Date()) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
