@@ -133,7 +133,8 @@ export function DriveBackupPanel({ people, extras, onRestore, lang }) {
       const payload = await decryptDriveBackup(await response.json(), pass);
       if (!isValidBackup({ people: payload.people })) throw new Error('Backup data validation failed');
       if (!confirm(t('Drive బ్యాకప్ మీ ప్రస్తుత ఖాతాలను భర్తీ చేస్తుంది. కొనసాగించాలా?', 'Drive backup will replace current ledger data. Continue?'))) return;
-      await onRestore(payload);
+      const restored = await onRestore(payload);
+      if (restored === false) throw new Error('Restore could not be saved on this device');
       setStatus(t('Drive బ్యాకప్ రీస్టోర్ అయింది', 'Drive backup restored'));
     } catch (error) {
       setStatus(t('Drive restore విఫలమైంది', 'Drive restore failed') + ': ' + error.message);
