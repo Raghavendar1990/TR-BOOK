@@ -1,13 +1,18 @@
 {
-  "name": "TR BOOK",
-  "short_name": "TR BOOK",
-  "description": "Personal digital ledger with person-wise accounts and chitti statements",
+  "name": "TR ACCOUNTANT",
+  "short_name": "TR ACCOUNTANT",
+  "description": "Your Personal & Business Accountant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f8fc",
-  "theme_color": "#1769e0",
+  "background_color": "#061333",
+  "theme_color": "#061333",
   "icons": [
-    { "src": "tr-book-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "tr-accountant-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
