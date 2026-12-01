@@ -154,3 +154,20 @@
 .extraModal .extraHeading{position:sticky;top:0;z-index:2;background:#fff;padding:4px 0 12px;margin-bottom:8px}
 .draftMember{grid-template-columns:24px minmax(0,1fr)}
 .extraNotice{bottom:calc(18px + env(safe-area-inset-bottom))}
+
+
+/* Separate Chitti member list and full member profile; retain the approved blue/cyan palette. */
+.chittiMemberList{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.memberListHeading{display:flex;flex-direction:column;gap:4px;padding:4px 2px}
+.memberListHeading b{color:#1769e0;font-size:13px}
+.memberListHeading small{color:#8296ad;font-size:11px;line-height:1.4}
+.chittiMemberRow{display:flex;align-items:center;gap:9px;background:#f6fbff;border:1px solid #dceaf7;border-radius:13px;padding:10px;min-width:0}
+.chittiSerial{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:#e7f2ff;color:#1769e0;font-size:13px}
+.chittiMemberInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.chittiMemberName{border:0;background:transparent;padding:0;color:#1769e0;font-size:14px;font-weight:800;text-align:left;overflow-wrap:anywhere}
+.chittiMemberInfo small{color:#8296ad;font-size:11px;overflow-wrap:anywhere}
+.chittiMemberWA{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:10px;background:#e5f9ff;border:1px solid #bdebf6;color:#087d9e;text-decoration:none}
+.chittiMemberMeta{font-size:9px;color:#8296ad;white-space:nowrap}
+.memberProfileHeading{display:flex;flex-direction:column;gap:4px;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px solid #e3eef8}
+.memberProfileHeading b{color:#1769e0;font-size:15px}
+.memberProfileHeading small{color:#8296ad;font-size:10px;line-height:1.4}
