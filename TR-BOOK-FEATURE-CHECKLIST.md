@@ -1,0 +1,53 @@
+# TR BOOK — Complete Feature Checklist
+
+This is the approved requirements checklist. Do not remove features or redesign the approved Blue/Cyan UI.
+
+## Ledger & People
+- Person-wise accounts/ledger: income, expense, balance, history
+- Person list and profiles; profile fields: photo, name, mobile, address, DOB, email
+- Proof attachments
+- PDF statements, WhatsApp share, optional email share
+
+## Backup & Security
+- Local Backup / Restore, consistent hidden app-private folder named TR BOOK (Android-compliant)
+- Google Drive backup/restore with encryption
+- PIN + fingerprint security; lock only after fully closed/process restart, not on minimize/app switching/returning while process remains alive
+
+## Calculators
+- Standard calculator
+- Simple and compound interest calculator
+- EMI calculator
+- Blue/Cyan styling matching approved UI
+
+## Chitti
+- Local Chitti and Fixed Chitti
+- Auto and Manual modes
+- Chitti value, member count, start date, duration/installments
+- Generate member list from member count; select existing TR BOOK people or add names and phone numbers
+- Member WhatsApp action
+- Monthly serial/winner/taker order and dates; Auto assigns sequentially, Manual allows editing/reordering
+- Paid, pending, partial, dues, payment history, member balance sheet
+- Separate calculations for taker and non-taker obligations/installments
+- Track taking date, old obligation, revised post-taking obligation, paid-to-date, remaining balance, future commitment, installments/dates
+- Do not invent auction/discount/rule formulas: request required rule inputs and show formula used
+- Chitti member PDF balance sheet/statements and share to WhatsApp (or Android share sheet)
+
+## Modes & UI
+- Regular App Mode (default)
+- Home App / Default Launcher Mode using compliant Android Home APIs and explicit user selection as default launcher; no kiosk/lockdown claims
+- Persist selected mode
+- Android safe-area/status-bar/bottom-nav fixes
+- Preserve approved Blue/Cyan theme, layout, cards, buttons, fonts, navigation and branding exactly
+
+## Branding & Release
+- Latest approved TR BOOK logo for Android app icon, launcher icon, splash and web/PWA icon; remove stale icon assets
+- GitHub Pages deployment with correct /TR-BOOK/ base path
+- Android APK build, tests, lint, dependency/security checks, deployment checks
+- Verify the actual APK and artifact download before declaring final
+
+## Completion Gate
+- All items implemented and tested
+- No feature silently omitted
+- Build and deployment pass
+- APK artifact exists and is verified
+- Final report must distinguish verified results from remaining blockers
