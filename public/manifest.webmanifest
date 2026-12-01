@@ -1,7 +1,7 @@
 {
-  "name": "TR ACCOUNTANT",
-  "short_name": "TR ACCOUNTANT",
-  "description": "Your personal ledger and chitti accounts",
+  "name": "ఖాతాబుక్",
+  "short_name": "ఖాతాబుక్",
+  "description": "వ్యక్తిగత ఖాతాలు, చిట్టి మరియు లెక్కల యాప్",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
