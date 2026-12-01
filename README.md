@@ -24,7 +24,7 @@ The Web build is ready to deploy, but GitHub Pages must be enabled once in repos
 
 If you want the workflow to enable Pages automatically, add a repository secret named `PAGES_ENABLEMENT_TOKEN` containing a GitHub token with repository administration and Pages write permissions. The workflow uses it only for Pages setup; it never prints the token. This is optional—manual setup above is sufficient when Pages is already enabled. A private repository still requires a supported paid plan, and the hosted Pages site is public.
 
-This repository is private. GitHub Pages for private repositories requires a supported paid GitHub plan (Pro, Team, or Enterprise); on GitHub Free, Pages requires a public repository. Do not make this source repository public merely to enable hosting. The deployed Pages website itself is public by default. TR BOOK stores ledger data locally in the browser/device and does not use cloud sync.
+This repository is currently public temporarily so GitHub Free can host the Pages build. The published website is public. After the app is fully verified, do not switch this repository to Private until hosting has been moved to a provider/plan that supports the required deployment; GitHub Free requires a public repository for Pages. TR BOOK stores ledger data locally in the browser/device. Google Drive backup is optional and user-authorized; it is not automatic real-time cloud sync.
 
 ## Development
 ```bash
@@ -50,6 +50,6 @@ Ledger data is stored locally first. Optional Google Drive backups are AES-GCM e
 - Local backup is stored in the app-private `TR BOOK` directory. Exported JSON is plaintext and must be kept safe.
 - Google Drive backup/restore uses AES-GCM encryption. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. The encryption passphrase is not stored.
 - Regular App and Home App modes are included; Home App is a compliant Android default-launcher option, not kiosk mode.
-- The latest approved glossy Blue TR BOOK icon and portrait are used for header fallback, splash, PWA icon, and Android launcher icon.
+- The approved Telugu TR BOOK logo supplied by the user still needs to replace the older icon asset across the header, splash, PWA and Android launcher. The header portrait fallback remains separate.
 
-GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR-BOOK/`. Repository Pages must be enabled and the private repository plan must support Pages.
+GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR-BOOK/`. The latest verified Pages workflow must pass before considering the web deployment current.
