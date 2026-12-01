@@ -108,11 +108,12 @@ Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and a
 
 **Verified build currently available:** Debug APK only; self-signed debug certificate. No release signing, OAuth, or physical-device verification yet.
 
-## Latest verification (2026-12-01 18:00 UTC)
-- Android workflow run: `46709169880` — Static lint, unit tests, web bundle, launcher icon rendering, APK assembly, signature verification and artifact upload all succeeded.
-- Pages workflow run: `46709169901` — web build and deploy succeeded.
-- Latest APK artifact: `15521765345` (`TR-BOOK-debug-apk`, 7.76 MB APK).
-- APK SHA-256: `2161b810a5ded2e07246bfa63250f083f126b19d40c387fa92b8d4fc56bbb352`.
-- APK label check: `TR ACCOUNTANT`; debug signature verified. Release signing and physical-device testing remain pending.
-- Web artifact `15517744141` contains `/TR-BOOK/` base path, updated icon and portrait; deploy action succeeded. Direct live URL fetch is still not verified from this environment.
-- Repository visibility is still Public. The available GitHub connector cannot change visibility; do not claim the repository is Private.
+## Latest verification (2026-12-01 18:39 UTC)
+- Android workflow run: `46716571644` — Static lint, unit tests, web bundle, icon generation, Capacitor sync, APK assemble, APK signature verification and artifact upload all succeeded.
+- Pages workflow run: `46716571749` — build and deployment steps succeeded.
+- Latest APK artifact: `15524323513` (`TR-BOOK-debug-apk`; 7,758,582 bytes / approximately 7.4 MiB).
+- APK SHA-256: `fa0c8443391e6d54714680435c3b290950c94084c6f7598eafed2e7013f803ea`.
+- APK archive downloaded and extracted locally for verification. It is an Android APK; GitHub Actions `apksigner verify --verbose` and application-label check both succeeded. Release signing and physical-device testing remain pending.
+- Source preflight artifact `15526335025` was downloaded; generated Chitti module inspected. Payment rule validation, separate member profile, member-photo resizing, old monthly-installment snapshot, and PDF due/payment history are present.
+- Web artifact `15523934078` and Pages deploy run `46716571749` succeeded. Direct live URL verification is blocked in this environment by DNS/network resolution (`raghavendar1990.github.io` could not resolve). Do not claim direct browser verification.
+- Repository visibility remains Public. Google OAuth variable `VITE_GOOGLE_CLIENT_ID` is not configured, so real Drive authorization remains untested. Release signing and physical-device verification are still pending.
