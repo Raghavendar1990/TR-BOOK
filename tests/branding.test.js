@@ -10,10 +10,10 @@ describe('TR BOOK product identity and Drive key handling', () => {
     const app = read('../src/App.jsx');
     const android = read('../.github/workflows/android.yml');
 
-    expect(manifest.name).toBe('TR BOOK');
-    expect(manifest.short_name).toBe('TR BOOK');
+    expect(manifest.name).toBe('TR ACCOUNTANT');
+    expect(manifest.short_name).toBe('TR ACCOUNTANT');
     expect(manifest.icons.some(icon => icon.src === 'tr-book-icon.svg')).toBe(true);
-    expect(html).toContain('<title>TR BOOK</title>');
+    expect(html).toContain('<title>TR ACCOUNTANT</title>');
     expect(html).toContain('tr-book-icon.svg');
     expect(app).toContain('tr-book-icon.svg');
     expect(app).toContain('tr-book-portrait.svg');
