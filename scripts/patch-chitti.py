@@ -94,4 +94,16 @@ once(r"""<div className="memberStatLine"><span>{t('పాత బాకీ (త�
      r"""<div className="memberStatLine"><span>{t('పాత బాకీ (తీసుకున్న నెల వరకు)','Old obligation remaining up to taking')}</span><b>₹{money(sheet.oldRemaining)}</b></div><div className="memberStatLine"><span>{t('తీసుకునే ముందు చెల్లించినది','Paid before taking')}</span><b>₹{money(sheet.paidBeforeTaking)}</b></div><div className="memberStatLine"><span>{t('తీసుకున్న తర్వాత చెల్లించినది','Paid after taking')}</span><b>₹{money(sheet.paidAfterTaking)}</b></div>""",
      'profile payments split around taking')
 
+
+# Preserve the pre-taking monthly amount as a snapshot so later edits cannot rewrite history.
+once("function updateSchedule(serial,field,value){const next=chitties.map(c=>c.id===chit.id?{...c,schedule:c.schedule.map(row=>row.serial===serial?{...row,[field]:value}:row)}:c);updateChit(next);}",
+     "function updateSchedule(serial,field,value){const currentRow=chit?.schedule.find(row=>row.serial===serial);const targetId=field==='memberId'?value:currentRow?.memberId;const target=chit?.members.find(m=>m.id===targetId);const base=Number(chit?.value||0)/Math.max(1,Number(chit?.duration||1));const snapshot=target?Math.max(0,Number(target.monthlyOverride??base)||0):null;const next=chitties.map(c=>c.id===chit.id?{...c,schedule:c.schedule.map(row=>{if(row.serial!==serial)return row;if(field==='takenDate')return {...row,takenDate:value,oldMonthly:value?(row.oldMonthly??snapshot):null};if(field==='memberId')return {...row,memberId:value,oldMonthly:row.takenDate?snapshot:row.oldMonthly};return {...row,[field]:value};})}:c);updateChit(next);}",
+     'snapshot original monthly installment when a member takes the chit')
+once("doc.text('Old monthly installment: Rs. '+money(sheet.monthly)",
+     "doc.text('Old monthly installment: Rs. '+money(sheet.oldMonthly)",
+     'PDF original monthly installment snapshot')
+once(r"""<span>{t('పాత నెలవారీ వాయిదా','Old monthly installment')}</span><b>₹{money(sheet.monthly)}</b>""",
+     r"""<span>{t('పాత నెలవారీ వాయిదా','Old monthly installment')}</span><b>₹{money(sheet.oldMonthly)}</b>""",
+     'profile original monthly installment snapshot')
+
 p.write_text(s)
