@@ -25,7 +25,7 @@ once("<span>₹{money(h.monthlyDue)}</span><span>₹{money(h.paid)}</span><em cl
 
 # Clear, editable member rows: serial, name + overflow edit menu, phone + WhatsApp.
 once("import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X } from 'lucide-react';",
-     "import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X, MoreVertical } from './lucide-react';",
+     "import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X, MoreVertical } from 'lucide-react';",
      'member row menu icon')
 once("const [draft,setDraft]=useState({value:'',count:2,startDate:today(),duration:2,durationAuto:true,mode:'auto',type:'local',names:[]});",
      "const [draft,setDraft]=useState({value:'',count:2,startDate:today(),duration:2,durationAuto:true,mode:'auto',type:'local',names:[]}); const [draftMenu,setDraftMenu]=useState(-1);",
