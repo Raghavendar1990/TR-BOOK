@@ -101,7 +101,7 @@ jobs:
           app.set(ns + 'allowBackup', 'false')
           app.set(ns + 'usesCleartextTraffic', 'false')
           app.set(ns + 'icon', '@mipmap/ic_launcher')
-          app.set(ns + 'label', 'TR BOOK')
+          app.set(ns + 'label', 'TR ACCOUNTANT')
           activity = next((a for a in app.findall('activity') if (a.get(ns + 'name') or '').endswith('MainActivity')), None)
           if activity is None:
               raise SystemExit('MainActivity not found')
@@ -115,22 +115,12 @@ jobs:
           ET.indent(tree, space='  ')
           tree.write(path, encoding='utf-8', xml_declaration=False)
           PY
-          python3 - <<'PY'
-          import base64, re
-          svg = open("public/tr-book-icon.svg", encoding="utf-8").read()
-          match = re.search(r'href="data:image/jpeg;base64,([^"]+)"', svg)
-          if not match:
-              raise SystemExit("Approved embedded icon JPEG missing from SVG")
-          data = base64.b64decode(match.group(1), validate=True)
-          if not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
-              raise SystemExit("Embedded icon JPEG is truncated or invalid")
-          open("/tmp/tr-book-icon.jpg", "wb").write(data)
-          PY
+          convert public/tr-accountant-icon.svg -background '#061333' -alpha remove -alpha off -resize 512x512 /tmp/tr-accountant-icon.png
           RES="android/app/src/main/res"
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"; size="${spec##*:}"
             mkdir -p "$RES/mipmap-$density"
-            convert /tmp/tr-book-icon.jpg -resize "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
+            convert /tmp/tr-accountant-icon.png -resize "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
           done
           rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
