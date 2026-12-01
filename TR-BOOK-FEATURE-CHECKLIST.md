@@ -52,3 +52,15 @@ This is the approved requirements checklist. Do not remove features or redesign 
 - Build and deployment pass
 - APK artifact exists and is verified
 - Final report must distinguish verified results from remaining blockers
+
+## Business features imported from TR ACCOUNTS (feature-only; apps remain separate)
+- Keep TR ACCOUNTS as a separate app; bring only its Business features into TR BOOK.
+- Do not merge the apps, reuse TR ACCOUNTS app identity, or replace TR BOOK features.
+- Keep the existing Change App list and behavior unchanged; do not place Business features inside Change App.
+- Add Personal / Business mode switching in Profile, protected by the user's PIN; retain the current mode after restart.
+- Support multiple independent businesses and a Business Manage page listing each business.
+- Each business profile: business type, business name, company logo, optional GSTIN, office phone numbers, address, optional digital signature.
+- Business Mode shows business names and business-specific accounts instead of the Personal people list; keep each business's records separate.
+- Create A4 invoice PDFs with the approved TR logo, business details, customer/item details, item-wise GST, totals and optional digital signature.
+- GST rate can be selected per invoice item; include the previously requested 10%, 15% and 18% rates and allow the supported rate list to be maintained without changing the existing visual theme.
+- Keep existing Personal ledger, Chitti, loans, calculators, backup and security behavior intact when adding Business features.
