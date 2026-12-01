@@ -33,7 +33,7 @@ export function monthDate(startDate, serial) {
 }
 export function makeWinnerSchedule(memberIds, duration, startDate) {
   const ids = Array.isArray(memberIds) ? memberIds : []; const count = Math.max(0, Math.floor(Number(duration) || 0));
-  return Array.from({ length: count }, (_, i) => ({ serial: i + 1, memberId: ids.length ? ids[i % ids.length] : '', expectedDate: monthDate(startDate, i + 1), takenDate: '', discountAmount: '', takerMonthly: '' }));
+  return Array.from({ length: count }, (_, i) => ({ serial: i + 1, memberId: ids.length ? ids[i % ids.length] : '', expectedDate: monthDate(startDate, i + 1), takenDate: '', oldMonthly: null, discountAmount: '', takerMonthly: '' }));
 }
 export function paymentStatus(monthlyDue, paidAmount) {
   if (monthlyDue == null || !Number.isFinite(Number(monthlyDue))) return 'rule-required';
@@ -43,15 +43,15 @@ export function memberBalanceSheet(chit, memberId) {
   const member = (chit?.members || []).find(m => m.id === memberId); if (!member) return null;
   const duration = Math.max(0, Number(chit.duration) || 0); const baseMonthly = Math.max(0, Number(chit.value) || 0) / Math.max(1, duration); const monthly = Math.max(0, Number(member.monthlyOverride ?? baseMonthly) || 0);
   const payments = (member.payments || []).slice(); const totalPaid = payments.reduce((s, p) => s + Math.max(0, Number(p.amount) || 0), 0);
-  const takenRow = (chit.schedule || []).find(row => row.memberId === memberId && row.takenDate); const takenSerial = takenRow ? Number(takenRow.serial) : 0;
+  const takenRow = (chit.schedule || []).find(row => row.memberId === memberId && row.takenDate); const takenSerial = takenRow ? Number(takenRow.serial) : 0; const oldMonthly = takenSerial && takenRow?.oldMonthly != null && takenRow.oldMonthly !== '' ? Math.max(0, Number(takenRow.oldMonthly) || 0) : monthly;
   const paidBeforeTaking = takenSerial ? payments.filter(p => Number(p.monthSerial) <= takenSerial).reduce((s,p)=>s+Number(p.amount||0),0) : 0;
   const paidAfterTaking = takenSerial ? payments.filter(p => Number(p.monthSerial) > takenSerial).reduce((s,p)=>s+Number(p.amount||0),0) : 0;
-  const oldObligation = takenSerial ? monthly * takenSerial : 0; const oldRemaining = takenSerial ? Math.max(0, oldObligation - paidBeforeTaking) : 0;
+  const oldObligation = takenSerial ? oldMonthly * takenSerial : 0; const oldRemaining = takenSerial ? Math.max(0, oldObligation - paidBeforeTaking) : 0;
   const remainingInstallments = takenSerial ? Math.max(0, duration - takenSerial) : duration; const takerMonthly = takenSerial && member.takerMonthly != null && member.takerMonthly !== '' ? Math.max(0, Number(member.takerMonthly) || 0) : null;
   const postTakingObligation = takerMonthly == null ? null : takerMonthly * remainingInstallments; const postRemaining = postTakingObligation == null ? null : Math.max(0, postTakingObligation - paidAfterTaking);
   const nonTakerObligation = monthly * duration; const nonTakerRemaining = Math.max(0, nonTakerObligation - totalPaid); const totalOutstanding = takenSerial ? (postRemaining == null ? null : oldRemaining + postRemaining) : nonTakerRemaining;
 
-  const history = Array.from({ length: duration }, (_, i) => { const serial = i + 1; const ruleUnknown = Boolean(takenSerial && serial > takenSerial && takerMonthly == null); const monthlyDue = ruleUnknown ? null : takenSerial && serial > takenSerial && takerMonthly != null ? takerMonthly : monthly; const paid = payments.filter(p => Number(p.monthSerial) === serial).reduce((s,p)=>s+Number(p.amount||0),0); const explicit = chit.mode === 'manual' ? payments.filter(p=>Number(p.monthSerial)===serial).map(p=>p.status).filter(Boolean).pop() : null; return { serial, date: monthDate(chit.startDate, serial), monthlyDue, paid, status: explicit || paymentStatus(monthlyDue, paid) }; });
+  const history = Array.from({ length: duration }, (_, i) => { const serial = i + 1; const ruleUnknown = Boolean(takenSerial && serial > takenSerial && takerMonthly == null); const monthlyDue = ruleUnknown ? null : takenSerial && serial > takenSerial && takerMonthly != null ? takerMonthly : takenSerial && serial <= takenSerial ? oldMonthly : monthly; const paid = payments.filter(p => Number(p.monthSerial) === serial).reduce((s,p)=>s+Number(p.amount||0),0); const explicit = chit.mode === 'manual' ? payments.filter(p=>Number(p.monthSerial)===serial).map(p=>p.status).filter(Boolean).pop() : null; return { serial, date: monthDate(chit.startDate, serial), monthlyDue, paid, status: explicit || paymentStatus(monthlyDue, paid) }; });
   const paidMonths = history.filter(row => row.status === 'paid').length;
-  return { member, duration, baseMonthly, monthly, totalPaid, paidMonths, takenRow, takenSerial, paidBeforeTaking, paidAfterTaking, oldObligation, oldRemaining, remainingInstallments, takerMonthly, postTakingObligation, postRemaining, nonTakerObligation, nonTakerRemaining, totalOutstanding, history };
+  return { member, duration, baseMonthly, monthly, oldMonthly, totalPaid, paidMonths, takenRow, takenSerial, paidBeforeTaking, paidAfterTaking, oldObligation, oldRemaining, remainingInstallments, takerMonthly, postTakingObligation, postRemaining, nonTakerObligation, nonTakerRemaining, totalOutstanding, history };
 }
