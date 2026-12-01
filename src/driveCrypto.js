@@ -20,7 +20,7 @@ export function buildDriveMultipartBody(boundary, metadata, encryptedPayload) {
 }
 
 
-const DRIVE_BACKUP_FORMAT = 'TRBOOK-DRIVE-ENCRYPTED-v1';
+const DRIVE_BACKUP_FORMAT = 'TRBOOK-DRIVE-ENCRYPTED-v2';
 const DRIVE_KDF_ITERATIONS = 180000;
 
 function base64ToBytes(value) {
@@ -65,12 +65,14 @@ export async function decryptDriveBackup(envelope, passphrase) {
   if (typeof passphrase !== 'string' || passphrase.trim().length < 12) {
     throw new Error('Backup passphrase must be at least 12 characters');
   }
-  if (envelope?.format !== DRIVE_BACKUP_FORMAT || envelope?.kdf !== 'PBKDF2-SHA-256' || envelope?.cipher !== 'AES-256-GCM') {
+  const legacyV1 = envelope?.format === 'TRBOOK-DRIVE-ENCRYPTED-v1' && typeof envelope.cipher === 'string';
+  const currentV2 = envelope?.format === DRIVE_BACKUP_FORMAT && envelope?.kdf === 'PBKDF2-SHA-256' && envelope?.cipher === 'AES-256-GCM' && typeof envelope.cipherText === 'string';
+  if (!legacyV1 && !currentV2) {
     throw new Error('Unsupported encrypted backup format');
   }
   const salt = base64ToBytes(envelope.salt);
   const iv = base64ToBytes(envelope.iv);
-  const cipherText = base64ToBytes(envelope.cipherText);
+  const cipherText = base64ToBytes(legacyV1 ? envelope.cipher : envelope.cipherText);
   if (salt.length !== 16 || iv.length !== 12 || cipherText.length < 16) {
     throw new Error('Encrypted backup is incomplete or malformed');
   }
