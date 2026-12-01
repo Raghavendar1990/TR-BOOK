@@ -1,73 +1,166 @@
-H4sIAL00DmsC/81aW28bxxV+96+YqIB3Ca2WttO6AamVIEuKpSaRBIkyUDiG
-MNwdkWMtdzezQyoMRcAtkLiom765QfMSBA3aIGlTOkDQPNl/Rcgv6TlzWd5W
-stwaRQ1b2svMmXP5znfOzJp3slRIss9oKD0yIN2cHUgqGRmSY5F2iCPwjVO/
-xvXAAdmiItoQvMc8spGeJnFKo/U47UYeOcwmbrbSDow46FAhs3aa4DWTkiet
-vBAdd0MesaW5FXh+j8Y8ukPDk25WjParMYtaTPgPcxgcpkkuSUybLM5JQFzJ
-PJZ4MU1aFRKsELwgQRAQRzKHrBIwqEZYUr923E1CydMEbkLRz6SyRK/k9mjc
-BT0zmudZW9CcVcjgGiF6qZzGMlBTUr/F5D5NorRzD2fkbsJOySFP5FtrQtC+
-e/N2pVLXs3jvqnNuwRxYTDDZFQkxk/JuU8bM1555h/VdR9BTx8O5Dfah3EzC
-NGLCrfhMXbkTqnvO3p13Nt6+5XjHNM6Zd9+BkWArSHEeVHzZZonbgUALTuNg
-ZXq9YqQ7SGiH1QpR6ASPwySKPsxrN9+6AX+8Ns3bNedga23p1i9uO0PPyvXM
-9LXNg6W76+85XsySlmzXYNSwUMsEApQyWtG8n4TkhPWDlYH2YsizNhMBPaVc
-zrjGzHZnV+K9oQciLnbVrw52d/xcCkAkP+7r2FeKuDVv/zxoBitNmVL3QA3y
-EYXrbSrWcbbv+zMBbOJkE70Z2YPjVIBLak5j/87u7jtLG/vb9zaXNnfW93+9
-19jcWOrd1J6twaouXlRAfXXDexVPG69u9WVlWKnD32vDa9pTBaQjNgdplvRY
-nGbMm0DGGNNopTI8WBlbogx1qUybxileCPjwQ2P6mnRvFG5SSYGa2XV8q/70
-U7DDzCggVxbM149zsyqCqWzB/ynQTXjGWmUx5ckFel2O6innGlRMoy+jImeu
-deAGsw6MmHYgLl0pAxFS+N00bcVsO2KJ5LLvVgb82D3lQF6nfku9WvVpGKbd
-ROarfkq7sn2rYhafGlbXtqEWewAqDhq5guVpDMVDsIcslJUix/NQ8EwGURp2
-O7CuH0JZkGwzZnjnOvq1U6nrCz8XYeC0pczyWrVqlTHL+mHaqbZyXg1jDpMd
-O0dZGkjRZfZJqspXYHQaP2VCpCLQKtYLldqMRj7NMpZE620eR64er7Kx1Pzh
-NfahqmmFdydyc48mLHYHJGNpFkPZgTABoD2SJvssl6mAR6qKDSerkAx0pQO/
-6do3WfgMrLTV21Gg08nvMEkhcXr+ve3G5tHd3d27724erb+7vbnTONreODtz
-HDPxvkxPQFbOZAMvHgS2GXAdxwq/j6mHQ/bgd/mIZjfv44g78HtihEqDYlAO
-z7pK0IG6mhEFBs/gEuYlEA0NxjesjZVBIcEFlGjgkt01gCRZV2PI9gY5H/14
-/uyT89EX56Nvzp99Cvefnz97fD765/noe3Xx1/Nnv/FJqX9g8Mfnox9QxGh0
-Pvqt73gXLcNzkqQSNT3mra5gkY89T7lY3ykStj6Uoj8wDnMRntZLGkaGIcoS
-cyrigUF/kQ06M32ecB1Qrak70MOPeFSzbvTyEJikViTU6anFMM14rvIJZVUj
-hK9/zGPmeCGN4yYguQbZk4EaUEQwNPbOVzk0GZ/pN0cR0+kDwT07m5lVtxhU
-YBgCztmgeFSMBUNZnh8p1Kopc0BQ6QYRfHo++loh4CmEH3GgQPCxQsALCCoi
-YPRiHFk9z0CORRir4RCyXPvLF+wDaOHkmlpfKzXIgOAyqPEYESQdLNIhlWHb
-ZeUgvUC3f6lbVO8Hpdu3iNHRd+fPfvcyPTFLjinEBvRddGrEWWSQ+3lOWwCo
-4TFPIGBjnJl0HA7nU62r+niTacq7Z2dvYN7PGHK5d3WKQda8sL02yh5XboKz
-0LAnOv8msxIM/VIbuq5tM5ZCAw3CoObCVbnUy9NqrP6Yr4wYFpk8K9kYDID0
-sXsj2L45Xo+JHFatvelpemfRmqxhkdtA+oIuNt0+2NVdo1vxDL9reh+qRqzo
-MiFPIyr6gekMnUXTBgi1Uzg83N4AcYJBtQ6ZW12qtryx3s00golLS86iFbPo
-vC/eT8BjEny01OhDRhPQPOah6mKqD/M0qRNs5MAPwWHj7aW3cAL+cxZne1bd
-eRibx04iTb0rcxYvNLjDO0wt7swuDkmhdXxVrcdqFoqUCYI745yCk3RMjxkm
-4mX0pjGvCa7ae7OKHJev6qeoU9DpxpJDVyWvH3MWR3nAIw995HXSiMOjqAFm
-O94Aqm07jaCT3D1oOB62DICW2gBLRSr4R8qmmnOHUQEodhZ1yXUmzXdqTrFY
-VbAYfBzVJ7BSGDz0EANANJinBSumJxXZFumpars2kU5tpmpryFajsQcrFxN0
-KZ4h0PPRHzUR/fToDzaxR4qQvilPchgN939XLyGDnytaUNVWLa4q7RNdiR8j
-t13EwJuzSNNaw71MtSjFxuXUahmpTI3LCVXPNEu+FhYVuov7/6ZR2HBbo/8b
-Do15Lq+cajM59kGgshp2JYf72+tQRKH9hi5lAZMLS5uEnUpOLmQiR1ljOSeY
-55wFCOP1VEAa3ukHk8lKsAO5nkFgD/hHLLh5w2a20ssty+8KJPjVUnpo0hI9
-c0lK4mubkGqoTUbtV6VJ4JoGEN+jSW6lonqw/Ozs/gO1irrz9aZzfqmddMJr
-1o8W6sglRRxfmTanY1l1FtXv+zce+BwYehWPBzos4vSV/XYFOovM6eOFhGZ2
-2bSvNnnapJIzEv2imK09bOo0qjJ1HAmNnqrnNSPW17fDyryW5vwyopKSHkqg
-Uy2akq32CqLzcu6CBH9ELPmOFI3CxVeQ8PATXvxJjf9K/fxeEQkywT9wrBn4
-aIJMxnMNA/qKf579XpHJj0rKZ5aYP7dCn6/OEuUpj2Ni+hMSdoXAnZA+plV2
-+wQLG0+6bBVIxZwRmFOBYp/rGlfOVKDL/QFmPbKWfKHIb3RhSZlS2dBy9NIq
-YgZeqW7Ysf9Z4TBnB8sR78FWDnC3A7wTLKjcUqcECyuz71Q3uQUZBS2Xfruy
-3H5zZTC7vdAYnN0wmKeV4XIVJi1nat5rrPjoJg1HIwS89riktucAgriv9MhW
-lqvKiuLzAsmRlQe3bg6r9l02554tnsgFo365Jt+qgH2PN+YYTen1xFKi3d+r
-RJpOib2iIpqEuqSTKWquOkoAW03289wuO+ZgnzSg7E6UcDw4YLCrIBqahJuD
-It+6ptmVEs9AZgBwwIA/sBNcIBHPaROwFwzw+GUIjoXdfngSDMzmcLiyPPW1
-xnj35i/BuwPFvKsvbUUuTK2JjXLtSpvviY5kcrAyV9u6sqzOty4Jbfn2r3D8
-BbtDWEALXuZJ1pVzLn0bW4AFIrGXWMCJp9A6LBB9Sj7AB8q3bZq04J4FK+Yo
-zGW+pKLFpK8PzYdEkWI7jaHoBdqK7xRnjTQ1f6awNpqm4s/VxVP1E3z2WKNM
-jRsfD7xAxp8yeb2dpgAjCvgRadKaNri6Ukosa6pLzRcuBNee4J0SaEEPqwv1
-GGK6QweETXwAtPi6rfBlkGVSpyAlvID+fqKzn4j/q2K+RDFDyxdhf0o3YqoR
-qLVv2Ry/O84rprhooJuM69dLSElXkgU7RqXwUE/DA/fZM+HDnIn3oP21B8LQ
-cDKvANmrnwK/3nKC2hFUDxwzvp4tHbpl+Jv6CVj9C7HZaljYHrOOnqsPw2Qt
-y5SjW92YCtzuk1ToN3A9UxDw6XwtmLEAnbYOpaMU0AN8GwSBI/SCzqpDwfc9
-3Go7E3hxwaHW724xuAL4GX/HBgWaymirPJhi/TP3SMFmZTnvQO2/yFNrSSRS
-Hk15DGTt4DfDuHiLLmqyNu3xVCixWuYl6VIY3QYHXs1iNRLNRZ8XhtqAWSun
-7+dMtBpvsGPajaWKquomnxPVYkzS3BPVXH2p7P5aMdtT3OgW/1NAUeMnmjNL
-+1ZQZzdjsD+0q2q02PlALDmLsczYw7sy1+mEnnIX5PXL+WfKi7jLX6cZDTlw
-h89hCrp7L6YSv/7Cls18GopTvTn124IdBw5X5z61n22r33WqKCGg2hrfGuJv
-7b63eXSw2Whs79w9qDPYstXxUJzQmAnpzgapFFOqrTOtS3l7VshAV2BTQnvQ
-zyLFYkeCRwUTaNRn4pAZ1tdTDcUYBkpoSUAx8OPzCQxieQwnqXd4aQc4rb4V
-FhkYxhT4tg38tba3TVSb9qnSQafhc7W3Mhi8dJekaewFOeFpflKFaJ7gPlS3
-Oc91+1cvmExLJFOl3ypmfVIERefGNzoNJltKvft64c+FqJuzAvk/PfpzPm+s
-Rj/CjWxL+4FqWvU66add0unidyTdR2CkrQUY+VmN/SmCxpL2b+K/r2ZGJAAA
+import React, { useState } from 'react';
+import { HardDrive, DownloadCloud, UploadCloud, Home, Smartphone, Settings } from 'lucide-react';
+import { isValidBackup } from './ledger.js';
+import { Capacitor } from '@capacitor/core';
+
+const labels = (te, en, lang) => lang === 'te' ? te : en;
+
+function encryptDriveBackup(value, passphrase) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey'])
+    .then(material => crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 180000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt']))
+    .then(async key => {
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value)));
+      const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+      return JSON.stringify({ format: 'TRBOOK-DRIVE-ENCRYPTED-v1', salt: b64(salt), iv: b64(iv), cipher: b64(cipher) });
+    });
+}
+
+async function decryptDriveBackup(envelope, passphrase) {
+  if (envelope?.format !== 'TRBOOK-DRIVE-ENCRYPTED-v1') throw new Error('Unsupported encrypted backup format');
+  const b64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(envelope.salt), iterations: 180000, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(envelope.iv) }, key, b64(envelope.cipher));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+async function loadGoogleIdentity() {
+  if (window.google?.accounts?.oauth2) return window.google;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Google Identity Services failed to load'));
+    document.head.appendChild(script);
+  });
+  if (!window.google?.accounts?.oauth2) throw new Error('Google Identity Services is unavailable');
+  return window.google;
+}
+
+export function DriveBackupPanel({ people, extras, onRestore, lang }) {
+  const t = (te, en) => labels(te, en, lang);
+  const configuredClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+  const [clientIdInput, setClientIdInput] = useState(() => localStorage.getItem('trbook-drive-client-id') || configuredClientId);
+  const [token, setToken] = useState('');
+  const [pass, setPass] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+
+  function saveClientId(value) {
+    setClientIdInput(value);
+    setToken('');
+    setStatus('');
+    if (value.trim()) localStorage.setItem('trbook-drive-client-id', value.trim());
+    else localStorage.removeItem('trbook-drive-client-id');
+  }
+
+  async function connect() {
+    const chosenClientId = clientIdInput.trim();
+    if (!chosenClientId) {
+      setStatus(t('Google OAuth Client ID నమోదు చేయండి', 'Enter a Google OAuth Client ID'));
+      return;
+    }
+    localStorage.setItem('trbook-drive-client-id', chosenClientId);
+    try {
+      setBusy(true);
+      setStatus('');
+      const google = await loadGoogleIdentity();
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: chosenClientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: response => {
+          setBusy(false);
+          if (response.error) {
+            setStatus(response.error_description || response.error);
+            setToken('');
+          } else {
+            setToken(response.access_token);
+            setStatus(t('Google Drive కనెక్ట్ అయింది', 'Google Drive connected'));
+          }
+        }
+      });
+      client.requestAccessToken({ prompt: 'consent' });
+    } catch (error) {
+      setBusy(false);
+      setStatus(t('Google Drive కనెక్షన్ విఫలమైంది', 'Google Drive connection failed') + ': ' + error.message);
+    }
+  }
+
+  async function upload() {
+    if (!token || pass.length < 8) {
+      setStatus(t('Drive కనెక్ట్ చేసి కనీసం 8 అక్షరాల passphrase నమోదు చేయండి', 'Connect Drive and enter a passphrase of at least 8 characters'));
+      return;
+    }
+    try {
+      setBusy(true);
+      setStatus('');
+      const encrypted = await encryptDriveBackup({ app: 'TR BOOK', version: 3, exportedAt: new Date().toISOString(), people, extras }, pass);
+      const boundary = 'TRBOOK' + crypto.randomUUID().replace(/-/g, '');
+      const body = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+        JSON.stringify({ name: 'TR BOOK encrypted backup ' + new Date().toISOString(), mimeType: 'application/json' }) +
+        '\r\n--' + boundary + '\r\nContent-Type: application/json\r\n\r\n' + encrypted + '\r\n--' + boundary + '--';
+      const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'multipart/related; boundary=' + boundary },
+        body
+      });
+      if (!response.ok) throw new Error('Drive upload HTTP ' + response.status);
+      setStatus(t('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ Driveలో సేవ్ అయింది', 'Encrypted backup uploaded to Drive'));
+    } catch (error) {
+      setStatus(t('Drive బ్యాకప్ విఫలమైంది', 'Drive backup failed') + ': ' + error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function restore() {
+    if (!token || pass.length < 8) {
+      setStatus(t('Drive కనెక్ట్ చేసి కనీసం 8 అక్షరాల passphrase నమోదు చేయండి', 'Connect Drive and enter a passphrase of at least 8 characters'));
+      return;
+    }
+    try {
+      setBusy(true);
+      setStatus('');
+      const list = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name contains 'TR BOOK encrypted backup' and mimeType='application/json'") + '&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)', { headers: { Authorization: 'Bearer ' + token } });
+      if (!list.ok) throw new Error('Drive list HTTP ' + list.status);
+      const files = (await list.json()).files || [];
+      if (!files.length) throw new Error('No encrypted TR BOOK backup found');
+      const response = await fetch('https://www.googleapis.com/drive/v3/files/' + files[0].id + '?alt=media', { headers: { Authorization: 'Bearer ' + token } });
+      if (!response.ok) throw new Error('Drive download HTTP ' + response.status);
+      const payload = await decryptDriveBackup(await response.json(), pass);
+      if (!isValidBackup({ people: payload.people })) throw new Error('Backup data validation failed');
+      if (!confirm(t('Drive బ్యాకప్ మీ ప్రస్తుత ఖాతాలను భర్తీ చేస్తుంది. కొనసాగించాలా?', 'Drive backup will replace current ledger data. Continue?'))) return;
+      await onRestore(payload);
+      setStatus(t('Drive బ్యాకప్ రీస్టోర్ అయింది', 'Drive backup restored'));
+    } catch (error) {
+      setStatus(t('Drive restore విఫలమైంది', 'Drive restore failed') + ': ' + error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="drivePanel">
+    <div className="extraHeading"><div><h3>{t('Google Drive Backup', 'Google Drive Backup')}</h3><p>{t('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ మాత్రమే', 'Encrypted backups only')}</p></div><HardDrive size={21}/></div>
+    <p className="driveHint">{t('బ్యాకప్ ఫైల్ AES-GCMతో encrypt అవుతుంది. Passphraseను Driveలో సేవ్ చేయదు.', 'Backup is AES-GCM encrypted. The passphrase is never stored in Drive.')}</p>
+    <label>{t('Google OAuth Client ID', 'Google OAuth Client ID')}</label>
+    <input className="extraField" type="text" value={clientIdInput} onChange={e => saveClientId(e.target.value)} placeholder="xxxxx.apps.googleusercontent.com"/>
+    <small className="driveHint">{t('Google Cloud Consoleలో Web OAuth Client ID సృష్టించి ఈ app originను Authorized JavaScript originsలో చేర్చండి.', 'Create a Web OAuth Client ID in Google Cloud Console and add this app origin to Authorized JavaScript origins.')}</small>
+    <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? t('Drive కనెక్ట్ అయింది', 'Drive connected') : t('Google Drive కనెక్ట్', 'Connect Google Drive')}</button>
+    <label>{t('బ్యాకప్ encryption passphrase', 'Backup encryption passphrase')}</label>
+    <input className="extraField" type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder={t('కనీసం 8 అక్షరాలు', 'At least 8 characters')}/>
+    <div className="driveActions"><button className="extraPrimary" disabled={busy || !token || pass.length < 8} onClick={upload}><UploadCloud size={16}/>{t('Driveలో Backup', 'Back up to Drive')}</button><button className="extraSecondary" disabled={busy || !token || pass.length < 8} onClick={restore}><DownloadCloud size={16}/>{t('Drive Restore', 'Restore from Drive')}</button></div>
+    {status && <p className="driveStatus">{status}</p>}
+  </div>;
+}
+
+export function UserModePanel({ mode, onChange, lang }) {
+  const t = (te, en) => labels(te, en, lang);
+  return <div className="drivePanel"><div className="extraHeading"><div><h3>{t('User Mode', 'User Mode')}</h3><p>{t('సాధారణ యాప్ లేదా Home App', 'Regular app or Home app')}</p></div><Home size={21}/></div>
+    <div className="modeCards"><button className={mode === 'regular' ? 'active' : ''} onClick={() => onChange('regular')}><Smartphone/><b>{t('Regular App Mode', 'Regular App Mode')}</b><small>{t('సాధారణ Android యాప్', 'Normal Android app behavior')}</small></button><button className={mode === 'home' ? 'active' : ''} onClick={() => onChange('home')}><Home/><b>{t('Home App Mode', 'Home App Mode')}</b><small>{t('Android Default Homeగా ఎంచుకోవడానికి Settings తెరుస్తుంది', 'Opens Android Home settings to select TR BOOK')}</small></button></div>
+    {mode === 'home' && <button className="extraSecondary" onClick={() => { if (Capacitor.isNativePlatform()) window.location.href = 'intent:#Intent;action=android.settings.HOME_SETTINGS;end'; else alert(t('Home App Mode Android యాప్‌లో మాత్రమే', 'Home App mode is available only in the Android app')); }}><Settings size={17}/>{t('Android Home Settings తెరవండి', 'Open Android Home settings')}</button>}
+    <p className="driveHint">{t('Home App mode Android default launcher API ద్వారా పనిచేస్తుంది. ఇది kiosk/lockdown కాదు; Home appని మీరు Android Settingsలో ఎంపిక చేయాలి.', 'Home App mode uses Android’s default launcher selection. It is not kiosk/lockdown; you must choose the Home app in Android Settings.')}</p>
+  </div>;
+}
