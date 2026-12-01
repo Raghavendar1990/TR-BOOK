@@ -108,12 +108,13 @@ Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and a
 
 **Verified build currently available:** Debug APK only; self-signed debug certificate. No release signing, OAuth, or physical-device verification yet.
 
-## Latest verification (2026-12-01 18:39 UTC)
-- Android workflow run: `46716571644` — Static lint, unit tests, web bundle, icon generation, Capacitor sync, APK assemble, APK signature verification and artifact upload all succeeded.
-- Pages workflow run: `46716571749` — build and deployment steps succeeded.
-- Latest APK artifact: `15524323513` (`TR-BOOK-debug-apk`; 7,758,582 bytes / approximately 7.4 MiB).
-- APK SHA-256: `fa0c8443391e6d54714680435c3b290950c94084c6f7598eafed2e7013f803ea`.
-- APK archive downloaded and extracted locally for verification. It is an Android APK; GitHub Actions `apksigner verify --verbose` and application-label check both succeeded. Release signing and physical-device testing remain pending.
-- Source preflight artifact `15526335025` was downloaded; generated Chitti module inspected. Payment rule validation, separate member profile, member-photo resizing, old monthly-installment snapshot, and PDF due/payment history are present.
-- Web artifact `15523934078` and Pages deploy run `46716571749` succeeded. Direct live URL verification is blocked in this environment by DNS/network resolution (`raghavendar1990.github.io` could not resolve). Do not claim direct browser verification.
-- Repository visibility remains Public. Google OAuth variable `VITE_GOOGLE_CLIENT_ID` is not configured, so real Drive authorization remains untested. Release signing and physical-device verification are still pending.
+## Latest verification (2026-12-01 19:38 UTC)
+
+- Android workflow run: `46727980525` — lint succeeded, unit tests passed (6 test files / 51 tests), web build succeeded, Android project generated, APK assembled, `apksigner verify --verbose` succeeded, and AAPT verified the app label `TR ACCOUNTANT`.
+- Android artifact: `15531751129` (`TR-BOOK-debug-apk`, ZIP size 6,508,428 bytes). APK extracted and inspected in this environment; actual APK size 7,759,070 bytes. APK SHA-256: `f233bafe1c6957866d2ed0b5aa68548c26267bc67a4a2300b6e0b2f5a7962eb8`. Artifact ZIP SHA-256: `f9436f4f014d2a5e78553487c6055d080dc42513882f02c71da6290105d7a20e`.
+- Dependency audit enforced at high severity passed; audit artifact `15532930596` available.
+- Pages workflow run: `46727980381` — build and deploy jobs both succeeded. Web artifact `15533140556`; deployment artifact `15530018507`.
+- Pages base path `/TR-BOOK/`, app name, manifest, logo and portrait assets are present in the successful build artifact.
+- Direct live URL/browser verification was attempted again but the web/network fetch could not access `https://raghavendar1990.github.io/TR-BOOK/`. Do not claim a direct browser check.
+- Repository visibility remains Public. Google OAuth variable `VITE_GOOGLE_CLIENT_ID` is not configured, so real Gmail/Drive authorization remains untested. Release signing and physical-device verification are still pending.
+- Downloaded the latest APK artifact ZIP and verified it is an APK file. Workflow log confirms signature verification and app-label check. It is a debug-signed build, not a release-signed APK.
