@@ -12,9 +12,21 @@ export function emiAmount(principal, annualRate, months) {
   return p * rate * Math.pow(1 + rate, m) / (Math.pow(1 + rate, m) - 1);
 }
 export function monthDate(startDate, serial) {
-  const start = new Date(String(startDate) + 'T12:00:00'); if (Number.isNaN(start.getTime())) return '';
-  const monthIndex = start.getMonth() + Math.max(0, Number(serial) - 1); const year = start.getFullYear() + Math.floor(monthIndex / 12); const month = monthIndex % 12; const day = start.getDate(); const lastDay = new Date(year, month + 1, 0).getDate();
-  return new Date(year, month, Math.min(day, lastDay)).toISOString().slice(0, 10);
+  // Work in UTC calendar components so the returned YYYY-MM-DD is identical
+  // on Android (local timezone), browsers, and the UTC GitHub Actions runner.
+  const match = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(startDate || ''))
+    ? String(startDate).split('-').map(Number)
+    : null;
+  if (!match) return '';
+  const [startYear, startMonth, startDay] = match;
+  const base = new Date(Date.UTC(startYear, startMonth - 1, startDay));
+  if (base.getUTCFullYear() !== startYear || base.getUTCMonth() !== startMonth - 1 || base.getUTCDate() !== startDay) return '';
+  const monthOffset = Math.max(0, Math.floor(Number(serial) || 1) - 1);
+  const monthIndex = startMonth - 1 + monthOffset;
+  const year = startYear + Math.floor(monthIndex / 12);
+  const month = monthIndex % 12;
+  const day = Math.min(startDay, new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  return [year, String(month + 1).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
 }
 export function makeWinnerSchedule(memberIds, duration, startDate) {
   const ids = Array.isArray(memberIds) ? memberIds : []; const count = Math.max(0, Math.floor(Number(duration) || 0));
