@@ -86,4 +86,12 @@ once(r""":<div className="memberStatLine"><span>{t('సాధారణ మొత
      r""":<><div className="memberStatLine"><span>{t('సాధారణ మొత్తం బాధ్యత','Non-taker total obligation')}</span><b>₹{money(sheet.nonTakerObligation)}</b></div><div className="memberStatLine"><span>{t('మొత్తం బాకీ','Total balance')}</span><b>₹{money(sheet.nonTakerRemaining)}</b></div></>}""",
      'group non-taker obligation rows')
 
+
+once(r"""<div className="memberStatLine"><span>{t('చిట్టి విలువ','Chit value')}</span><b>₹{money(chit.value)}</b></div><div className="memberStatLine"><span>{t('మాసిక వాయిదా','Monthly installment')}</span><b>₹{money(sheet.monthly)}</b></div><div className="memberStatLine"><span>{t('మొత్తం చిట్టి','Total chit')}</span><b>₹{money(chit.value)}</b></div>""",
+     r"""<div className="memberStatLine"><span>{t('చిట్టి విలువ','Chit value')}</span><b>₹{money(chit.value)}</b></div><div className="memberStatLine"><span>{t('తీసుకున్న స్థితి','Taking status')}</span><b>{sheet.takenSerial?t('తీసుకున్నారు','Taken'):t('ఇంకా తీసుకోలేదు','Not taken')}</b></div><div className="memberStatLine"><span>{t('మాసిక వాయిదా','Monthly installment')}</span><b>₹{money(sheet.monthly)}</b></div><div className="memberStatLine"><span>{t('మిగిలిన వాయిదాలు','Remaining installments')}</span><b>{sheet.remainingInstallments}</b></div>""",
+     'profile taking status and remaining installments')
+once(r"""<div className="memberStatLine"><span>{t('పాత బాకీ (తీసుకున్న నెల వరకు)','Old obligation remaining up to taking')}</span><b>₹{money(sheet.oldRemaining)}</b></div>""",
+     r"""<div className="memberStatLine"><span>{t('పాత బాకీ (తీసుకున్న నెల వరకు)','Old obligation remaining up to taking')}</span><b>₹{money(sheet.oldRemaining)}</b></div><div className="memberStatLine"><span>{t('తీసుకునే ముందు చెల్లించినది','Paid before taking')}</span><b>₹{money(sheet.paidBeforeTaking)}</b></div><div className="memberStatLine"><span>{t('తీసుకున్న తర్వాత చెల్లించినది','Paid after taking')}</span><b>₹{money(sheet.paidAfterTaking)}</b></div>""",
+     'profile payments split around taking')
+
 p.write_text(s)
