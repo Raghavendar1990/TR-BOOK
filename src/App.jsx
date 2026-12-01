@@ -270,7 +270,7 @@ export default function App() {
         saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
         previousExtras: extras
       });
-      if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be be saved; existing data was retained where possible')); return; }
+      if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be saved; existing data was retained where possible')); return; }
       if (native) {
         try {
           await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true });
