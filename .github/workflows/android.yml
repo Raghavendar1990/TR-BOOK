@@ -115,12 +115,22 @@ jobs:
           ET.indent(tree, space='  ')
           tree.write(path, encoding='utf-8', xml_declaration=False)
           PY
-          convert public/tr-book-icon.svg -background '#061333' -alpha remove -alpha off -resize 512x512 /tmp/tr-accountant-icon.png
+          python3 - <<'PY'
+          import base64, re
+          from pathlib import Path
+          svg = Path('public/tr-book-icon.svg').read_text(encoding='utf-8')
+          match = re.search(r'href="data:image/jpeg;base64,([^"]+)"', svg)
+          if not match:
+              raise SystemExit('Approved TR BOOK icon has no embedded JPEG image')
+          Path('/tmp/tr-book-icon.jpg').write_bytes(base64.b64decode(match.group(1), validate=True))
+          PY
+          identify /tmp/tr-book-icon.jpg
+          convert /tmp/tr-book-icon.jpg -resize 512x512 /tmp/tr-book-icon.png
           RES="android/app/src/main/res"
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"; size="${spec##*:}"
             mkdir -p "$RES/mipmap-$density"
-            convert /tmp/tr-accountant-icon.png -resize "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
+            convert /tmp/tr-book-icon.png -resize "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
           done
           rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
