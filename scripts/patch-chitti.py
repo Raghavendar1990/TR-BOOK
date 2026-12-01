@@ -39,4 +39,44 @@ once(old,neu,'member entry row layout')
 
 once('<button className="extraMini" onClick={()=>setCreate(false)}><X size={18}/></button>', '<button className="extraMini" onClick={()=>setCreate(false)} aria-label="Back to Chitti list"><ChevronLeft size={18}/></button>', 'full-screen Chitti create back action')
 
+
+# Open each member as a dedicated profile page; keep the member list as its own view.
+once("const t=(te,en)=>labels(te,en,lang); const [type,setType]=useState('local'); const [create,setCreate]=useState(false); const [selected,setSelected]=useState(''); const [memberId,setMemberId]=useState('');",
+     "const t=(te,en)=>labels(te,en,lang); const [type,setType]=useState('local'); const [create,setCreate]=useState(false); const [selected,setSelected]=useState(''); const [memberId,setMemberId]=useState(''); const [memberPage,setMemberPage]=useState(false);",
+     'dedicated member profile state')
+once("setType('local');setSelected('');setMemberId('')", "setType('local');setSelected('');setMemberId('');setMemberPage(false)", 'reset profile on local tab')
+once("setType('fixed');setSelected('');setMemberId('')", "setType('fixed');setSelected('');setMemberId('');setMemberPage(false)", 'reset profile on fixed tab')
+once("onClick={()=>{setSelected(c.id);setMemberId(c.members[0]?.id||'')}}", "onClick={()=>{setSelected(c.id);setMemberId('');setMemberPage(false)}}", 'open member list when selecting a chit')
+once("onClick={()=>{setSelected('');setMemberId('')}}", "onClick={()=>{setSelected('');setMemberId('');setMemberPage(false)}}", 'reset member page on chit list back')
+once("setSelected(next[0].id);setMemberId(next[0].members[0]?.id||'');setCreate(false);",
+     "setSelected(next[0].id);setMemberId('');setMemberPage(false);setCreate(false);",
+     'show member list after creating a chit')
+old_member_selector = r'''<label>{t('సభ్యుడి బ్యాలెన్స్ షీట్','Member balance sheet')}</label><select className="extraField" value={memberId} onChange={e=>setMemberId(e.target.value)}><option value="">{t('సభ్యుడిని ఎంచుకోండి','Select member')}</option>{chit.members.map(m=><option key={m.id} value={m.id}>{m.name} {m.phone?'· '+m.phone:''}</option>)}</select>'''
+new_member_selector = r'''{!memberPage?<div className="chittiMemberList"><div className="memberListHeading"><b>{t('చిట్టీ సభ్యులు','Chitti members')}</b><small>{t('సభ్యుడి పేరును నొక్కితే ప్రత్యేక ప్రొఫైల్ తెరుచుకుంటుంది','Tap a member name to open their separate profile')}</small></div>{chit.members.map((m,i)=>{const ms=memberBalanceSheet(chit,m.id);const digits=String(m.phone||'').replace(/\D/g,'');return <div className="chittiMemberRow" key={m.id}><b className="chittiSerial">{i+1}</b><div className="chittiMemberInfo"><button type="button" className="chittiMemberName" onClick={()=>{setMemberId(m.id);setMemberPage(true);setPayment({...payment,month:'1',amount:'',date:today(),status:'paid',note:''});}}>{m.name}</button><small>{m.phone||t('ఫోన్ నంబర్ లేదు','No phone number')}</small></div>{digits.length>=10&&<a className="chittiMemberWA" href={'https://wa.me/'+(digits.length===10?'91'+digits:digits)} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle size={18}/></a>}<span className="chittiMemberMeta">{ms?.takenSerial?t('తీసుకున్నారు','Taken'):t('తీసుకోలేదు','Not taken')}</span></div>})}</div>:member&&sheet&&<><button className="extraBack" onClick={()=>setMemberPage(false)}><ChevronLeft size={17}/>{t('సభ్యుల జాబితాకు తిరిగి','Back to member list')}</button><div className="memberSheet">'''
+once(old_member_selector,new_member_selector,'member list and separate profile route')
+once('<div className="memberContact"><div><b>{member.name}</b>',
+     '<div className="memberProfileHeading"><b>{t(\\'సభ్యుడి వివరాలు\\',\\'Member Profile\\')}</b><small>{t(\\'సభ్యుడి క్రమ సంఖ్య\\',\\'Member serial\\')} {chit.members.findIndex(m=>m.id===member.id)+1} · {chit.type===\\'local\\'?t(\\'Local Chitti\\',\\'Local Chitti\\'):t(\\'Fixed Chitti\\',\\'Fixed Chitti\\')} · {chit.mode===\\'auto\\'?\\'Auto\\':\\'Manual\\'}</small></div><div className="memberContact"><div><b>{member.name}</b>',
+     'member profile heading and serial')
+once('<div className="memberStatLine"><span>{t(\\'మాసిక వాయిదా\\',\\'Monthly installment\\')}</span><b>₹{money(sheet.monthly)}</b></div>',
+     '<div className="memberStatLine"><span>{t(\\'చిట్టి విలువ\\',\\'Chit value\\')}</span><b>₹{money(chit.value)}</b></div><div className="memberStatLine"><span>{t(\\'మాసిక వాయిదా\\',\\'Monthly installment\\')}</span><b>₹{money(sheet.monthly)}</b></div>',
+     'member profile chit value')
+once('<b>{t(\\'చిట్టి తీసుకున్న సభ్యుడు\\',\\'Chit taker\\')}</b><div className="memberStatLine"><span>{t(\\'పాత బాకీ (తీసుకున్న నెల వరకు)\\',\\'Old obligation up to taken month\\')}</span><b>₹{money(sheet.oldRemaining)}</b></div>',
+     '<b>{t(\\'చిట్టి తీసుకున్న సభ్యుడు\\',\\'Chit taker\\')}</b><div className="memberStatLine"><span>{t(\\'తీసుకున్న serial\\',\\'Taker serial\\')}</span><b>{sheet.takenSerial}</b></div><div className="memberStatLine"><span>{t(\\'పాత నెలవారీ వాయిదా\\',\\'Old monthly installment\\')}</span><b>₹{money(sheet.monthly)}</b></div><div className="memberStatLine"><span>{t(\\'పాత మొత్తం బాధ్యత\\',\\'Old total obligation\\')}</span><b>₹{money(sheet.oldObligation)}</b></div><div className="memberStatLine"><span>{t(\\'పాత బాకీ (తీసుకున్న నెల వరకు)\\',\\'Old obligation remaining up to taking\\')}</span><b>₹{money(sheet.oldRemaining)}</b></div>',
+     'taker old obligation detail')
+once('<div className="memberStatLine"><span>{t(\\'తీసుకున్న తర్వాత కొత్త వాయిదా\\',\\'Revised post-taking installment\\')}</span><b>{sheet.takerMonthly==null?t(\\'Rule required\\',\\'Rule required\\'):\\'₹\\'+money(sheet.takerMonthly)}</b></div><div className="memberStatLine"><span>{t(\\'తర్వాత మిగిలిన బాకీ\\',\\'Post-taking balance\\')}</span>',
+     '<div className="memberStatLine"><span>{t(\\'తీసుకున్న తర్వాత కొత్త వాయిదా\\',\\'Revised post-taking installment\\')}</span><b>{sheet.takerMonthly==null?t(\\'Rule required\\',\\'Rule required\\'):\\'₹\\'+money(sheet.takerMonthly)}</b></div><div className="memberStatLine"><span>{t(\\'తీసుకున్న తర్వాత మొత్తం బాధ్యత\\',\\'Post-taking total obligation\\')}</span><b>{sheet.postTakingObligation==null?t(\\'Rule required\\',\\'Rule required\\'):\\'₹\\'+money(sheet.postTakingObligation)}</b></div><div className="memberStatLine"><span>{t(\\'తర్వాత మిగిలిన బాకీ\\',\\'Post-taking balance\\')}</span>',
+     'taker revised obligation detail')
+once('<div className="memberStatLine"><span>{t(\\'మొత్తం బాకీ\\',\\'Total balance\\')}</span><b>₹{money(sheet.nonTakerRemaining)}</b></div>',
+     '<div className="memberStatLine"><span>{t(\\'సాధారణ మొత్తం బాధ్యత\\',\\'Non-taker total obligation\\')}</span><b>₹{money(sheet.nonTakerObligation)}</b></div><div className="memberStatLine"><span>{t(\\'మొత్తం బాకీ\\',\\'Total balance\\')}</span><b>₹{money(sheet.nonTakerRemaining)}</b></div>',
+     'non-taker obligation detail')
+once('<button className="extraPrimary sharePdf" onClick={shareStatement}><FileText size={17}/>{t(\\'PDF Balance Sheet / WhatsApp Share\\',\\'PDF Balance Sheet / WhatsApp Share\\')}</button></div>}',
+     '<button className="extraPrimary sharePdf" onClick={shareStatement}><FileText size={17}/>{t(\\'PDF Balance Sheet / WhatsApp Share\\',\\'PDF Balance Sheet / WhatsApp Share\\')}</button></div></>}',
+     'close dedicated member profile view')
+once('    <div className="winnerSchedule"><b>{t(\\'నెలవారీ serial / taker\\',\\'Month serial / taker schedule\\')}</b>',
+     '    {!memberPage&&<div className="winnerSchedule"><b>{t(\\'నెలవారీ serial / taker\\',\\'Month serial / taker schedule\\')}</b>',
+     'hide chit schedule while member profile is open')
+once('aria-label="Taking date"/></div>)}</div></>}',
+     'aria-label="Taking date"/></div>)}</div>}</>}',
+     'close member-list-only schedule')
+
 p.write_text(s)
