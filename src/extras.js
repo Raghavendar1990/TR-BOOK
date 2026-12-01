@@ -50,7 +50,8 @@ export function memberBalanceSheet(chit, memberId) {
   const remainingInstallments = takenSerial ? Math.max(0, duration - takenSerial) : duration; const takerMonthly = takenSerial && member.takerMonthly != null && member.takerMonthly !== '' ? Math.max(0, Number(member.takerMonthly) || 0) : null;
   const postTakingObligation = takerMonthly == null ? null : takerMonthly * remainingInstallments; const postRemaining = postTakingObligation == null ? null : Math.max(0, postTakingObligation - paidAfterTaking);
   const nonTakerObligation = monthly * duration; const nonTakerRemaining = Math.max(0, nonTakerObligation - totalPaid); const totalOutstanding = takenSerial ? (postRemaining == null ? null : oldRemaining + postRemaining) : nonTakerRemaining;
-  const paidMonths = new Set(payments.filter(p => Number(p.amount) > 0).map(p => Number(p.monthSerial))).size;
+
   const history = Array.from({ length: duration }, (_, i) => { const serial = i + 1; const ruleUnknown = Boolean(takenSerial && serial > takenSerial && takerMonthly == null); const monthlyDue = ruleUnknown ? null : takenSerial && serial > takenSerial && takerMonthly != null ? takerMonthly : monthly; const paid = payments.filter(p => Number(p.monthSerial) === serial).reduce((s,p)=>s+Number(p.amount||0),0); const explicit = chit.mode === 'manual' ? payments.filter(p=>Number(p.monthSerial)===serial).map(p=>p.status).filter(Boolean).pop() : null; return { serial, date: monthDate(chit.startDate, serial), monthlyDue, paid, status: explicit || paymentStatus(monthlyDue, paid) }; });
+  const paidMonths = history.filter(row => row.status === 'paid').length;
   return { member, duration, baseMonthly, monthly, totalPaid, paidMonths, takenRow, takenSerial, paidBeforeTaking, paidAfterTaking, oldObligation, oldRemaining, remainingInstallments, takerMonthly, postTakingObligation, postRemaining, nonTakerObligation, nonTakerRemaining, totalOutstanding, history };
 }
