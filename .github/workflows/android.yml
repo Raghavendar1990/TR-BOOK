@@ -101,7 +101,7 @@ jobs:
           app.set(ns + 'allowBackup', 'false')
           app.set(ns + 'usesCleartextTraffic', 'false')
           app.set(ns + 'icon', '@mipmap/ic_launcher')
-          app.set(ns + 'label', 'TR ACCOUNTANT')
+          app.set(ns + 'label', 'TR BOOK')
           activity = next((a for a in app.findall('activity') if (a.get(ns + 'name') or '').endswith('MainActivity')), None)
           if activity is None:
               raise SystemExit('MainActivity not found')
@@ -115,7 +115,7 @@ jobs:
           ET.indent(tree, space='  ')
           tree.write(path, encoding='utf-8', xml_declaration=False)
           PY
-          convert public/tr-accountant-icon.svg -background '#061333' -alpha remove -alpha off -resize 512x512 /tmp/tr-accountant-icon.png
+          convert public/tr-book-icon.svg -background '#061333' -alpha remove -alpha off -resize 512x512 /tmp/tr-accountant-icon.png
           RES="android/app/src/main/res"
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"; size="${spec##*:}"
