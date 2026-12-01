@@ -14,6 +14,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Unpack compressed source modules
+        run: |
+          gzip -dc src/ProfileTools.jsx.gz > src/ProfileTools.jsx
+          gzip -dc src/Chitti.jsx.gz > src/Chitti.jsx
+          gzip -dc src/DriveUserMode.jsx.gz > src/DriveUserMode.jsx
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
@@ -53,6 +58,8 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Build web bundle
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: npm run build
       - name: Setup Java
         uses: actions/setup-java@v6
@@ -69,22 +76,41 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Generate Android project
         run: npx cap add android
-      - name: Harden Android app manifest
+      - name: Configure Android launcher icon and Home App mode
         run: |
           python3 - <<'PY'
-          import re
+          import xml.etree.ElementTree as ET
           path = "android/app/src/main/AndroidManifest.xml"
-          content = open(path, encoding="utf-8").read()
-          match = re.search(r"<application\b[^>]*>", content)
-          if not match:
-              raise SystemExit("Android application manifest tag not found")
-          tag = match.group(0)
-          tag = re.sub(r'\sandroid:allowBackup="[^"]*"', "", tag)
-          tag = re.sub(r'\sandroid:usesCleartextTraffic="[^"]*"', "", tag)
-          tag = tag[:-1] + ' android:allowBackup="false" android:usesCleartextTraffic="false">'
-          content = content[:match.start()] + tag + content[match.end():]
-          open(path, "w", encoding="utf-8").write(content)
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          ns = '{http://schemas.android.com/apk/res/android}'
+          tree = ET.parse(path)
+          root = tree.getroot()
+          app = root.find('application')
+          app.set(ns + 'allowBackup', 'false')
+          app.set(ns + 'usesCleartextTraffic', 'false')
+          app.set(ns + 'icon', '@mipmap/ic_launcher')
+          app.set(ns + 'label', 'TR BOOK')
+          activity = next((a for a in app.findall('activity') if (a.get(ns + 'name') or '').endswith('MainActivity')), None)
+          if activity is None:
+              raise SystemExit('MainActivity not found')
+          activity.set(ns + 'exported', 'true')
+          exists = any(any(c.get(ns + 'name') == 'android.intent.category.HOME' for c in f.findall('category')) for f in activity.findall('intent-filter'))
+          if not exists:
+              filt = ET.SubElement(activity, 'intent-filter')
+              ET.SubElement(filt, 'action').set(ns + 'name', 'android.intent.action.MAIN')
+              ET.SubElement(filt, 'category').set(ns + 'name', 'android.intent.category.HOME')
+              ET.SubElement(filt, 'category').set(ns + 'name', 'android.intent.category.DEFAULT')
+          ET.indent(tree, space='  ')
+          tree.write(path, encoding='utf-8', xml_declaration=False)
           PY
+          RES="android/app/src/main/res"
+          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            density="${spec%%:*}"; size="${spec##*:}"
+            mkdir -p "$RES/mipmap-$density"
+            convert public/tr-book-icon.svg -background none -resize "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+          done
+          rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
       - name: Sync Capacitor Android
         run: npx cap sync android
       - name: Assemble APK

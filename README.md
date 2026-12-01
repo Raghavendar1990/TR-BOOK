@@ -39,3 +39,17 @@ GitHub Actions runs tests, web build, Capacitor Android generation, debug APK as
 
 ## Storage and security notes
 Ledger data is stored locally. When PIN lock is enabled, the ledger payload is encrypted with AES-GCM using a key derived from the PIN (PBKDF2-SHA-256). Proofs are included in the encrypted ledger and backups. Use a strong 6–8 digit PIN and keep backups in a safe place. Forgetting the PIN means the encrypted local data cannot be recovered without a backup. Fingerprint is a convenience unlock after the app is backgrounded during the current session; a cold start requires PIN entry. This version has no cloud sync.
+
+
+## Feature update
+
+- Profile tab: photo, name, mobile, address, DOB, email.
+- Change tab: standard calculator, simple/compound interest, and EMI calculator.
+- Chitti: Local and Fixed, Auto/Manual, member serial winner schedule, payments/partial/pending, member statement, and PDF share. Auction/discount formulas are not guessed; taker revised monthly amounts require the agreed rule or a manual amount.
+- Profile and chitti data are included in local JSON backup and encrypted with ledger data when PIN protection is enabled.
+- Local backup is stored in the app-private `TR BOOK` directory. Exported JSON is plaintext and must be kept safe.
+- Google Drive backup/restore uses AES-GCM encryption. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. The encryption passphrase is not stored.
+- Regular App and Home App modes are included; Home App is a compliant Android default-launcher option, not kiosk mode.
+- Logo recreated as a Blue/Cyan vector mark for header, PWA icon, splash, and Android launcher icon. (The exact uploaded raster logo was not transferred into the repository in this run.)
+
+GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR-BOOK/`. Repository Pages must be enabled and the private repository plan must support Pages.

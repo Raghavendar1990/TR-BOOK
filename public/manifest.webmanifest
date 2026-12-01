@@ -1,0 +1,13 @@
+{
+  "name": "TR BOOK",
+  "short_name": "TR BOOK",
+  "description": "Personal digital ledger with person-wise accounts and chitti statements",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f8fc",
+  "theme_color": "#1769e0",
+  "icons": [
+    { "src": "tr-book-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -14,6 +14,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Unpack compressed source modules
+        run: |
+          gzip -dc src/ProfileTools.jsx.gz > src/ProfileTools.jsx
+          gzip -dc src/Chitti.jsx.gz > src/Chitti.jsx
+          gzip -dc src/DriveUserMode.jsx.gz > src/DriveUserMode.jsx
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
@@ -44,6 +49,7 @@ jobs:
         run: npm run build
         env:
           VITE_BASE_PATH: /TR-BOOK/
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
       - name: Upload web build ZIP
         uses: actions/upload-artifact@v6
         with:
@@ -70,7 +76,7 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           token: ${{ secrets.PAGES_ENABLEMENT_TOKEN || github.token }}
-          enablement: ${{ secrets.PAGES_ENABLEMENT_TOKEN != '' }}
+          enablement: true
         continue-on-error: true
       - name: Report required one-time Pages setup
         if: steps.pages.outcome != 'success'

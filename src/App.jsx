@@ -1,20 +1,25 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Users, FileText, Settings, ChevronRight,
-  Wallet, Download, Share2, X, Check, Languages, LockKeyhole, Fingerprint, Trash2,
+  Wallet, Download, Share2, X, Check, Languages, LockKeyhole, Fingerprint, Trash2, Calculator, UserRound,
   Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, BookOpen, AlertCircle
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
-import { App as CapApp } from '@capacitor/app';
-import { Share } from '@capacitor/share';
+remove CapAppimport { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
-import { balanceFor, balanceSignFor, totalsFor, isValidBackup, normalizePeople } from './ledger.js';
+remove biometric importimport { balanceFor, balanceSignFor, totalsFor, isValidBackup, normalizePeople } from './ledger.js';
+import { ProfilePanel, ToolsPanel } from './ProfileTools.jsx';
+import { ChittiPanel } from './Chitti.jsx';
+import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx';
 
 const DATA_KEY = 'trbook-data-v2';
 const LOCK_KEY = 'trbook-lock';
 const ENCRYPTED_KEY = 'trbook-secure-ledger';
 const LEGACY_KEY = 'trbook-data';
+const EXTRA_KEY = 'trbook-extra-data';
+const ENCRYPTED_EXTRA_KEY = 'trbook-secure-extra';
+const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', email: '' }, chitties: [], appMode: 'regular' };
+const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: value.appMode === 'home' ? 'home' : 'regular' }; } catch { return defaultExtras; } };
 const native = Capacitor.isNativePlatform();
 const t = (lang, te, en) => lang === 'te' ? te : en;
 const readLock = () => { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch { return null; } };
@@ -41,11 +46,12 @@ async function encryptData(key, value) {
   const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value)));
   return JSON.stringify({ iv: bytesToBase64(iv), data: bytesToBase64(cipher) });
 }
-async function decryptData(key, encrypted) {
+async function decryptValue(key, encrypted) {
   const parsed = JSON.parse(encrypted);
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64ToBytes(parsed.iv) }, key, base64ToBytes(parsed.data));
-  return normalizePeople(JSON.parse(new TextDecoder().decode(plain)));
+  return JSON.parse(new TextDecoder().decode(plain));
 }
+async function decryptData(key, encrypted) { return normalizePeople(await decryptValue(key, encrypted)); }
 const formatMoney = (value) => Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const dateText = (value) => new Date(value).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 const fileToDataUrl = (file) => new Promise((resolve, reject) => {
@@ -64,6 +70,7 @@ const blobToBase64 = (blob) => new Promise((resolve, reject) => {
 export default function App() {
   const [people, setPeople] = useState(() => readLock() ? [] : readPlain());
   const [lockConfig, setLockConfig] = useState(readLock);
+  const [extras, setExtras] = useState(readExtras);
   const [locked, setLocked] = useState(() => Boolean(readLock()));
   const [sessionKey, setSessionKey] = useState(null);
   const [pinInput, setPinInput] = useState('');
@@ -96,23 +103,23 @@ export default function App() {
   const text = (te, en) => t(lang, te, en);
   const balance = p => balanceFor(p?.history || []);
 
-  useEffect(() => {
-    localStorage.setItem('trbook-language', lang);
-  }, [lang]);
+  useEffect(() => { localStorage.setItem('trbook-language', lang); }, [lang]);
+  useEffect(() => { const splash = document.getElementById('tr-book-splash'); if (splash) splash.remove(); }, []);
 
-  useEffect(() => {
-    if (!lockConfig) return;
-    let listener;
-    let visibility;
-    const onInactive = () => { setLocked(true); setPeople([]); setTab('home'); setActive(null); setModal(''); setLockModal(false); setProofPreview(null); setPinInput(''); setPinError(''); };
-    if (native) {
-      CapApp.addListener('appStateChange', ({ isActive }) => { if (!isActive) onInactive(); }).then(handle => { listener = handle; });
-    } else {
-      visibility = () => { if (document.visibilityState === 'hidden') onInactive(); };
-      document.addEventListener('visibilitychange', visibility);
-    }
-    return () => { listener?.remove?.(); if (visibility) document.removeEventListener('visibilitychange', visibility); };
-  }, [lockConfig]);
+  // Lock is required only on a cold launch/restart; minimizing or switching apps keeps the session open.
+
+  async function saveExtras(next) {
+    try {
+      if (lockConfig) {
+        if (!sessionKey) throw new Error('No active encryption key');
+        localStorage.setItem(ENCRYPTED_EXTRA_KEY, await encryptData(sessionKey, next));
+      } else {
+        localStorage.setItem(EXTRA_KEY, JSON.stringify(next));
+        localStorage.removeItem(ENCRYPTED_EXTRA_KEY);
+      }
+      setExtras(next); return true;
+    } catch { setNotice(text('వివరాలు సేవ్ కాలేదు','Could not save details')); return false; }
+  }
 
   async function persist(next) {
     const normalized = normalizePeople(next);
@@ -200,12 +207,14 @@ export default function App() {
   }
 
   async function exportBackup() {
-    const confirmed = confirm(text('JSON బ్యాకప్‌లో ఖాతాలు, లావాదేవీలు, ప్రూఫ్‌లు plaintextగా ఉంటాయి. PIN encryption బ్యాకప్ ఫైల్‌కు వర్తించదు. సురక్షితంగా ఉంచండి. కొనసాగించాలా?','The JSON backup contains accounts, transactions, and proofs in plain text. PIN encryption does not protect the backup file. Keep it secure. Continue?'));
+    const confirmed = confirm(text('JSON బ్యాకప్‌లో ఖాతాలు, లావాదేవీలు, ప్రూఫ్‌లు plaintextగా ఉంటాయి. PIN encryption బ్యాకప్ ఫైల్‌కు వర్తించదు. సురక్షితంగా ఉంచండి. కొనసాగించాలా?','The JSON backup contains accounts, transactions, proofs, profile and chitti details in plain text. PIN encryption does not protect the backup file. Keep it secure. Continue?'));
     if (!confirmed) return;
-    const backup = JSON.stringify({ app: 'TR BOOK', version: 2, exportedAt: new Date().toISOString(), people }, null, 2);
+    const backup = JSON.stringify({ app: 'TR BOOK', version: 3, exportedAt: new Date().toISOString(), people, extras }, null, 2);
     const fileName = `tr-book-backup-${new Date().toISOString().slice(0,10)}.json`;
     if (native) {
-      const file = await Filesystem.writeFile({ path: fileName, data: btoa(unescape(encodeURIComponent(backup))), directory: Directory.Cache });
+      let file;
+      try { await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true }); file = await Filesystem.writeFile({ path: 'TR BOOK/' + fileName, data: btoa(unescape(encodeURIComponent(backup))), directory: Directory.Data, recursive: true }); }
+      catch { file = await Filesystem.writeFile({ path: fileName, data: btoa(unescape(encodeURIComponent(backup))), directory: Directory.Cache }); }
       await Share.share({ title: 'TR BOOK backup', text: text('TR BOOK బ్యాకప్ ఫైల్','TR BOOK backup file'), files: [file.uri], dialogTitle: text('బ్యాకప్ సేవ్ లేదా షేర్ చేయండి','Save or share backup') });
     } else {
       const blob = new Blob([backup], { type: 'application/json' });
@@ -218,9 +227,12 @@ export default function App() {
   async function restoreBackup(file) {
     if (!file) return;
     try {
-      const value = JSON.parse(await file.text());
+      const rawBackup = await file.text();
+      const value = JSON.parse(rawBackup);
+      if (native) { try { await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true }); await Filesystem.writeFile({ path: 'TR BOOK/' + file.name, data: rawBackup, directory: Directory.Data, recursive: true }); } catch { /* Keep the selected file usable when private storage is unavailable. */ } }
       if (!isValidBackup(value)) throw new Error('backup validation');
       if (!await persist(normalizePeople(value.people))) return;
+      if (value.extras && typeof value.extras === 'object') await saveExtras({ ...defaultExtras, ...value.extras, profile: { ...defaultExtras.profile, ...(value.extras.profile || {}) }, chitties: Array.isArray(value.extras.chitties) ? value.extras.chitties : [], appMode: value.extras.appMode === 'home' ? 'home' : 'regular' });
       setNotice(text('బ్యాకప్ విజయవంతంగా రీస్టోర్ అయింది','Backup restored successfully'));
     } catch {
       setNotice(text('ఈ బ్యాకప్ ఫైల్ సరైనది కాదు','Invalid backup file'));
@@ -260,7 +272,7 @@ export default function App() {
     doc.text(`Balance: Rs. ${formatMoney(Math.abs(due))} (${due >= 0 ? 'Due' : 'Advance'})`, 15, y);
     y += 9;
     const drawTableHeader = (headerY) => {
-      doc.setFillColor(9, 125, 100); doc.rect(15, headerY, 180, 8, 'F');
+      doc.setFillColor(25, 99, 210); doc.rect(15, headerY, 180, 8, 'F');
       doc.setTextColor(255,255,255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
       doc.text('Date', 17, headerY + 5.5); doc.text('Description', 47, headerY + 5.5); doc.text('Given', 122, headerY + 5.5); doc.text('Received', 147, headerY + 5.5); doc.text('Balance', 175, headerY + 5.5);
       doc.setTextColor(30,40,38); doc.setFont('helvetica', 'normal');
@@ -346,10 +358,13 @@ export default function App() {
       const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
       const key = await deriveEncryptionKey(pinNew, salt);
       const encrypted = await encryptData(key, people);
+      const encryptedExtras = await encryptData(key, extras);
       localStorage.setItem(ENCRYPTED_KEY, encrypted);
+      localStorage.setItem(ENCRYPTED_EXTRA_KEY, encryptedExtras);
+      localStorage.removeItem(EXTRA_KEY);
       localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, biometric: lockConfig?.biometric || false }));
       localStorage.removeItem(DATA_KEY); localStorage.removeItem(LEGACY_KEY);
-      const config = { salt, biometric: lockConfig?.biometric || false };
+      const config = { salt, biometric: false };
       setLockConfig(config); setSessionKey(key); setLocked(false);
       setLockModal(false); setPinCurrent(''); setPinNew(''); setPinConfirm('');
       setNotice(text('PIN Lock ప్రారంభించబడింది. డేటా AES-GCM తో encrypt చేయబడింది.','PIN lock enabled. Ledger is encrypted with AES-GCM.'));
@@ -363,39 +378,10 @@ export default function App() {
       const encrypted = localStorage.getItem(ENCRYPTED_KEY);
       if (!encrypted) throw new Error('missing');
       const restored = await decryptData(key, encrypted);
+      const extraEncrypted = localStorage.getItem(ENCRYPTED_EXTRA_KEY);
+      if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); setExtras({ ...defaultExtras, ...decoded, profile: { ...defaultExtras.profile, ...(decoded.profile || {}) }, chitties: Array.isArray(decoded.chitties) ? decoded.chitties : [], appMode: decoded.appMode === 'home' ? 'home' : 'regular' }); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
       setPeople(restored); setSessionKey(key); setLocked(false); setPinInput('');
     } catch { setPinError(text('PIN తప్పు. మళ్లీ ప్రయత్నించండి','Incorrect PIN. Try again')); }
-  }
-
-  async function unlockWithBiometric() {
-    if (!native || !sessionKey || !lockConfig?.biometric) {
-      setPinError(text('యాప్ మళ్లీ ప్రారంభమైంది. PIN ద్వారా unlock చేయండి','App restarted. Unlock using PIN'));
-      return;
-    }
-    try {
-      await BiometricAuth.authenticate({ reason: 'Unlock TR BOOK', cancelTitle: 'Use PIN', allowDeviceCredential: false, androidTitle: 'TR BOOK unlock', androidSubtitle: 'Verify your fingerprint' });
-      const encrypted = localStorage.getItem(ENCRYPTED_KEY);
-      if (!encrypted) throw new Error('encrypted ledger missing');
-      const restored = await decryptData(sessionKey, encrypted);
-      setPeople(restored); setLocked(false); setPinError('');
-    } catch { setPinError(text('ఫింగర్‌ప్రింట్ వెరిఫికేషన్ కాలేదు','Fingerprint verification was not successful')); }
-  }
-
-  async function toggleBiometric() {
-    if (!lockConfig) return;
-    if (lockConfig.biometric) {
-      const next = { ...lockConfig, biometric: false };
-      localStorage.setItem(LOCK_KEY, JSON.stringify(next)); setLockConfig(next); return;
-    }
-    if (!native) { setNotice(text('ఫింగర్‌ప్రింట్ ఫీచర్ Android యాప్‌లో మాత్రమే','Fingerprint is available in the Android app only')); return; }
-    try {
-      const info = await BiometricAuth.checkBiometry();
-      if (!info.isAvailable) { setNotice(text('ఈ ఫోన్‌లో యాప్ ఫింగర్‌ప్రింట్ అందుబాటులో లేదు','App biometric authentication is unavailable on this device')); return; }
-      await BiometricAuth.authenticate({ reason: 'Enable fingerprint unlock for TR BOOK', allowDeviceCredential: false, androidTitle: 'Enable fingerprint unlock', androidSubtitle: 'Confirm your fingerprint' });
-      const next = { ...lockConfig, biometric: true };
-      localStorage.setItem(LOCK_KEY, JSON.stringify(next)); setLockConfig(next);
-      setNotice(text('ఫింగర్‌ప్రింట్ unlock ప్రారంభమైంది','Fingerprint unlock enabled'));
-    } catch { setNotice(text('ఫింగర్‌ప్రింట్ సెటప్ రద్దు అయింది','Fingerprint setup cancelled or failed')); }
   }
 
   async function disableLock() {
@@ -403,18 +389,21 @@ export default function App() {
     try {
       const key = await deriveEncryptionKey(pinCurrent, lockConfig.salt);
       const restored = await decryptData(key, localStorage.getItem(ENCRYPTED_KEY));
+      const extraEncrypted = localStorage.getItem(ENCRYPTED_EXTRA_KEY);
+      const restoredExtras = extraEncrypted ? await decryptValue(key, extraEncrypted) : defaultExtras;
       localStorage.setItem(DATA_KEY, JSON.stringify(restored));
-      localStorage.removeItem(ENCRYPTED_KEY); localStorage.removeItem(LOCK_KEY);
-      setPeople(restored); setLockConfig(null); setSessionKey(null); setLocked(false);
+      localStorage.setItem(EXTRA_KEY, JSON.stringify(restoredExtras));
+      localStorage.removeItem(ENCRYPTED_KEY); localStorage.removeItem(ENCRYPTED_EXTRA_KEY); localStorage.removeItem(LOCK_KEY);
+      setPeople(restored); setExtras(restoredExtras); setLockConfig(null); setSessionKey(null); setLocked(false);
       setLockModal(false); setPinCurrent('');
       setNotice(text('PIN Lock తొలగించబడింది','PIN lock disabled'));
     } catch { setPinError(text('PIN తప్పు','Incorrect PIN')); }
   }
 
-  if (locked) return <div className="lockPage"><div className="lockCard"><div className="lockLogo">TR</div><h1>TR BOOK</h1><p>{text('మీ ఖాతాలను చూడడానికి unlock చేయండి','Unlock to view your ledger')}</p><form onSubmit={e=>{e.preventDefault();unlockWithPin();}}><label>{text('PIN','PIN')}</label><input autoFocus inputMode="numeric" type="password" maxLength={8} value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\D/g,''))} placeholder="••••"/><button className="primary" type="submit"><LockKeyhole size={18}/>{text('PIN ద్వారా Unlock','Unlock with PIN')}</button></form>{native&&lockConfig?.biometric&&sessionKey&&<button className="secondary unlockBio" onClick={unlockWithBiometric}><Fingerprint/>{text('ఫింగర్‌ప్రింట్ Unlock','Unlock with fingerprint')}</button>}{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}<small className="lockNote">{text('ఈ డివైస్‌లో మీ లావాదేవీలు encrypt చేసి సేవ్ చేయబడతాయి','Your ledger is stored encrypted on this device')}</small></div></div>;
+  if (locked) return <div className="lockPage"><div className="lockCard"><img className="lockLogoImg" src={import.meta.env.BASE_URL + 'tr-book-icon.svg'} alt="TR BOOK"/><h1>TR BOOK</h1><p>{text('మీ ఖాతాలను చూడడానికి unlock చేయండి','Unlock to view your ledger')}</p><form onSubmit={e=>{e.preventDefault();unlockWithPin();}}><label>{text('PIN','PIN')}</label><input autoFocus inputMode="numeric" type="password" maxLength={8} value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\D/g,''))} placeholder="••••"/><button className="primary" type="submit"><LockKeyhole size={18}/>{text('PIN ద్వారా Unlock','Unlock with PIN')}</button></form>{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}<small className="lockNote">{text('ఈ డివైస్‌లో మీ లావాదేవీలు encrypt చేసి సేవ్ చేయబడతాయి','Your ledger is stored encrypted on this device')}</small></div></div>;
 
   return <div className="app">
-    <header className="top"><div className="brand"><div className="brandIcon">TR</div><div><b>TR BOOK</b><small>{text('వ్యక్తిగత ఖాతా','Personal Ledger')}</small></div></div><button className="iconbtn" onClick={()=>setLang(lang==='te'?'en':'te')} title="Language"><Languages size={19}/></button></header>
+    <header className="top"><div className="brand"><img className="brandIcon brandImage" src={import.meta.env.BASE_URL + 'tr-book-icon.svg'} alt="TR BOOK"/><div><b>TR BOOK</b><small>{text('వ్యక్తిగత ఖాతా','Personal Ledger')}</small></div></div><div className="topActions">{extras.profile?.photo&&<img className="topProfile" src={extras.profile.photo} alt="Profile"/>}<button className="iconbtn" onClick={()=>setLang(lang==='te'?'en':'te')} title="Language"><Languages size={19}/></button></div></header>
     {tab==='home'&&<>
       <section className="hero"><div className="heroTop"><span>{text('మొత్తం బాకీ','Total outstanding')}</span><Wallet size={20}/></div><h1>₹{formatMoney(people.reduce((sum,p)=>sum+Math.max(balance(p),0),0))}</h1><div className="heroStats"><div><small>{text('మొత్తం ఇచ్చినవి','Gross given')}</small><b>₹{formatMoney(totals.given)}</b></div><div><small>{text('మొత్తం తిరిగి వచ్చినవి','Gross received')}</small><b>₹{formatMoney(totals.received)}</b></div></div></section>
       <div className="quick"><button onClick={()=>startTransaction('given','')}><span className="qicon green"><ArrowUpRight/></span><b>{text('ఇచ్చాను','You gave')}</b></button><button onClick={()=>startTransaction('received','')}><span className="qicon blue"><ArrowDownLeft/></span><b>{text('వచ్చాయి','You received')}</b></button><button onClick={()=>showPersonModal()}><span className="qicon orange"><Plus/></span><b>{text('కొత్త ఖాతా','New account')}</b></button></div>
@@ -422,8 +411,11 @@ export default function App() {
       <div className="people">{filtered.map(p=><div className="person" key={p.id}><button className="personMain" onClick={()=>openPerson(p)}><div className="avatar">{p.name.slice(0,1).toUpperCase()}</div><div className="personText"><b>{p.name}</b><small>{p.phone||text('లావాదేవీలు చూడండి','View ledger')}</small></div><div className="personBal"><b className={balance(p)>=0?'due':'credit'}>₹{formatMoney(Math.abs(balance(p)))}</b><small>{balance(p)>=0?text('బాకీ ఉంది','Due'):text('అడ్వాన్స్','Advance')}</small></div><ChevronRight size={18} className="chev"/></button><button className="personMenu" title={text('సవరించు','Edit')} onClick={()=>showPersonModal(p)}><Pencil size={16}/></button></div>)}{filtered.length===0&&<div className="empty">{text('ఖాతాలు లేవు','No accounts yet')}</div>}</div>
     </>}
     {tab==='ledger'&&current&&<><div className="ledgerHead"><button className="back" onClick={()=>{setActive(null);setTab('home')}}>‹</button><div className="avatar large">{current.name.slice(0,1)}</div><h2>{current.name}</h2>{current.phone&&<p>{current.phone}</p>}<div className="ledgerBalance"><small>{text('ప్రస్తుత బ్యాలెన్స్','Current balance')}</small><strong>₹{formatMoney(Math.abs(balance(current)))}</strong><span>{balance(current)>=0?text('మీరు ఇవ్వాలి','Due from person'):text('మీకు రావాలి','Advance')}</span></div><div className="editPersonLine"><button onClick={()=>showPersonModal(current)}><Pencil size={15}/>{text('ఖాతా వివరాలు సవరించు','Edit account')}</button><button onClick={()=>deletePerson(current)}><Trash2 size={15}/>{text('ఖాతా తొలగించు','Delete account')}</button></div></div><div className="ledgerActions"><button onClick={()=>startTransaction('given',current.id)}><ArrowUpRight/>{text('ఇచ్చాను','Gave')}</button><button onClick={()=>startTransaction('received',current.id)}><ArrowDownLeft/>{text('వచ్చాయి','Received')}</button><button onClick={()=>makePdf(current)}><FileText/>{text('PDF','PDF')}</button></div><div className="shareActions"><button onClick={()=>shareWhatsApp(current)}><MessageCircle size={18}/>{text('WhatsApp','WhatsApp')}</button><button onClick={()=>shareEmail(current)}><Mail size={18}/>{text('Email','Email')}</button><button onClick={()=>makePdf(current,true)}><Share2 size={18}/>{text('PDF Share','Share PDF')}</button></div><div className="sectionTitle"><h2>{text('లావాదేవీలు','Transactions')} <span>{current.history.length}</span></h2></div><div className="history">{current.history.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(tx=><div className="tx" key={tx.id}><div className={'txicon '+tx.type}>{tx.type==='given'?<ArrowUpRight/>:<ArrowDownLeft/>}</div><div className="txdetail"><b>{tx.note||(tx.type==='given'?text('ఇచ్చారు','Given'):text('తిరిగి ఇచ్చారు','Received'))}</b><small>{dateText(tx.date)}{tx.proof?' • 📎 '+tx.proof.name:''}</small>{tx.proof&&<button className="proofLink" onClick={()=>setProofPreview(tx.proof)}><Paperclip size={13}/>{text('ప్రూఫ్ చూడండి','View proof')}</button>}</div><b className={tx.type==='given'?'due':'credit'}>{tx.type==='given'?'+':'−'}₹{formatMoney(tx.amount)}</b><button className="deleteTx" title={text('తొలగించు','Delete')} onClick={()=>removeTransaction(current,tx)}><Trash2 size={15}/></button></div>)}{current.history.length===0&&<div className="empty">{text('లావాదేవీలు ఇంకా లేవు','No transactions yet')}</div>}</div></>}
-    {tab==='settings'&&<div className="settings"><h2>{text('సెట్టింగ్స్','Settings')}</h2><div className="settingrow" onClick={()=>setLang(lang==='te'?'en':'te')}><Languages/><div><b>{text('భాష','Language')}</b><small>{lang==='te'?'తెలుగు':'English'}</small></div><ChevronRight/></div><div className="settingrow"><ShieldCheck/><div><b>{text('స్థానిక డేటా రక్షణ','Local data protection')}</b><small>{lockConfig?text('AES-GCM encrypted • PIN lock active','AES-GCM encrypted • PIN lock enabled'):text('ఈ డివైస్‌లో మాత్రమే సేవ్ అవుతుంది','Stored on this device only')}</small></div></div><div className="settingrow" onClick={()=>{setPinError('');setPinCurrent('');setPinNew('');setPinConfirm('');setLockModal(true)}}><LockKeyhole/><div><b>{lockConfig?text('PIN మార్చు / Lock తొలగించు','Change PIN / Disable lock'):text('PIN Lock ప్రారంభించు','Set PIN lock')}</b><small>{text('4–8 అంకెల PIN','4–8 digit PIN')}</small></div><ChevronRight/></div>{lockConfig&&<div className="settingrow" onClick={toggleBiometric}><Fingerprint/><div><b>{text('Fingerprint Unlock','Fingerprint unlock')}</b><small>{lockConfig.biometric?text('ఆన్ — యాప్ resume అయినప్పుడు. Restart తర్వాత PIN అవసరం','On — when app resumes; PIN required after restart'):text('అందుబాటులో ఉంటే enable చేయండి','Enable if available')}</small></div><span className={'switch '+(lockConfig.biometric?'on':'')}></span></div>}<div className="settingrow" onClick={exportBackup}><Download/><div><b>{text('బ్యాకప్ ఎగుమతి','Export backup')}</b><small>{text('JSON — లావాదేవీలు, ప్రూఫ్ ఫైళ్లు','JSON — ledger and proof attachments')}</small></div><ChevronRight/></div><div className="settingrow" onClick={()=>document.getElementById('restore').click()}><Share2/><div><b>{text('బ్యాకప్ రీస్టోర్','Restore backup')}</b><small>{text('JSON ఫైల్ నుండి','Import JSON backup')}</small></div><ChevronRight/><input id="restore" type="file" hidden accept=".json,application/json" onChange={e=>{restoreBackup(e.target.files?.[0]);e.target.value='';}}/></div><div className="settingrow"><BookOpen/><div><b>TR BOOK</b><small>Version 0.1 • Local-only • Cloud sync not enabled</small></div></div></div>}
-    <nav className="bottom"><button className={tab==='home'?'selected':''} onClick={()=>{setTab('home');setActive(null)}}><Users/><span>{text('ఖాతాలు','Accounts')}</span></button><button onClick={()=>showPersonModal()}><Plus/><span>{text('జోడించు','Add')}</span></button><button className={tab==='settings'?'selected':''} onClick={()=>setTab('settings')}><Settings/><span>{text('సెట్టింగ్స్','Settings')}</span></button></nav>
+    {tab==='profile'&&<ProfilePanel profile={extras.profile} lang={lang} onSave={profile=>saveExtras({...extras,profile})}/>}
+    {tab==='tools'&&<ToolsPanel lang={lang}/>}
+    {tab==='chitti'&&<ChittiPanel lang={lang} people={people} chitties={extras.chitties||[]} onSave={chitties=>saveExtras({...extras,chitties})}/>}
+    {tab==='settings'&&<div className="settings"><h2>{text('సెట్టింగ్స్','Settings')}</h2><div className="settingrow" onClick={()=>setLang(lang==='te'?'en':'te')}><Languages/><div><b>{text('భాష','Language')}</b><small>{lang==='te'?'తెలుగు':'English'}</small></div><ChevronRight/></div><div className="settingrow"><ShieldCheck/><div><b>{text('స్థానిక డేటా రక్షణ','Local data protection')}</b><small>{lockConfig?text('AES-GCM encrypted • PIN lock active','AES-GCM encrypted • PIN lock enabled'):text('ఈ డివైస్‌లో మాత్రమే సేవ్ అవుతుంది','Stored on this device only')}</small></div></div><div className="settingrow" onClick={()=>{setPinError('');setPinCurrent('');setPinNew('');setPinConfirm('');setLockModal(true)}}><LockKeyhole/><div><b>{lockConfig?text('PIN మార్చు / Lock తొలగించు','Change PIN / Disable lock'):text('PIN Lock ప్రారంభించు','Set PIN lock')}</b><small>{text('4–8 అంకెల PIN','4–8 digit PIN')}</small></div><ChevronRight/></div><div className="settingGroupTitle">Local Backup / Restore</div><div className="settingrow" onClick={exportBackup}><Download/><div><b>Local Backup / Restore</b><small>{text('TR BOOK ఫోల్డర్‌కు JSON బ్యాకప్','JSON backup in the app-private TR BOOK folder')}</small></div><ChevronRight/></div><div className="settingrow" onClick={()=>document.getElementById('restore').click()}><Share2/><div><b>{text('Local Restore','Restore local backup')}</b><small>{text('TR BOOK ఫోల్డర్‌లోని JSON ఫైల్ ఎంచుకోండి','Select the JSON backup file from TR BOOK')}</small></div><ChevronRight/><input id="restore" type="file" hidden accept=".json,application/json" onChange={e=>{restoreBackup(e.target.files?.[0]);e.target.value='';}}/></div><UserModePanel mode={extras.appMode||'regular'} lang={lang} onChange={mode=>saveExtras({...extras,appMode:mode})}/><DriveBackupPanel people={people} extras={extras} lang={lang} onRestore={async payload=>{if(!isValidBackup({people:payload.people}))throw new Error('Invalid backup');if(!await persist(normalizePeople(payload.people)))throw new Error('Ledger restore failed');if(payload.extras)await saveExtras({...defaultExtras,...payload.extras,profile:{...defaultExtras.profile,...(payload.extras.profile||{})},chitties:Array.isArray(payload.extras.chitties)?payload.extras.chitties:[],appMode:payload.extras.appMode==='home'?'home':'regular'});}}/><div className="settingrow"><BookOpen/><div><b>TR BOOK</b><small>Version 0.2 • Local ledger • Encrypted Drive backup optional</small></div></div></div>}
+    <nav className="bottom"><button className={tab==='home'?'selected':''} onClick={()=>{setTab('home');setActive(null)}}><Users/><span>{text('ఖాతాలు','Accounts')}</span></button><button className={tab==='chitti'?'selected':''} onClick={()=>{setTab('chitti');setActive(null)}}><Wallet/><span>{text('చిట్టి','Chitti')}</span></button><button className={tab==='tools'?'selected':''} onClick={()=>{setTab('tools');setActive(null)}}><Calculator/><span>{text('Change','Change')}</span></button><button className={tab==='profile'?'selected':''} onClick={()=>{setTab('profile');setActive(null)}}><UserRound/><span>{text('ప్రొఫైల్','Profile')}</span></button><button className={tab==='settings'?'selected':''} onClick={()=>{setTab('settings');setActive(null)}}><Settings/><span>{text('సెట్టింగ్స్','Settings')}</span></button></nav>
     {modal&&<div className="overlay" onClick={()=>setModal('')}><div className="sheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{modal==='person'?(editPerson?text('ఖాతా సవరించు','Edit account'):text('కొత్త ఖాతా','New account')):text(type==='given'?'మీరు ఇచ్చారు':'మీకు వచ్చాయి',type==='given'?'You gave':'You received')}</h3><button onClick={()=>setModal('')}><X/></button></div>{modal==='person'?<><label>{text('పేరు','Name')}</label><input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder={text('పేరు నమోదు చేయండి','Enter name')}/><label>{text('ఫోన్ (ఐచ్చికం)','Phone (optional)')}</label><input className="field" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number"/><button className="primary" onClick={savePerson}><Check/>{editPerson?text('సేవ్ చేయి','Save changes'):text('ఖాతా సృష్టించు','Create account')}</button></>:<><div className="typeSwitch"><button className={type==='given'?'on':''} onClick={()=>setType('given')}>{text('ఇచ్చాను','Gave')}</button><button className={type==='received'?'on':''} onClick={()=>setType('received')}>{text('వచ్చాయి','Received')}</button></div>{!current&&<><label>{text('ఖాతా','Account')}</label><select className="field" value={txnTarget} onChange={e=>setTxnTarget(e.target.value)}><option value="">{text('ఖాతా ఎంచుకోండి','Select account')}</option>{people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}<label>{text('మొత్తం','Amount')}</label><input className="field amount" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="₹ 0"/><label>{text('వివరాలు (ఐచ్చికం)','Note (optional)')}</label><input className="field" value={note} onChange={e=>setNote(e.target.value)} placeholder={text('వివరాలు నమోదు చేయండి','Add a note')}/><label>{text('ప్రూఫ్ (ఐచ్చికం, 700 KB వరకు)','Proof (optional, up to 700 KB)')}</label><label className="filePick"><Paperclip size={17}/>{proof?proof.name:text('ఫైల్ ఎంచుకోండి','Choose file')}<input type="file" hidden accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>handleProof(e.target.files?.[0])}/></label>{proof&&<button className="removeProof" onClick={()=>setProof(null)}>{text('ప్రూఫ్ తొలగించు','Remove proof')}</button>}<button className="primary" onClick={addTransaction}><Check/>{text('సేవ్ చేయి','Save transaction')}</button></>}</div></div>}
     {lockModal&&<div className="overlay" onClick={()=>setLockModal(false)}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{lockConfig?text('PIN మార్చడం / Lock తొలగించడం','Change PIN / Disable lock'):text('PIN Lock సెటప్','Set up PIN lock')}</h3><button onClick={()=>setLockModal(false)}><X/></button></div>{lockConfig&&<><label>{text('ప్రస్తుత PIN','Current PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinCurrent} onChange={e=>setPinCurrent(e.target.value.replace(/\D/g,''))}/></>}<label>{text('కొత్త PIN','New PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinNew} onChange={e=>setPinNew(e.target.value.replace(/\D/g,''))}/><label>{text('PIN మళ్లీ నమోదు చేయండి','Confirm PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinConfirm} onChange={e=>setPinConfirm(e.target.value.replace(/\D/g,''))}/>{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}<button className="primary" onClick={setupOrChangePin}><LockKeyhole/>{text('PIN సేవ్ చేయి','Save PIN')}</button>{lockConfig&&<button className="dangerButton" onClick={disableLock}>{text('PIN Lock తొలగించు','Disable PIN lock')}</button>}<p className="lockNote">{text('PIN ద్వారా మీ లెడ్జర్ AES-GCM encryption తో రక్షించబడుతుంది. PIN మర్చిపోతే బ్యాకప్ నుండి మాత్రమే డేటా రీస్టోర్ చేయగలరు.','The ledger is AES-GCM encrypted with your PIN. If you forget it, restore data from a backup.')}</p></div></div>}
     {proofPreview&&<div className="overlay proofOverlay" onClick={()=>setProofPreview(null)}><div className="proofViewer" onClick={e=>e.stopPropagation()}><div className="proofViewerHead"><b>{proofPreview.name}</b><button onClick={()=>setProofPreview(null)}><X size={18}/></button></div>{proofPreview.mime?.startsWith('image/')?<img src={proofPreview.dataUrl} alt={proofPreview.name}/>:<iframe title={proofPreview.name} sandbox="allow-downloads" src={proofPreview.dataUrl}/>}<button className="secondary" onClick={()=>shareProof(proofPreview)}><Share2 size={17}/>{text('ప్రూఫ్ షేర్ / సేవ్','Share or save proof')}</button></div></div>}
