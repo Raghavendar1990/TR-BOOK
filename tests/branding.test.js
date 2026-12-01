@@ -79,3 +79,15 @@ describe('Profile DOB and gender fields', () => {
     expect(patch.indexOf('DOB age and gender fields')).toBeLessThan(patch.lastIndexOf('p.write_text(s, encoding='));
   });
 });
+
+
+describe('cold-start PIN and fingerprint lock behavior', () => {
+  it('locks on process restart but does not add background/app-switch relock listeners', () => {
+    const app = read('../src/App.jsx');
+    expect(app).toContain('const [locked, setLocked] = useState(() => Boolean(readLock()))');
+    expect(app).toContain('setPeople(restored); setSessionKey(key); setLocked(false)');
+    expect(app).toContain('await BiometricAuth.authenticate');
+    expect(app).not.toContain('visibilitychange');
+    expect(app).not.toContain('appStateChange');
+  });
+});
