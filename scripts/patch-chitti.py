@@ -79,4 +79,11 @@ once(r"""aria-label="Taking date"/></div>)}</div></>}""",
      r"""aria-label="Taking date"/></div>)}</div>}</>}""",
      'close member-list-only schedule')
 
+
+# Keep the profile wrapper singular and group the non-taker summary as one JSX branch.
+once('{member&&sheet&&<div className="memberSheet">', '', 'remove duplicate member profile wrapper')
+once(r""":<div className="memberStatLine"><span>{t('సాధారణ మొత్తం బాధ్యత','Non-taker total obligation')}</span><b>₹{money(sheet.nonTakerObligation)}</b></div><div className="memberStatLine"><span>{t('మొత్తం బాకీ','Total balance')}</span><b>₹{money(sheet.nonTakerRemaining)}</b></div>}""",
+     r""":<><div className="memberStatLine"><span>{t('సాధారణ మొత్తం బాధ్యత','Non-taker total obligation')}</span><b>₹{money(sheet.nonTakerObligation)}</b></div><div className="memberStatLine"><span>{t('మొత్తం బాకీ','Total balance')}</span><b>₹{money(sheet.nonTakerRemaining)}</b></div></>}""",
+     'group non-taker obligation rows')
+
 p.write_text(s)
