@@ -160,3 +160,20 @@ describe('cold-start PIN and fingerprint lock behavior', () => {
     expect(app).not.toContain('appSwitchLock');
   });
 });
+
+
+describe('Chitti and member management actions', () => {
+  it('provides modify and delete actions for each Chitti and member', () => {
+    const patch = read('../scripts/patch-chitti.py');
+    const styles = read('../src/style.css');
+    expect(patch).toContain('Chitti and member edit/delete handlers');
+    expect(patch).toContain('Chitti list action menu');
+    expect(patch).toContain('Member list action menu');
+    expect(patch).toContain('async function modifyChit(c)');
+    expect(patch).toContain('async function deleteChit(c)');
+    expect(patch).toContain('async function modifyMember(m)');
+    expect(patch).toContain('async function deleteMember(m)');
+    expect(styles).toContain('.chittiActionMenu');
+    expect(styles).toContain('.dangerAction');
+  });
+});
