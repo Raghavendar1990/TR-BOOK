@@ -101,12 +101,12 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
     try {
       setBusy(true);
       setStatus('');
-      const encrypted = await encryptDriveBackup({ app: 'TR BOOK', version: 3, exportedAt: new Date().toISOString(), people, extras }, pass);
-      const backupName = 'TR BOOK encrypted backup';
+      const encrypted = await encryptDriveBackup({ app: 'TR ACCOUNTANT', version: 3, exportedAt: new Date().toISOString(), people, extras }, pass);
+      const backupName = 'TR ACCOUNTANT encrypted backup';
       const search = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name contains '" + backupName + "' and mimeType='application/json' and trashed=false") + '&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)', { headers: { Authorization: 'Bearer ' + token } });
       if (!search.ok) throw new Error('Drive backup search HTTP ' + search.status);
       const existing = (await search.json()).files || [];
-      const boundary = 'TRBOOK' + crypto.randomUUID().replace(/-/g, '');
+      const boundary = 'TRACCOUNTANT' + crypto.randomUUID().replace(/-/g, '');
       const body = buildDriveMultipartBody(boundary, { name: backupName, mimeType: 'application/json' }, encrypted);
       const fileId = existing[0]?.id;
       const response = await fetch('https://www.googleapis.com/upload/drive/v3/files' + (fileId ? '/' + encodeURIComponent(fileId) : '') + '?uploadType=multipart&fields=id,name,modifiedTime', {
@@ -132,10 +132,10 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
     try {
       setBusy(true);
       setStatus('');
-      const list = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("name contains 'TR BOOK encrypted backup' and mimeType='application/json' and trashed=false") + '&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)', { headers: { Authorization: 'Bearer ' + token } });
+      const list = await fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("(name contains 'TR ACCOUNTANT encrypted backup' or name contains 'TR BOOK encrypted backup') and mimeType='application/json' and trashed=false") + '&orderBy=modifiedTime desc&pageSize=10&fields=files(id,name,modifiedTime)', { headers: { Authorization: 'Bearer ' + token } });
       if (!list.ok) throw new Error('Drive list HTTP ' + list.status);
       const files = (await list.json()).files || [];
-      if (!files.length) throw new Error('No encrypted TR BOOK backup found');
+      if (!files.length) throw new Error('No encrypted TR ACCOUNTANT backup found');
       const response = await fetch('https://www.googleapis.com/drive/v3/files/' + files[0].id + '?alt=media', { headers: { Authorization: 'Bearer ' + token } });
       if (!response.ok) throw new Error('Drive download HTTP ' + response.status);
       const payload = await decryptDriveBackup(await response.json(), pass);
