@@ -13,10 +13,10 @@ async function loadGoogleIdentity() {
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.onload = resolve;
-    script.onerror = () => reject(new Error('Google Identity Services failed to load'));
+    script.onerror = () => reject(new Error('Secure account sign-in failed to load'));
     document.head.appendChild(script);
   });
-  if (!window.google?.accounts?.oauth2) throw new Error('Google Identity Services is unavailable');
+  if (!window.google?.accounts?.oauth2) throw new Error('Secure account sign-in is unavailable');
   return window.google;
 }
 
@@ -34,7 +34,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
     if (connectedEmail && expected && connectedEmail.toLowerCase() !== expected) {
       setToken('');
       setConnectedEmail('');
-      setStatus(t('ప్రొఫైల్ Gmail మారింది. అదే Gmailతో Driveను మళ్లీ కనెక్ట్ చేయండి.','Profile Gmail changed. Reconnect Drive with the same Gmail account.'));
+      setStatus(t('ప్రొఫైల్ Gmail మారింది. అదే Gmailతో Driveను మళ్లీ కనెక్ట్ చేయండి.','Profile account changed. Reconnect secure backup with the same account.'));
     }
   }, [profileEmail, connectedEmail]);
 
@@ -48,7 +48,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
 
   async function connect() {
     const chosenClientId = configuredClientId.trim();
-    if (!chosenClientId) { setStatus(t('Google Drive కనెక్షన్ ఇంకా సెటప్ కాలేదు', 'Google Drive connection is not configured yet')); return; }
+    if (!chosenClientId) { setStatus(t('క్లౌడ్ బ్యాకప్ ఇంకా సెటప్ కాలేదు', 'Cloud backup is not configured yet')); return; }
     try {
       setBusy(true);
       setStatus('');
@@ -58,16 +58,16 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
         scope: 'openid email profile https://www.googleapis.com/auth/drive.file',
         callback: async response => {
           try {
-            if (response.error || !response.access_token) throw new Error(response.error_description || response.error || 'Google authorization failed');
+            if (response.error || !response.access_token) throw new Error(response.error_description || response.error || 'Account authorization failed');
             const identity = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
               headers: { Authorization: 'Bearer ' + response.access_token }
             });
-            if (!identity.ok) throw new Error('Could not verify the selected Google account');
+            if (!identity.ok) throw new Error('Could not verify the selected account');
             const user = await identity.json();
-            if (!user.email || !user.email_verified) throw new Error('A verified Google email is required');
+            if (!user.email || !user.email_verified) throw new Error('A verified account email is required');
             const expected = String(profileEmail || '').trim().toLowerCase();
             if (expected && expected !== user.email.toLowerCase()) {
-              throw new Error(t('ప్రొఫైల్‌లోని Gmailతోనే Drive కనెక్ట్ చేయండి','Connect Drive using the same Gmail saved in your profile'));
+              throw new Error(t('ప్రొఫైల్‌లోని ధృవీకరించిన ఖాతాతోనే కనెక్ట్ చేయండి','Connect using the same verified account saved in your profile'));
             }
             if (!expected && onAccountEmail) {
               const saved = await onAccountEmail(user.email);
@@ -75,11 +75,11 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
             }
             setToken(response.access_token);
             setConnectedEmail(user.email);
-            setStatus(t('అదే Gmail ఖాతాతో Google Drive కనెక్ట్ అయింది','Google Drive connected to the same Gmail account') + ': ' + user.email);
+            setStatus(t('సురక్షిత క్లౌడ్ బ్యాకప్ కనెక్ట్ అయింది','Secure cloud backup connected') + ': ' + user.email);
           } catch (error) {
             setToken('');
             setConnectedEmail('');
-            setStatus(t('Google Drive కనెక్షన్ విఫలమైంది','Google Drive connection failed') + ': ' + error.message);
+            setStatus(t('క్లౌడ్ బ్యాకప్ కనెక్షన్ విఫలమైంది','Cloud backup connection failed') + ': ' + error.message);
           } finally {
             setBusy(false);
           }
@@ -88,13 +88,13 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
       client.requestAccessToken({ prompt: 'select_account' });
     } catch (error) {
       setBusy(false);
-      setStatus(t('Google Drive కనెక్షన్ విఫలమైంది', 'Google Drive connection failed') + ': ' + error.message);
+      setStatus(t('క్లౌడ్ బ్యాకప్ కనెక్షన్ విఫలమైంది', 'Cloud backup connection failed') + ': ' + error.message);
     }
   }
 
   async function upload() {
     if (!token) {
-      setStatus(t('ముందుగా Google Drive కనెక్ట్ చేయండి', 'Connect Google Drive first'));
+      setStatus(t('ముందుగా క్లౌడ్ బ్యాకప్ కనెక్ట్ చేయండి', 'Connect secure cloud backup first'));
       return;
     }
     if (!requirePassphrase()) return;
@@ -125,7 +125,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
 
   async function restore() {
     if (!token) {
-      setStatus(t('ముందుగా Google Drive కనెక్ట్ చేయండి', 'Connect Google Drive first'));
+      setStatus(t('ముందుగా క్లౌడ్ బ్యాకప్ కనెక్ట్ చేయండి', 'Connect secure cloud backup first'));
       return;
     }
     if (!requirePassphrase()) return;
@@ -152,11 +152,11 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
   }
 
   return <div className="drivePanel">
-    <div className="extraHeading"><div><h3>{t('Google Drive Backup', 'Google Drive Backup')}</h3><p>{t('మీ Google Driveలో బ్యాకప్', 'Backup to your Google Drive')}</p></div><HardDrive size={21}/></div>
+    <div className="extraHeading"><div><h3>{t('Encrypted Cloud Backup', 'Encrypted Cloud Backup')}</h3><p>{t('మీ సురక్షిత క్లౌడ్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్', 'Backup to your Google Drive')}</p></div><HardDrive size={21}/></div>
     <label htmlFor="drive-backup-passphrase">{t('బ్యాకప్ రహస్య పాస్‌ఫ్రేజ్','Backup encryption passphrase')}</label>
     <input id="drive-backup-passphrase" className="extraField" type="password" autoComplete="new-password" value={pass} onChange={event => setPass(event.target.value)} placeholder={t('కనీసం 12 అక్షరాలు','At least 12 characters')} />
     <p className="driveHint">{t('ఈ పాస్‌ఫ్రేజ్ సేవ్ చేయబడదు. Restore కోసం ఇదే పాస్‌ఫ్రేజ్ గుర్తుంచుకోండి.','This passphrase is never saved. Keep it safe; you need the same passphrase to restore on any device.')}</p>
-    <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? connectedEmail : t('Google Drive కనెక్ట్', 'Connect Google Drive')}</button>
+    <button className="extraSecondary" disabled={busy} onClick={connect}><DownloadCloud size={17}/>{token ? t('కనెక్ట్ అయింది', 'Connected') : t('క్లౌడ్ బ్యాకప్ కనెక్ట్', 'Connect secure backup')}</button>
     <div className="driveActions"><button className="extraPrimary" disabled={busy || !token} onClick={upload}><UploadCloud size={16}/>{t('Backup', 'Back up')}</button><button className="extraSecondary" disabled={busy || !token} onClick={restore}><DownloadCloud size={16}/>{t('Restore', 'Restore')}</button></div>
     {status && <p className="driveStatus">{status}</p>}
   </div>;
@@ -165,7 +165,7 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
 export function UserModePanel({ lang }) {
   const t = (te, en) => labels(te, en, lang);
   return <div className="drivePanel">
-    <div className="extraHeading"><div><h3>{t('యాప్ మోడ్', 'App Mode')}</h3><p>{t('Regular App మరియు ఐచ్ఛిక Home / Default Launcher', 'Regular App and optional Home / Default Launcher')}</p></div><Smartphone size={21}/></div>
+    <div className="extraHeading"><div><h3>{t('లాంచ్ ఎంపికలు', 'Launch Options')}</h3><p>{t('సాధారణ యాప్ మరియు ఐచ్ఛిక Home / Default Launcher', 'Regular app and optional Home / Default Launcher')}</p></div><Smartphone size={21}/></div>
     <div className="modeCards">
       <div className="active"><Smartphone/><b>{t('Regular App Mode', 'Regular App Mode')}</b><small>{t('App drawer నుంచి సాధారణంగా తెరవండి', 'Open normally from the app drawer')}</small></div>
       <div><Home/><b>{t('Home / Default Launcher', 'Home / Default Launcher')}</b><small>{t('Android Home app‌గా ఎంచుకోవచ్చు', 'Can be selected as the Android Home app')}</small></div>
