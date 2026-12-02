@@ -80,6 +80,16 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(exportFunction).not.toContain('Share.share');
   });
 
+  it('shows saved Gmail profile details instead of reopening sign-in', () => {
+    const app = read('../src/App.jsx');
+    const styles = read('../src/style.css');
+    expect(app).toContain('if(extras.profile?.email&&extras.profile?.gmailPhoto){setGmailInfoOpen(true);}else{signInWithGmail();}');
+    expect(app).toContain('Gmail ఖాతా');
+    expect(app).toContain('extras.profile?.gmailPhoto');
+    expect(styles).toContain('.gmailAccountAvatar');
+    expect(styles).toContain('.gmailInfoPhoto');
+  });
+
   it('validates first registration email and mobile with standard character classes', () => {
     const app = read('../src/App.jsx');
     const styles = read('../src/style.css');
