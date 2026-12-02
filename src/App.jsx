@@ -277,11 +277,11 @@ export default function App() {
     const fileName = `tr-accountant-backup-${new Date().toISOString().slice(0,10)}.json`;
     if (native) {
       try {
-        await Filesystem.mkdir({ path: 'TR ACCOUNTANT', directory: Directory.Data, recursive: true });
-        await Filesystem.writeFile({ path: 'TR ACCOUNTANT/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
-        setNotice(text('బ్యాకప్ TR ACCOUNTANT ఫోల్డర్‌లో విజయవంతంగా సేవ్ అయింది','Backup saved successfully in the private TR ACCOUNTANT folder'));
+        await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true });
+        await Filesystem.writeFile({ path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+        setNotice(text('బ్యాకప్ TR BOOK ఫోల్డర్‌లో విజయవంతంగా సేవ్ అయింది','Backup saved successfully in the private TR BOOK folder'));
       } catch {
-        setNotice(text('ప్రైవేట్ TR ACCOUNTANT ఫోల్డర్‌లో బ్యాకప్ సేవ్ కాలేదు','Could not save the backup in the private TR ACCOUNTANT folder'));
+        setNotice(text('ప్రైవేట్ TR BOOK ఫోల్డర్‌లో బ్యాకప్ సేవ్ కాలేదు','Could not save the backup in the private TR BOOK folder'));
       }
     } else {
       const blob = new Blob([backup], { type: 'application/json' });
@@ -296,7 +296,7 @@ export default function App() {
     try {
       const candidates = [];
       for (const directory of [Directory.Data, Directory.Cache]) {
-        for (const folder of ['TR ACCOUNTANT', 'TR BOOK']) {
+        for (const folder of ['TR BOOK', 'TR ACCOUNTANT']) {
           try {
             const listing = await Filesystem.readdir({ path: folder, directory });
             for (const entry of listing.files || []) {
@@ -310,9 +310,9 @@ export default function App() {
         if (byTime) return byTime;
         const byName = b.name.localeCompare(a.name);
         if (byName) return byName;
-        return a.folder === b.folder ? 0 : a.folder === 'TR ACCOUNTANT' ? -1 : 1;
+        return a.folder === b.folder ? 0 : a.folder === 'TR BOOK' ? -1 : 1;
       });
-      if (!candidates.length) { setNotice(text('TR ACCOUNTANT ఫోల్డర్‌లో బ్యాకప్ లేదు','No JSON backup found in the private TR ACCOUNTANT folder')); return; }
+      if (!candidates.length) { setNotice(text('TR BOOK ఫోల్డర్‌లో బ్యాకప్ లేదు','No JSON backup found in the private TR BOOK folder')); return; }
       const selected = candidates[0];
       const file = await Filesystem.readFile({ path: selected.folder + '/' + selected.name, directory: selected.directory, encoding: Encoding.UTF8 });
       let value;

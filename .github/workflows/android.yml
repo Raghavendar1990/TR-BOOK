@@ -91,7 +91,7 @@ jobs:
         run: npx cap add android
       - name: Install icon rendering tool
         run: sudo apt-get update && sudo apt-get install -y imagemagick librsvg2-bin
-      - name: Configure Android launcher icon (Regular app only)
+      - name: Configure Android icon and optional Home launcher role
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
@@ -109,10 +109,15 @@ jobs:
           if activity is None:
               raise SystemExit('MainActivity not found')
           activity.set(ns + 'exported', 'true')
-          # Never register TR ACCOUNTANT as an Android Home/launcher replacement.
-          for filt in list(activity.findall('intent-filter')):
-              if any(c.get(ns + 'name') == 'android.intent.category.HOME' for c in filt.findall('category')):
-                  activity.remove(filt)
+          # Keep the normal app-drawer launcher and expose an optional Android Home role.
+          # Users can choose TR ACCOUNTANT in Android Settings > Default apps > Home app.
+          main_filter = next((f for f in activity.findall('intent-filter')
+                              if any(a.get(ns + 'name') == 'android.intent.action.MAIN' for a in f.findall('action'))), None)
+          if main_filter is None:
+              raise SystemExit('MAIN intent filter not found')
+          for category in ('android.intent.category.HOME', 'android.intent.category.DEFAULT'):
+              if not any(c.get(ns + 'name') == category for c in main_filter.findall('category')):
+                  ET.SubElement(main_filter, 'category', {ns + 'name': category})
           ET.indent(tree, space='  ')
           tree.write(path, encoding='utf-8', xml_declaration=False)
           PY

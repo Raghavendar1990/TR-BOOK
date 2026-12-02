@@ -52,9 +52,9 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
 
   it('writes private TR ACCOUNTANT backups as readable UTF-8 JSON and restores legacy backups', () => {
     const app = read('../src/App.jsx');
-    expect(app).toContain("path: 'TR ACCOUNTANT/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8");
+    expect(app).toContain("path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8");
     expect(app).toContain('new TextDecoder().decode(decoded)');
-    expect(app).toContain("for (const folder of ['TR ACCOUNTANT', 'TR BOOK'])");
+    expect(app).toContain("for (const folder of ['TR BOOK', 'TR ACCOUNTANT'])");
   });
 });
 
@@ -64,7 +64,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const start = app.indexOf('async function exportBackup()');
     const end = app.indexOf('async function restoreLocalFolder()', start);
     const exportFunction = app.slice(start, end);
-    expect(exportFunction).toContain("path: 'TR ACCOUNTANT/' + fileName");
+    expect(exportFunction).toContain("path: 'TR BOOK/' + fileName");
     expect(exportFunction).not.toContain('Share.share');
     expect(app).toContain("for (const folder of ['TR ACCOUNTANT', 'TR BOOK'])");
   });
