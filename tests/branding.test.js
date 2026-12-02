@@ -42,7 +42,10 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain("clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || ''}");
     expect(app).toContain('<UserModePanel');
     expect(app).toContain("onChange={mode=>saveExtras({...extras,appMode:mode})}");
-    expect(panels).toContain("scope: 'https://www.googleapis.com/auth/drive.file'");
+    expect(panels).toContain("scope: 'openid email https://www.googleapis.com/auth/drive.file'");
+    expect(app).toContain("expectedEmail={extras.profile?.email || ''}");
+    expect(panels).toContain('identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()');
+    expect(panels).toContain('identity.email_verified');
     expect(panels).toContain('encryptDriveBackup');
     expect(panels).toContain('decryptDriveBackup');
     expect(panels).toContain('passphrase.trim().length < 12');
