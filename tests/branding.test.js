@@ -81,6 +81,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(patch).toContain('s = s.replace("TR BOOK", "TR ACCOUNTANT")');
     expect(patch).toContain('.replace("TR-BOOK-", "TR-ACCOUNTANT-")');
     expect(loans).not.toContain('TR BOOK');
+    expect(loans).not.toContain('TR-BOOK');
   });
 
 describe('Chitti creation navigation', () => {
