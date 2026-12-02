@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -21,7 +21,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
     expect(android).toContain('imagemagick');
-    expect(android).toContain('base64.b64decode(match.group(1), validate=True)');
+    expect(android).toContain('cp public/tr-accountant-icon.jpg /tmp/tr-book-icon.jpg');
     expect(android).toContain('ic_launcher_foreground.png');
     expect(android).toContain("identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'");
     expect(android).toContain('android.intent.category.HOME');
@@ -30,8 +30,8 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(icon).toContain('<title>TR ACCOUNTANT</title>');
     expect(icon).not.toContain('<path');
     expect(icon).not.toContain('linearGradient id="cyan"');
-    expect(icon).toContain('data:image/jpeg;base64,');
-    expect(icon.length).toBeGreaterThan(10000);
+    expect(icon).toContain('href="tr-accountant-icon.jpg"');
+    expect(statSync(new URL('../public/tr-accountant-icon.jpg', import.meta.url)).size).toBeGreaterThan(5000);
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
