@@ -64,6 +64,15 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(exportFunction).not.toContain('Share.share');
   });
 
+  it('validates first registration email and mobile with standard character classes', () => {
+    const app = read('../src/App.jsx');
+    const styles = read('../src/style.css');
+    expect(app).toContain(String.raw`registrationMobile.replace(/\D/g, '')`);
+    expect(app).toContain(String.raw`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`);
+    expect(styles).toContain('.lockCard input:not(.field)');
+    expect(styles).toContain('.lockCard .field{font-size:16px;letter-spacing:normal;text-align:left}');
+  });
+
   it('requires strong enrolled fingerprint for the fingerprint-only unlock action', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain('strongBiometryIsAvailable');
