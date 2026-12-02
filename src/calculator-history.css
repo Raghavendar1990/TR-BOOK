@@ -1,0 +1,9 @@
+.calcHistoryControls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.calcHistoryControls>.extraSecondary{flex:1;min-width:120px;margin-top:0}
+.calcHistoryList{width:100%;max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #d5deea;border-radius:12px;background:#f7f9fc}
+.calcHistoryItem{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:1px solid #d5deea;border-radius:9px;text-align:left;background:#fff;color:#20364e}
+.calcHistoryItem span{display:flex;flex-direction:column;min-width:0;gap:3px}
+.calcHistoryItem small{opacity:.72;overflow-wrap:anywhere}
+.calcHistoryItem strong{white-space:nowrap;color:#344b72}
+.scientificDisplay{font-size:1.35rem!important;text-align:right;margin-bottom:10px}
+.scientificKeys{grid-template-columns:repeat(4,minmax(0,1fr))}
