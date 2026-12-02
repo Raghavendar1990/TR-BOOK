@@ -131,6 +131,7 @@ jobs:
           # Keep the supplied TR artwork intact and fit it into square launcher canvases.
           convert /tmp/tr-book-icon.jpg -resize 512x512 -background '#0639c8' -gravity center -extent 512x512 /tmp/tr-book-icon.png
           identify -format '%wx%h' /tmp/tr-book-icon.png | grep -qx '512x512'
+          identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'
           test "$(stat -c%s /tmp/tr-book-icon.png)" -gt 5000
           RES="android/app/src/main/res"
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
