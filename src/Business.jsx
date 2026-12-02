@@ -1,5 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, ArrowUpRight, ArrowDownLeft, Pencil, Trash2, ArrowLeft, FileText, Building2, ReceiptText, Save } from 'lucide-react';
+import { Plus, ArrowUpRight, ArrowDownLeft, Pencil, Trash2, ArrowLeft, FileText, Building2, ReceiptText, Save, X, ImagePlus } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import { calculateInvoiceTotals } from './businessInvoice.js';
+
+const readAsDataUrl = value => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = reject;
+  reader.readAsDataURL(value);
+});
+
+const blobAsBase64 = value => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result).split(',')[1]);
+  reader.onerror = reject;
+  reader.readAsDataURL(value);
+});
 
 export function BusinessPanel({ data = {}, onSave, lang = 'te' }) {
   const te = lang === 'te';
@@ -8,11 +26,17 @@ export function BusinessPanel({ data = {}, onSave, lang = 'te' }) {
   const [selected,setSelected] = useState(null);
   const [form,setForm] = useState(null);
   const [txForm,setTxForm] = useState(null);
-  const [company,setCompany] = useState(data.company || {name:'',gst:'',phone:'',address:'',signature:''});
+  const [company,setCompany] = useState(data.company || {name:'',gst:'',phone:'',address:'',signature:'',logo:''});
+  const [invoice,setInvoice] = useState({
+    number:'', date:new Date().toISOString().slice(0,10), customerName:'', customerPhone:'',
+    customerAddress:'', customerGst:'', supplyType:'intra',
+    items:[{description:'',quantity:'1',rate:'',gstRate:'18'}]
+  });
+  const [invoiceStatus,setInvoiceStatus] = useState('');
   const accounts = Array.isArray(data.accounts) ? data.accounts : [];
   const money = n => Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
   const balance = a => (a.transactions||[]).reduce((s,x)=>s+(x.type==='received'?1:-1)*Number(x.amount||0),0);
-  const persist = async (next) => { await onSave({...data,...next}); };
+  const persist = async (next) => await onSave({...data,...next});
   const saveCompany = async e => { e.preventDefault(); await persist({company}); setSection('accounts'); };
   const saveAccount = async e => {
     e.preventDefault();
@@ -28,14 +52,102 @@ export function BusinessPanel({ data = {}, onSave, lang = 'te' }) {
   const removeAccount = async id => { if(!confirm(t('ఈ వ్యాపార ఖాతాను తొలగించాలా?','Delete this business account?'))) return; await persist({accounts:accounts.filter(a=>a.id!==id)}); setSelected(null); };
   const selectedNow=selected&&accounts.find(a=>a.id===selected.id);
   const totals=useMemo(()=>accounts.reduce((s,a)=>{for(const x of a.transactions||[])s[x.type==='received'?'received':'given']+=Number(x.amount||0);return s;},{given:0,received:0}),[accounts]);
+  const invoiceItems = invoice.items.filter(item => String(item.description||'').trim() && Number(item.quantity)>0);
+  const invoiceTotals = useMemo(()=>calculateInvoiceTotals(invoice.items,invoice.supplyType),[invoice.items,invoice.supplyType]);
+
+  async function readCompanyImage(event,field) {
+    const file=event.target.files?.[0]; event.target.value='';
+    if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setInvoiceStatus(t('JPG, PNG లేదా WEBP ఫైల్ మాత్రమే ఎంచుకోండి','Choose a JPG, PNG or WEBP image'));return;}
+    if(file.size>2*1024*1024){setInvoiceStatus(t('ఫైల్ 2 MB లోపు ఉండాలి','Image must be 2 MB or smaller'));return;}
+    try { const image=await readAsDataUrl(file); setCompany(prev=>({...prev,[field]:image})); setInvoiceStatus(''); }
+    catch { setInvoiceStatus(t('చిత్రాన్ని చదవలేకపోయాం','Could not read image')); }
+  }
+
+  function updateInvoiceItem(index,field,value) {
+    setInvoice(prev=>({...prev,items:prev.items.map((item,i)=>i===index?{...item,[field]:value}:item)}));
+  }
+
+  async function generateInvoicePdf() {
+    setInvoiceStatus('');
+    if(!company.name?.trim()){setInvoiceStatus(t('ముందుగా కంపెనీ పేరు నమోదు చేయండి','Enter company details before creating an invoice'));setSection('company');return;}
+    if(!invoice.customerName.trim() || invoiceItems.length===0){setInvoiceStatus(t('కస్టమర్ పేరు మరియు కనీసం ఒక వస్తువు నమోదు చేయండి','Enter a customer name and at least one invoice item'));return;}
+    if(invoiceItems.some(item=>!Number.isFinite(Number(item.quantity))||Number(item.quantity)<=0||!Number.isFinite(Number(item.rate))||Number(item.rate)<0||!Number.isFinite(Number(item.gstRate))||Number(item.gstRate)<0||Number(item.gstRate)>100)){
+      setInvoiceStatus(t('వస్తువుల Qty, Rate, GST వివరాలు సరిచూడండి','Check each item quantity, rate and GST percentage'));return;
+    }
+    try {
+      const {jsPDF}=await import('jspdf');
+      const rows=calculateInvoiceTotals(invoiceItems,invoice.supplyType);
+      const doc=new jsPDF({unit:'mm',format:'a4'});
+      const pageWidth=doc.internal.pageSize.getWidth();
+      let y=16;
+      let logo=company.logo||'';
+      if(!logo){
+        try { const response=await fetch(import.meta.env.BASE_URL+'tr-accountant-icon.jpg'); if(response.ok)logo=await readAsDataUrl(await response.blob()); } catch { /* logo is optional when the bundled asset cannot be loaded */ }
+      }
+      if(logo){const fmt=logo.startsWith('data:image/png')?'PNG':logo.startsWith('data:image/webp')?'WEBP':'JPEG';doc.addImage(logo,fmt,14,12,24,24);}
+      const companyX=logo?44:14;
+      doc.setTextColor(18,73,137);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(String(company.name||'TR BUSINESS'),companyX,y);
+      doc.setTextColor(25,45,65);doc.setFontSize(9);doc.setFont('helvetica','normal');
+      y+=7;
+      if(company.gst){doc.text('GSTIN: '+String(company.gst),companyX,y);y+=5;}
+      if(company.phone){doc.text('Phone: '+String(company.phone),companyX,y);y+=5;}
+      if(company.address){const lines=doc.splitTextToSize(String(company.address),105);doc.text(lines,companyX,y);y+=lines.length*4.5;}
+      doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('TAX INVOICE',pageWidth-14,18,{align:'right'});
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Invoice No: '+(invoice.number.trim()||('TR-'+Date.now().toString().slice(-8))),pageWidth-14,25,{align:'right'});doc.text('Date: '+invoice.date,pageWidth-14,31,{align:'right'});
+      y=Math.max(y,42)+5;doc.setDrawColor(175,190,207);doc.line(14,y,pageWidth-14,y);y+=7;
+      doc.setFont('helvetica','bold');doc.text('BILL TO',14,y);y+=5;doc.setFont('helvetica','normal');doc.text(String(invoice.customerName),14,y);y+=5;
+      if(invoice.customerPhone){doc.text('Phone: '+String(invoice.customerPhone),14,y);y+=5;}
+      if(invoice.customerGst){doc.text('GSTIN: '+String(invoice.customerGst),14,y);y+=5;}
+      if(invoice.customerAddress){const lines=doc.splitTextToSize(String(invoice.customerAddress),110);doc.text(lines,14,y);y+=lines.length*4.5;}
+      y+=5;
+      const cols={no:14,desc:23,qty:111,rate:128,gst:147,tax:166,total:196};
+      doc.setFillColor(226,237,248);doc.rect(14,y-5,pageWidth-28,9,'F');doc.setFont('helvetica','bold');doc.setFontSize(8);
+      doc.text('#',cols.no,y);doc.text('Description',cols.desc,y);doc.text('Qty',cols.qty,y,{align:'right'});doc.text('Rate',cols.rate,y,{align:'right'});doc.text('GST %',cols.gst,y,{align:'right'});doc.text('Tax',cols.tax,y,{align:'right'});doc.text('Total',cols.total,y,{align:'right'});
+      y+=9;doc.setFont('helvetica','normal');
+      rows.rows.forEach((row,index)=>{
+        if(y>258){doc.addPage();y=20;}
+        doc.text(String(index+1),cols.no,y);
+        doc.text(doc.splitTextToSize(row.description,78).slice(0,2),cols.desc,y);
+        doc.text(money(row.quantity),cols.qty,y,{align:'right'});
+        doc.text(money(row.rate),cols.rate,y,{align:'right'});
+        doc.text(money(row.gstRate)+'%',cols.gst,y,{align:'right'});
+        doc.text(money(row.tax),cols.tax,y,{align:'right'});
+        doc.text(money(row.total),cols.total,y,{align:'right'});
+        y+=8;doc.setDrawColor(225,231,238);doc.line(14,y-4,pageWidth-14,y-4);
+      });
+      y+=4;if(y>245){doc.addPage();y=20;}
+      const labelX=pageWidth-82,valueX=pageWidth-14;
+      doc.setFont('helvetica','normal');doc.setFontSize(9);
+      const addTotal=(label,value,bold=false)=>{if(bold)doc.setFont('helvetica','bold');doc.text(label,labelX,y);doc.text('Rs. '+money(value),valueX,y,{align:'right'});y+=6;doc.setFont('helvetica','normal');};
+      addTotal('Taxable amount',rows.taxableTotal);
+      if(invoice.supplyType==='inter')addTotal('IGST',rows.igst);
+      else {addTotal('CGST',rows.cgst);addTotal('SGST',rows.sgst);}
+      doc.setDrawColor(110,130,150);doc.line(labelX,y-2,pageWidth-14,y-2);y+=4;addTotal('Grand Total',rows.grandTotal,true);
+      if(company.signature){if(y>255){doc.addPage();y=20;}const fmt=company.signature.startsWith('data:image/png')?'PNG':company.signature.startsWith('data:image/webp')?'WEBP':'JPEG';doc.addImage(company.signature,fmt, pageWidth-58,y+2,38,18);y+=23;}
+      doc.setFontSize(8);doc.setTextColor(100,115,130);doc.text('Generated by TR ACCOUNTANT',14,doc.internal.pageSize.getHeight()-12);
+      const fileName='TR-ACCOUNTANT-Invoice-'+(invoice.number.trim()||Date.now().toString().slice(-8))+'.pdf';
+      const blob=doc.output('blob');
+      if(Capacitor.isNativePlatform()){
+        const base64=await blobAsBase64(blob);
+        const file=await Filesystem.writeFile({path:fileName,data:base64,directory:Directory.Cache});
+        await Share.share({title:fileName,text:'TR BUSINESS GST Invoice for '+invoice.customerName,files:[file.uri],dialogTitle:'Share GST Invoice'});
+      } else doc.save(fileName);
+      await persist({invoices:[...(data.invoices||[]),{...invoice,number:invoice.number.trim()||fileName,items:invoiceItems,totals:rows,createdAt:new Date().toISOString()}]});
+      setInvoiceStatus(t('A4 GST Invoice PDF సిద్ధమైంది','A4 GST invoice PDF generated successfully'));
+    } catch(error) { setInvoiceStatus(error?.message||t('Invoice PDF తయారు చేయలేకపోయాం','Could not generate invoice PDF')); }
+  }
+
   const printInvoice = () => {
     const w=window.open('','_blank'); if(!w)return;
     w.document.write('<html><head><title>TR BUSINESS Invoice</title><style>body{font:14px Arial;padding:32px;color:#172b40}h1{color:#1769e0}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border:1px solid #ccd8e5;padding:12px;text-align:left}.right{text-align:right}</style></head><body><h1>TR BUSINESS</h1><h2>Invoice / Statement</h2><p>'+String(company.name||'').replace(/[<>]/g,'')+'</p><p>GST: '+String(company.gst||'').replace(/[<>]/g,'')+'</p><p>'+String(company.address||'').replace(/[<>]/g,'')+'</p><p>Business: '+String(selectedNow?.name||'').replace(/[<>]/g,'')+'</p><table><tr><th>Date</th><th>Details</th><th>Type</th><th class="right">Amount</th></tr>'+((selectedNow?.transactions||[]).map(x=>'<tr><td>'+new Date(x.date).toLocaleDateString('en-IN')+'</td><td>'+String(x.note||'').replace(/[<>]/g,'')+'</td><td>'+x.type+'</td><td class="right">₹'+money(x.amount)+'</td></tr>').join(''))+'</table><h3>Balance: ₹'+money(selectedNow?balance(selectedNow):0)+'</h3><script>window.onload=()=>window.print()<\\/script></body></html>'); w.document.close();
   };
+
   return <div className="settings businessPanel">
     <div className="extraHeading"><div><h2>TR BUSINESS</h2><p>{t('వ్యాపార ఖాతాలు','Business Accounts')}</p></div><Building2 size={24}/></div>
-    <div className="extraTabs"><button className={section==='accounts'?'on':''} onClick={()=>{setSection('accounts');setSelected(null)}}>{t('వ్యాపార ఖాతాలు','Accounts')}</button><button className={section==='company'?'on':''} onClick={()=>setSection('company')}>{t('కంపెనీ వివరాలు','Company details')}</button></div>
-    {section==='company'&&<form className="extraPanel" onSubmit={saveCompany}><h3>{t('కంపెనీ వివరాలు','Company details')}</h3><label>{t('కంపెనీ పేరు','Company name')}</label><input className="extraField" value={company.name} onChange={e=>setCompany({...company,name:e.target.value})}/><label>GST Number</label><input className="extraField" value={company.gst} onChange={e=>setCompany({...company,gst:e.target.value.toUpperCase()})}/><label>{t('ఫోన్ నంబర్','Phone number')}</label><input className="extraField" value={company.phone} onChange={e=>setCompany({...company,phone:e.target.value})}/><label>{t('చిరునామా','Address')}</label><textarea className="extraField extraTextarea" value={company.address} onChange={e=>setCompany({...company,address:e.target.value})}/><button className="extraPrimary"><Save size={17}/>{t('సేవ్ చేయి','Save details')}</button></form>}
+    <div className="extraTabs"><button className={section==='accounts'?'on':''} onClick={()=>{setSection('accounts');setSelected(null)}}>{t('వ్యాపార ఖాతాలు','Accounts')}</button><button className={section==='company'?'on':''} onClick={()=>setSection('company')}>{t('కంపెనీ వివరాలు','Company details')}</button><button className={section==='invoice'?'on':''} onClick={()=>setSection('invoice')}><ReceiptText size={15}/>{t('GST Invoice','GST Invoice')}</button></div>
+    {section==='company'&&<form className="extraPanel" onSubmit={saveCompany}><h3>{t('కంపెనీ వివరాలు','Company details')}</h3><label>{t('కంపెనీ పేరు','Company name')}</label><input className="extraField" value={company.name} onChange={e=>setCompany({...company,name:e.target.value})}/><label>GST Number</label><input className="extraField" value={company.gst} onChange={e=>setCompany({...company,gst:e.target.value.toUpperCase()})}/><label>{t('ఫోన్ నంబర్','Phone number')}</label><input className="extraField" value={company.phone} onChange={e=>setCompany({...company,phone:e.target.value})}/><label>{t('చిరునామా','Address')}</label><textarea className="extraField extraTextarea" value={company.address} onChange={e=>setCompany({...company,address:e.target.value})}/><label>{t('కంపెనీ లోగో (Optional)','Company logo (Optional)')}</label><input className="extraField" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>readCompanyImage(e,'logo')}/>{company.logo&&<div className="draftPhotoLine"><img src={company.logo} alt="Company logo" style={{width:64,height:64,objectFit:'contain'}}/><button type="button" className="extraMini" onClick={()=>setCompany({...company,logo:''})}>{t('లోగో తొలగించు','Remove logo')}</button></div>}<label>{t('డిజిటల్ సంతకం (Optional)','Digital signature (Optional)')}</label><input className="extraField" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>readCompanyImage(e,'signature')}/>{company.signature&&<div className="draftPhotoLine"><img src={company.signature} alt="Digital signature" style={{width:120,height:48,objectFit:'contain'}}/><button type="button" className="extraMini" onClick={()=>setCompany({...company,signature:''})}>{t('సంతకం తొలగించు','Remove signature')}</button></div>}<button className="extraPrimary"><Save size={17}/>{t('సేవ్ చేయి','Save details')}</button></form>}
+    {section==='invoice'&&<div className="extraPanel"><div className="extraHeading"><div><h3>{t('A4 GST Invoice','A4 GST Invoice')}</h3><p>{t('ప్రతి వస్తువుకు వేర్వేరు GST శాతం','Set a separate GST rate for each item')}</p></div><ReceiptText size={22}/></div><label>{t('Invoice Number (Optional)','Invoice Number (Optional)')}</label><input className="extraField" value={invoice.number} onChange={e=>setInvoice({...invoice,number:e.target.value})} placeholder="TR-2026-0001"/><label>{t('Invoice Date','Invoice Date')}</label><input className="extraField" type="date" value={invoice.date} onChange={e=>setInvoice({...invoice,date:e.target.value})}/><label>{t('కస్టమర్ పేరు','Customer name')}</label><input className="extraField" value={invoice.customerName} onChange={e=>setInvoice({...invoice,customerName:e.target.value})}/><label>{t('కస్టమర్ ఫోన్','Customer phone')}</label><input className="extraField" value={invoice.customerPhone} onChange={e=>setInvoice({...invoice,customerPhone:e.target.value})}/><label>{t('కస్టమర్ GST Number','Customer GST Number')}</label><input className="extraField" value={invoice.customerGst} onChange={e=>setInvoice({...invoice,customerGst:e.target.value.toUpperCase()})}/><label>{t('కస్టమర్ చిరునామా','Customer address')}</label><textarea className="extraField extraTextarea" value={invoice.customerAddress} onChange={e=>setInvoice({...invoice,customerAddress:e.target.value})}/><label>{t('పన్ను రకం','Supply type')}</label><div className="extraTabs"><button type="button" className={invoice.supplyType==='intra'?'on':''} onClick={()=>setInvoice({...invoice,supplyType:'intra'})}>CGST + SGST</button><button type="button" className={invoice.supplyType==='inter'?'on':''} onClick={()=>setInvoice({...invoice,supplyType:'inter'})}>IGST</button></div><div className="sectionTitle"><h3>{t('వస్తువులు / సేవలు','Items / Services')}</h3><button type="button" className="textbtn" onClick={()=>setInvoice({...invoice,items:[...invoice.items,{description:'',quantity:'1',rate:'',gstRate:'18'}]})}><Plus size={15}/>{t('వస్తువు జోడించు','Add item')}</button></div>{invoice.items.map((item,index)=><div className="extraPanel" key={index}><div className="rowBetween"><b>{t('వస్తువు','Item')} {index+1}</b>{invoice.items.length>1&&<button type="button" className="extraMini" onClick={()=>setInvoice({...invoice,items:invoice.items.filter((_,i)=>i!==index)})}><Trash2 size={15}/>{t('తొలగించు','Remove')}</button>}</div><label>{t('వివరణ','Description')}</label><input className="extraField" value={item.description} onChange={e=>updateInvoiceItem(index,'description',e.target.value)}/><div className="financeGrid"><div><label>Qty</label><input className="extraField" type="number" min="0.01" step="0.01" value={item.quantity} onChange={e=>updateInvoiceItem(index,'quantity',e.target.value)}/></div><div><label>{t('యూనిట్ ధర','Unit rate')}</label><input className="extraField" type="number" min="0" step="0.01" value={item.rate} onChange={e=>updateInvoiceItem(index,'rate',e.target.value)}/></div><div><label>GST %</label><input className="extraField" type="number" min="0" max="100" step="0.01" value={item.gstRate} onChange={e=>updateInvoiceItem(index,'gstRate',e.target.value)}/></div><div><label>{t('పన్ను మొత్తం','Tax amount')}</label><b>₹{money(invoiceTotals.rows[index]?.tax||0)}</b></div></div></div>)}<div className="financeResult"><div><small>{t('పన్ను ముందు మొత్తం','Taxable amount')}</small><b>₹{money(invoiceTotals.taxableTotal)}</b></div>{invoice.supplyType==='inter'?<div><small>IGST</small><b>₹{money(invoiceTotals.igst)}</b></div>:<><div><small>CGST</small><b>₹{money(invoiceTotals.cgst)}</b></div><div><small>SGST</small><b>₹{money(invoiceTotals.sgst)}</b></div></>}<div className="fullWidth"><small>{t('మొత్తం బిల్లు','Grand total')}</small><b>₹{money(invoiceTotals.grandTotal)}</b></div></div><button type="button" className="extraPrimary" onClick={generateInvoicePdf}><FileText size={17}/>{t('A4 PDF తయారు చేయి / Share','Generate A4 PDF / Share')}</button>{invoiceStatus&&<div className="extraNotice">{invoiceStatus}<button type="button" onClick={()=>setInvoiceStatus('')}><X size={14}/></button></div>}</div>}
     {section==='accounts'&&!selectedNow&&<><div className="heroStats businessTotals"><div><small>{t('మొత్తం ఇచ్చినవి','Total given')}</small><b>₹{money(totals.given)}</b></div><div><small>{t('మొత్తం వచ్చినవి','Total received')}</small><b>₹{money(totals.received)}</b></div></div><div className="sectionTitle"><h2>{t('వ్యాపారాలు','Businesses')} <span>{accounts.length}</span></h2><button className="textbtn" onClick={()=>setForm({name:'',phone:'',gst:'',address:'',transactions:[]})}><Plus size={15}/>{t('జోడించు','Add')}</button></div>{accounts.length===0?<div className="empty">{t('ఇంకా వ్యాపార ఖాతాలు లేవు','No business accounts yet')}</div>:accounts.map(a=><div className="person" key={a.id}><button className="personMain" onClick={()=>setSelected(a)}><div className="avatar">{(a.name||'B').slice(0,1).toUpperCase()}</div><div className="personText"><b>{a.name}</b><small>{a.gst||a.phone||t('వ్యాపార ఖాతా','Business account')}</small></div><div className="personBal"><b>₹{money(Math.abs(balance(a)))}</b><small>{balance(a)>=0?t('మీకు రావాలి','Receivable'):t('మీరు ఇవ్వాలి','Payable')}</small></div></button><button className="personMenu" onClick={()=>setForm({...a})}><Pencil size={16}/></button></div>)}</>}
     {section==='accounts'&&selectedNow&&<><div className="ledgerHead"><button className="back" onClick={()=>setSelected(null)}>‹</button><div className="avatar large">{selectedNow.name.slice(0,1).toUpperCase()}</div><h2>{selectedNow.name}</h2><p>{selectedNow.gst||selectedNow.phone}</p><div className="ledgerBalance"><small>{t('ప్రస్తుత బ్యాలెన్స్','Current balance')}</small><strong>₹{money(Math.abs(balance(selectedNow)))}</strong><span>{balance(selectedNow)>=0?t('మీకు రావాలి','Receivable'):t('మీరు ఇవ్వాలి','Payable')}</span></div><div className="editPersonLine"><button onClick={()=>setForm({...selectedNow})}><Pencil size={15}/>{t('సవరించు','Edit')}</button><button onClick={printInvoice}><FileText size={15}/>{t('PDF / ప్రింట్','PDF / Print')}</button><button onClick={()=>removeAccount(selectedNow.id)}><Trash2 size={15}/>{t('తొలగించు','Delete')}</button></div></div><div className="ledgerActions"><button onClick={()=>setTxForm({type:'given',amount:'',note:''})}><ArrowUpRight/>{t('ఇచ్చినది','Given')}</button><button onClick={()=>setTxForm({type:'received',amount:'',note:''})}><ArrowDownLeft/>{t('వచ్చినది','Received')}</button></div><div className="history">{(selectedNow.transactions||[]).map(x=><div className="tx" key={x.id}><div className={'txicon '+(x.type==='given'?'given':'received')}>{x.type==='given'?<ArrowUpRight/>:<ArrowDownLeft/>}</div><div className="txdetail"><b>{x.note||t('లావాదేవీ','Transaction')}</b><small>{new Date(x.date).toLocaleString('en-IN')}</small></div><b>₹{money(x.amount)}</b></div>)}</div></>}
     {form&&<div className="overlay" onClick={()=>setForm(null)}><form className="sheet" onClick={e=>e.stopPropagation()} onSubmit={saveAccount}><div className="sheetHead"><h3>{form.id?t('వ్యాపార వివరాలు సవరించు','Edit business'):t('కొత్త వ్యాపార ఖాతా','New business account')}</h3><button type="button" onClick={()=>setForm(null)}>×</button></div><label>{t('వ్యాపారం / కంపెనీ పేరు','Business / Company name')}</label><input className="field" required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/><label>{t('ఫోన్ నంబర్','Phone number')}</label><input className="field" value={form.phone||''} onChange={e=>setForm({...form,phone:e.target.value})}/><label>GST Number</label><input className="field" value={form.gst||''} onChange={e=>setForm({...form,gst:e.target.value.toUpperCase()})}/><label>{t('చిరునామా','Address')}</label><textarea className="field" value={form.address||''} onChange={e=>setForm({...form,address:e.target.value})}/><button className="primary" type="submit">{t('సేవ్ చేయి','Save')}</button></form></div>}
