@@ -382,8 +382,8 @@ export default function App() {
         payload: encryptedPayload,
         exportedAt: backup.exportedAt
       };
-      await Filesystem.mkdir({ path: '.tr-accountant', directory: Directory.Data, recursive: true });
-      await Filesystem.writeFile({ path: fileName, data: JSON.stringify(container), directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+      await Filesystem.mkdir({ path: '.tr-accountant', directory: Directory.Documents, recursive: true });
+      await Filesystem.writeFile({ path: fileName, data: JSON.stringify(container), directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
       setBackupDialog('');
       setBackupPassword('');
       setBackupPasswordConfirm('');
@@ -406,7 +406,7 @@ export default function App() {
       return;
     }
     try {
-      const file = await Filesystem.readFile({ path: '.tr-accountant/backup.enc', directory: Directory.Data, encoding: Encoding.UTF8 });
+      const file = await Filesystem.readFile({ path: '.tr-accountant/backup.enc', directory: Directory.Documents, encoding: Encoding.UTF8 });
       const container = JSON.parse(file.data);
       let value;
       if (container?.version === 5 && container?.wrappedKey && container?.payload && container?.salt) {
