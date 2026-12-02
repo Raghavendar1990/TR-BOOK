@@ -160,6 +160,16 @@ describe('Profile DOB and gender fields', () => {
 });
 
 
+describe('PIN strength requirements', () => {
+  it('requires six to eight digits for a new PIN while preserving existing cold-start unlock', () => {
+    const app = read('../src/App.jsx');
+    expect(app).toContain(String.raw`/^\\d{6,8}$/.test(pinNew)`);
+    expect(app).toContain("PIN must be 6–8 digits");
+    expect(app).not.toContain(String.raw`/^\\d{4,8}$/.test(pinNew)`);
+    expect(app).toContain('async function unlockWithPin(pinValue = pinInput)');
+  });
+});
+
 describe('cold-start PIN and fingerprint lock behavior', () => {
   it('locks after a cold launch but does not relock when switching apps', () => {
     const app = read('../src/App.jsx');
