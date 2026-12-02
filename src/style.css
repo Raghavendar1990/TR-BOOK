@@ -237,3 +237,10 @@
 .lockCard .field{font-size:16px;letter-spacing:normal;text-align:left}
 
 .userModePanel .settingrow{width:100%;border:0;text-align:left;font:inherit}.userModePanel .settingrow.selected{outline:1px solid #1769e0;background:#f5faff}.userModePanel .settingrow:disabled{opacity:.5;cursor:not-allowed}
+
+/* Gmail account shortcut: show the saved Google avatar and account details. */
+.gmailAccountAvatar{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block}
+.gmailInfoSheet{text-align:center}
+.gmailInfoPhoto{width:76px;height:76px;border-radius:50%;object-fit:cover;margin:12px auto}
+.gmailInfoName{display:block;font-size:17px;margin-top:4px}
+.gmailInfoEmail{font-size:14px;color:var(--muted,#77818c);margin:6px 0 20px;overflow-wrap:anywhere}
