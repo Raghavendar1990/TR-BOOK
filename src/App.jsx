@@ -652,83 +652,35 @@ export default function App() {
   }
 
   function statementText(person) {
-    const due = balance(person);
-    const rows = (person.history || []).slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+    const due=balance(person),rows=(person.history||[]).slice().sort((a,b)=>new Date(a.date)-new Date(b.date)),te=lang==='te',totals=totalsFor([{history:rows}]);
     return [
-      `TR ACCOUNTANT statement — ${person.name}`,
-      person.phone ? `Phone: ${person.phone}` : '',
-      `Total given: ₹${formatMoney(totalsFor([{ history: rows }]).given)}`,
-      `Total received: ₹${formatMoney(totalsFor([{ history: rows }]).received)}`,
-      `Current balance: ₹${formatMoney(Math.abs(due))} (${due >= 0 ? 'Due from person' : 'Advance'})`,
-      '',
-      ...rows.map(tx => `${dateText(tx.date)} | ${tx.type === 'given' ? 'Given' : 'Received'} ₹${formatMoney(tx.amount)} | ${tx.note || ''}`)
+      `TR ACCOUNTANT — ${te?'ఖాతా స్టేట్‌మెంట్':'Account statement'} — ${person.name}`,
+      person.phone?`${te?'ఫోన్':'Phone'}: ${person.phone}`:'',
+      `${te?'మొత్తం ఇచ్చినది':'Total given'}: ₹${formatMoney(totals.given)}`,
+      `${te?'మొత్తం తీసుకున్నది':'Total received'}: ₹${formatMoney(totals.received)}`,
+      `${te?'ప్రస్తుత బాకీ':'Current balance'}: ₹${formatMoney(Math.abs(due))} (${due>=0?(te?'తిరిగి రావాల్సినది':'Due from person'):(te?'అడ్వాన్స్':'Advance')})`,
+      '',...rows.map(tx=>`${dateText(tx.date)} | ${tx.type==='given'?(te?'ఇచ్చినది':'Given'):(te?'తీసుకున్నది':'Received')} ₹${formatMoney(tx.amount)} | ${tx.note||''}`)
     ].filter(Boolean).join('\n');
   }
 
-  async function makePdf(person, shareFile = false) {
-    const { jsPDF } = await import('jspdf');
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const drawBrandWatermark = () => {
-      doc.setTextColor(242, 247, 252);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(48);
-      doc.text('TR', 105, 154, { align: 'center', angle: 0 });
-      doc.setFontSize(17); doc.text('BOOK', 105, 166, { align: 'center' });
-      doc.setTextColor(30, 40, 38);
-    };
-    drawBrandWatermark();
-    const rows = (person.history || []).slice().sort((a,b) => new Date(a.date) - new Date(b.date));
-    const due = balance(person);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text('TR ACCOUNTANT', 15, 17);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Account statement', 15, 23);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(person.name, 15, 32);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-    if (person.phone) doc.text(`Phone: ${person.phone}`, 15, 38);
-    doc.text(`Statement generated: ${dateText(new Date())}`, 15, person.phone ? 44 : 38);
-    let y = person.phone ? 54 : 48;
-    doc.setFont('helvetica', 'bold');
-    doc.text(`Total given: Rs. ${formatMoney(totalsFor([{history:rows}]).given)}`, 15, y);
-    doc.text(`Total received: Rs. ${formatMoney(totalsFor([{history:rows}]).received)}`, 100, y);
-    y += 7;
-    doc.text(`Balance: Rs. ${formatMoney(Math.abs(due))} (${due >= 0 ? 'Due' : 'Advance'})`, 15, y);
-    y += 9;
-    const drawTableHeader = (headerY) => {
-      doc.setFillColor(25, 99, 210); doc.rect(15, headerY, 180, 8, 'F');
-      doc.setTextColor(255,255,255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-      doc.text('Date', 17, headerY + 5.5); doc.text('Description', 47, headerY + 5.5); doc.text('Given', 122, headerY + 5.5); doc.text('Received', 147, headerY + 5.5); doc.text('Balance', 175, headerY + 5.5);
-      doc.setTextColor(30,40,38); doc.setFont('helvetica', 'normal');
-    };
-    drawTableHeader(y); y += 13;
-    let running = 0;
-    for (const tx of rows) {
-      running += tx.type === 'given' ? Number(tx.amount) : -Number(tx.amount);
-      if (y > 278) {
-        doc.addPage(); drawBrandWatermark(); y = 18;
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(115,125,122);
-        doc.text('TR ACCOUNTANT account statement (continued)', 15, y);
-        y += 7;
-        drawTableHeader(y); y += 13;
-      }
-      doc.text(dateText(tx.date), 17, y);
-      const desc = (tx.note || (tx.type === 'given' ? 'Given' : 'Received')).slice(0, 34);
-      doc.text(desc, 47, y);
-      if (tx.type === 'given') doc.text(formatMoney(tx.amount), 122, y);
-      if (tx.type === 'received') doc.text(formatMoney(tx.amount), 147, y);
-      doc.text(`${balanceSignFor(running)}${formatMoney(Math.abs(running))}`, 175, y);
-      y += 7;
+  async function makePdf(person,shareFile=false) {
+    const {jsPDF}=await import('jspdf'),doc=new jsPDF({unit:'mm',format:'a4'}),te=lang==='te';
+    const rows=(person.history||[]).slice().sort((a,b)=>new Date(a.date)-new Date(b.date)),due=balance(person),totals=totalsFor([{history:rows}]);
+    if(te){
+      // Canvas text is shaped by the Android/Web browser, preserving Telugu glyphs and conjuncts.
+      const W=1240,H=1754,M=76,L=48,pages=[];let canvas,ctx,y;
+      const newPage=()=>{canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#26384a';ctx.font='bold 36px "Noto Sans Telugu","Nirmala UI",sans-serif';ctx.fillText('TR ACCOUNTANT',M,88);y=150;};
+      const add=(value,bold=false)=>{ctx.font=bold?'bold 27px "Noto Sans Telugu","Nirmala UI",sans-serif':'24px "Noto Sans Telugu","Nirmala UI",sans-serif';let lineText='';for(const word of String(value??'').split(' ')){const test=lineText?lineText+' '+word:word;if(lineText&&ctx.measureText(test).width>W-M*2){if(y>H-90){pages.push(canvas.toDataURL('image/jpeg',.93));newPage();}ctx.fillText(lineText,M,y);y+=L;lineText=word;}else lineText=test;}if(lineText){if(y>H-90){pages.push(canvas.toDataURL('image/jpeg',.93));newPage();}ctx.fillText(lineText,M,y);y+=L;}};
+      newPage();add('ఖాతా స్టేట్‌మెంట్',true);add('పేరు: '+person.name,true);if(person.phone)add('ఫోన్: '+person.phone);add('స్టేట్‌మెంట్ తేదీ: '+dateText(new Date()));add('మొత్తం ఇచ్చినది: ₹'+formatMoney(totals.given),true);add('మొత్తం తీసుకున్నది: ₹'+formatMoney(totals.received),true);add('ప్రస్తుత బాకీ: ₹'+formatMoney(Math.abs(due))+' ('+(due>=0?'తిరిగి రావాల్సినది':'అడ్వాన్స్')+')',true);y+=14;add('తేదీ | వివరాలు | ఇచ్చినది | తీసుకున్నది | బాకీ',true);
+      let running=0;for(const tx of rows){running+=tx.type==='given'?Number(tx.amount):-Number(tx.amount);add(dateText(tx.date)+' | '+(tx.note||(tx.type==='given'?'ఇచ్చినది':'తీసుకున్నది'))+' | '+(tx.type==='given'?'₹'+formatMoney(tx.amount):'-')+' | '+(tx.type==='received'?'₹'+formatMoney(tx.amount):'-')+' | '+balanceSignFor(running)+formatMoney(Math.abs(running)));}
+      add('TR ACCOUNTANT ద్వారా రూపొందించబడింది');pages.push(canvas.toDataURL('image/jpeg',.93));pages.forEach((img,i)=>{if(i)doc.addPage();doc.addImage(img,'JPEG',0,0,210,297);});
+    }else{
+      doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('TR ACCOUNTANT',15,17);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Account statement',15,23);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(person.name,15,32);doc.setFont('helvetica','normal');doc.setFontSize(10);if(person.phone)doc.text('Phone: '+person.phone,15,38);let y=person.phone?48:42;doc.text('Statement generated: '+dateText(new Date()),15,y);y+=9;doc.setFont('helvetica','bold');doc.text('Total given: Rs. '+formatMoney(totals.given),15,y);doc.text('Total received: Rs. '+formatMoney(totals.received),100,y);y+=7;doc.text('Balance: Rs. '+formatMoney(Math.abs(due))+' ('+(due>=0?'Due':'Advance')+')',15,y);y+=10;
+      const header=()=>{doc.setFillColor(25,99,210);doc.rect(15,y,180,8,'F');doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text('Date',17,y+5.5);doc.text('Description',47,y+5.5);doc.text('Given',122,y+5.5);doc.text('Received',147,y+5.5);doc.text('Balance',175,y+5.5);doc.setTextColor(30,40,38);y+=13;};header();let running=0;for(const tx of rows){running+=tx.type==='given'?Number(tx.amount):-Number(tx.amount);if(y>278){doc.addPage();y=18;header();}doc.setFont('helvetica','normal');doc.text(dateText(tx.date),17,y);doc.text((tx.note||(tx.type==='given'?'Given':'Received')).slice(0,34),47,y);if(tx.type==='given')doc.text(formatMoney(tx.amount),122,y);if(tx.type==='received')doc.text(formatMoney(tx.amount),147,y);doc.text(balanceSignFor(running)+formatMoney(Math.abs(running)),175,y);y+=7;}doc.setFontSize(8);doc.text('Generated by TR ACCOUNTANT',15,287);
     }
-    doc.setFontSize(8); doc.setTextColor(115,125,122); doc.text('Generated by TR ACCOUNTANT • Keep this statement for your records', 15, 287);
-    const fileName = `TR-ACCOUNTANT-${person.name.replace(/[^a-z0-9-_]/gi,'_')}-statement.pdf`;
-    const blob = doc.output('blob');
-    if (native) {
-      const data = await blobToBase64(blob);
-      const file = await Filesystem.writeFile({ path: fileName, data, directory: Directory.Cache });
-      if (shareFile) await Share.share({ title: `TR ACCOUNTANT statement - ${person.name}`, text: statementText(person), files: [file.uri], dialogTitle: text('స్టేట్‌మెంట్ షేర్ చేయండి','Share statement') });
-      else await Share.share({ title: fileName, files: [file.uri], dialogTitle: text('PDF సేవ్ లేదా షేర్ చేయండి','Save or share PDF') });
-    } else {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
+    const fileName=`TR-ACCOUNTANT-${person.name.replace(/[^a-z0-9-_]/gi,'_')}-statement.pdf`,blob=doc.output('blob');
+    if(native){const data=await blobToBase64(blob),file=await Filesystem.writeFile({path:fileName,data,directory:Directory.Cache});if(shareFile)await Share.share({title:`TR ACCOUNTANT statement - ${person.name}`,text:statementText(person),files:[file.uri],dialogTitle:text('స్టేట్‌మెంట్ షేర్ చేయండి','Share statement')});else await Share.share({title:fileName,files:[file.uri],dialogTitle:text('PDF సేవ్ లేదా షేర్ చేయండి','Save or share PDF')});}
+    else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
   }
 
   async function shareWhatsApp(person) {
