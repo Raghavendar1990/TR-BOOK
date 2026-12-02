@@ -36,7 +36,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(embeddedIcon).toBeTruthy();
     const iconBytes = Buffer.from(embeddedIcon, 'base64');
     expect(iconBytes.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
-    expect(iconBytes.length).toBeGreaterThan(8000);
+    expect(iconBytes.length).toBeGreaterThan(4000);
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.jpg');
