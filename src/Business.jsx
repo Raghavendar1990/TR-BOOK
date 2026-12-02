@@ -3,6 +3,7 @@ import { Plus, ArrowUpRight, ArrowDownLeft, Pencil, Trash2, ArrowLeft, FileText,
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { MailComposer } from '@capawesome/capacitor-mail-composer';
 import { calculateInvoiceTotals } from './businessInvoice.js';
 
 const readAsDataUrl = value => new Promise((resolve, reject) => {
@@ -148,7 +149,16 @@ export function BusinessPanel({ data = {}, onSave, lang = 'te' }) {
       if(Capacitor.isNativePlatform()){
         const base64=await blobAsBase64(blob);
         const file=await Filesystem.writeFile({path:fileName,data:base64,directory:Directory.Cache});
-        await Share.share({title:fileName,text:'TR BUSINESS GST Invoice for '+invoice.customerName+(invoice.customerEmail?'\nCustomer email: '+invoice.customerEmail:''),files:[file.uri],dialogTitle:'Share GST Invoice'});
+        if(invoice.customerEmail?.trim()) {
+          await MailComposer.composeMail({
+            to:[invoice.customerEmail.trim()],
+            subject:'GST Invoice '+(invoice.number.trim()||fileName)+' - '+(company.name||'TR BUSINESS'),
+            body:'Dear '+invoice.customerName+',\n\nPlease find your GST invoice attached.\n\nRegards,\n'+(company.name||'TR BUSINESS'),
+            attachments:[{path:file.uri}]
+          });
+        } else {
+          await Share.share({title:fileName,text:'TR BUSINESS GST Invoice for '+invoice.customerName,files:[file.uri],dialogTitle:'Share GST Invoice'});
+        }
       } else doc.save(fileName);
       await persist({invoices:[...(data.invoices||[]),{...invoice,number:invoice.number.trim()||fileName,items:invoiceItems,totals:rows,createdAt:new Date().toISOString()}]});
       setInvoiceStatus(t('A4 GST Invoice PDF సిద్ధమైంది. Share లిస్ట్‌లో Gmail / Email ఎంచుకుని పంపండి.','A4 GST invoice PDF is ready. Choose Gmail / Email from the share list to send it.'));
