@@ -109,6 +109,9 @@ export default function App() {
   const [proofPreview, setProofPreview] = useState(null);
   const [gmailBusy, setGmailBusy] = useState(false);
   const [gmailStatus, setGmailStatus] = useState('');
+  const [backupDialog, setBackupDialog] = useState('');
+  const [backupPassword, setBackupPassword] = useState('');
+  const [backupPasswordConfirm, setBackupPasswordConfirm] = useState('');
 
   const [gstAmount, setGstAmount] = useState('1000');
   const [gstRate, setGstRate] = useState('18');
@@ -340,29 +343,51 @@ export default function App() {
     setProof({ name: file.name, mime: file.type, dataUrl: await fileToDataUrl(file) });
   }
 
-  async function getLocalBackupKey() {
-    if (!native) throw new Error('Native app storage required');
-    let stored = await SecureStorage.getItem('tr-accountant-local-backup-key');
-    if (!stored) {
-      stored = bytesToBase64(crypto.getRandomValues(new Uint8Array(32)));
-      await SecureStorage.setItem('tr-accountant-local-backup-key', stored);
-    }
-    return crypto.subtle.importKey('raw', base64ToBytes(stored), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
-  }
-
   async function exportBackup() {
-    const backup = { app: 'TR ACCOUNTANT', version: 4, exportedAt: new Date().toISOString(), people, extras };
-    const fileName = '.tr-accountant/backup.enc';
     if (!native) {
       setNotice(text('ఎన్‌క్రిప్ట్ చేసిన మొబైల్ బ్యాకప్ Android యాప్‌లో మాత్రమే అందుబాటులో ఉంటుంది','Encrypted mobile backup is available in the Android app only'));
       return;
     }
+    setBackupPassword('');
+    setBackupPasswordConfirm('');
+    setBackupDialog('backup');
+  }
+
+  async function saveEncryptedBackup() {
+    if (backupPassword.length < 8) {
+      setNotice(text('బ్యాకప్ పాస్‌వర్డ్ కనీసం 8 అక్షరాలు ఉండాలి','Backup password must be at least 8 characters'));
+      return;
+    }
+    if (backupPassword !== backupPasswordConfirm) {
+      setNotice(text('రెండు పాస్‌వర్డ్‌లు సరిపోలడం లేదు','Passwords do not match'));
+      return;
+    }
+    const backup = { app: 'TR ACCOUNTANT', version: 5, exportedAt: new Date().toISOString(), people, extras };
+    const fileName = '.tr-accountant/backup.enc';
     try {
-      const key = await getLocalBackupKey();
-      const encrypted = await encryptData(key, backup);
+      const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+      const rawDataKey = crypto.getRandomValues(new Uint8Array(32));
+      const dataKey = await crypto.subtle.importKey('raw', rawDataKey, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+      const passwordKey = await deriveEncryptionKey(backupPassword, salt);
+      const encryptedPayload = await encryptData(dataKey, backup);
+      const wrappedKey = await encryptData(passwordKey, { key: bytesToBase64(rawDataKey) });
+      const container = {
+        app: 'TR ACCOUNTANT',
+        version: 5,
+        encryption: 'AES-256-GCM',
+        keyProtection: 'PBKDF2-SHA256',
+        iterations: 180000,
+        salt,
+        wrappedKey,
+        payload: encryptedPayload,
+        exportedAt: backup.exportedAt
+      };
       await Filesystem.mkdir({ path: '.tr-accountant', directory: Directory.Data, recursive: true });
-      await Filesystem.writeFile({ path: fileName, data: encrypted, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
-      setNotice(text('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ప్రైవేట్ హిడెన్ ఫోల్డర్‌లో సేవ్ అయింది','Encrypted backup saved in the private hidden folder'));
+      await Filesystem.writeFile({ path: fileName, data: JSON.stringify(container), directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+      setBackupDialog('');
+      setBackupPassword('');
+      setBackupPasswordConfirm('');
+      setNotice(text('ఒకే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఫైల్ సేవ్ అయింది','Single encrypted backup file saved successfully'));
     } catch {
       setNotice(text('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సేవ్ కాలేదు','Could not save encrypted backup'));
     }
@@ -370,10 +395,32 @@ export default function App() {
 
   async function restoreLocalFolder() {
     if (!native) { setNotice(text('ఈ Restore ఎంపిక Android యాప్‌లో మాత్రమే','This restore option is available in the Android app only')); return; }
+    setBackupPassword('');
+    setBackupPasswordConfirm('');
+    setBackupDialog('restore');
+  }
+
+  async function runEncryptedRestore() {
+    if (!backupPassword) {
+      setNotice(text('బ్యాకప్ పాస్‌వర్డ్ నమోదు చేయండి','Enter the backup password'));
+      return;
+    }
     try {
       const file = await Filesystem.readFile({ path: '.tr-accountant/backup.enc', directory: Directory.Data, encoding: Encoding.UTF8 });
-      const key = await getLocalBackupKey();
-      const value = await decryptValue(key, file.data);
+      const container = JSON.parse(file.data);
+      let value;
+      if (container?.version === 5 && container?.wrappedKey && container?.payload && container?.salt) {
+        const passwordKey = await deriveEncryptionKey(backupPassword, container.salt);
+        const unwrapped = await decryptValue(passwordKey, container.wrappedKey);
+        const dataKey = await crypto.subtle.importKey('raw', base64ToBytes(unwrapped.key), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+        value = await decryptValue(dataKey, container.payload);
+      } else {
+        // Backward compatibility for v4 backups on the original installation only.
+        const legacyKey = await SecureStorage.getItem('tr-accountant-local-backup-key');
+        if (!legacyKey) throw new Error('Legacy backup key unavailable');
+        const key = await crypto.subtle.importKey('raw', base64ToBytes(legacyKey), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+        value = await decryptValue(key, file.data);
+      }
       if (!isValidBackup(value)) throw new Error('backup validation');
       const restored = await restorePayload(value, {
         saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
@@ -381,9 +428,11 @@ export default function App() {
         previousExtras: extras
       });
       if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ కాలేదు','Backup could not be restored')); return; }
-      setNotice(text('హిడెన్ ఫోల్డర్ నుంచి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రీస్టోర్ అయింది','Encrypted backup restored from the hidden folder'));
+      setBackupDialog('');
+      setBackupPassword('');
+      setNotice(text('ఒకే బ్యాకప్ ఫైల్ నుంచి డేటా రీస్టోర్ అయింది','Data restored from the single backup file'));
     } catch {
-      setNotice(text('బ్యాకప్ లేదు లేదా డీక్రిప్ట్ చేయలేకపోయాం','Backup not found or could not be decrypted'));
+      setNotice(text('పాస్‌వర్డ్ తప్పు లేదా బ్యాకప్ ఫైల్ తెరవలేకపోయాం','Incorrect password or backup file could not be opened'));
     }
   }
 
@@ -658,6 +707,7 @@ export default function App() {
     {tab==='settings'&&<div className="settings"><h2>{text('సెట్టింగ్స్','Settings')}</h2><div className="settingrow" onClick={()=>setLang(lang==='te'?'en':'te')}><Languages/><div><b>{text('భాష','Language')}</b><small>{lang==='te'?'తెలుగు':'English'}</small></div><ChevronRight/></div><div className="settingrow"><ShieldCheck/><div><b>{text('స్థానిక డేటా రక్షణ','Local data protection')}</b><small>{lockConfig?text('AES-GCM encrypted • PIN lock active','AES-GCM encrypted • PIN lock enabled'):text('ఈ డివైస్‌లో మాత్రమే సేవ్ అవుతుంది','Stored on this device only')}</small></div></div><div className="settingrow" onClick={()=>{setPinError('');setPinCurrent('');setPinNew('');setPinConfirm('');setPinBiometric(Boolean(lockConfig?.biometric));setLockModal(true)}}><LockKeyhole/><div><b>{lockConfig?text('PIN మార్చు / Lock తొలగించు','Change PIN / Disable lock'):text('PIN Lock ప్రారంభించు','Set PIN lock')}</b><small>{text('4–8 అంకెల PIN','4–8 digit PIN')}</small></div><ChevronRight/></div><div className="settingGroupTitle">Local Backup / Restore</div><div className="settingrow" onClick={exportBackup}><Download/><div><b>Local Backup / Restore</b><small>{text('TR BOOK ఫోల్డర్‌కు JSON బ్యాకప్','JSON backup in the private TR BOOK folder')}</small></div><ChevronRight/></div><div className="settingrow" onClick={restoreLocalFolder}><Download/><div><b>{text('TR BOOK ఫోల్డర్ నుంచి Restore','Restore from TR BOOK folder')}</b><small>{text('TR BOOK ప్రైవేట్ ఫోల్డర్‌లో తాజా JSON బ్యాకప్','Restore the latest JSON backup from the private TR BOOK folder')}</small></div><ChevronRight/></div><div className="settingrow" onClick={()=>document.getElementById('restore').click()}><Share2/><div><b>{text('Local Restore','Restore from file')}</b><small>{text('Phone నుంచి JSON బ్యాకప్ ఫైల్ ఎంచుకోండి','Select a JSON backup file from your phone')}</small></div><ChevronRight/><input id="restore" type="file" hidden accept=".json,application/json" onChange={e=>{restoreBackup(e.target.files?.[0]);e.target.value='';}}/></div><div className="settingrow"><BookOpen/><div><b>TR ACCOUNTANT</b><small>Version 0.2 • Gmail login • Local ledger</small></div></div></div>}
     {menuOpen&&<div className="drawerBackdrop" onClick={()=>setMenuOpen(false)}><aside className="sideDrawer" onClick={e=>e.stopPropagation()}><div className="drawerBrand"><img className="drawerProfilePhoto" src={extras.profile?.photo||import.meta.env.BASE_URL+'tr-book-portrait.svg'} alt="Profile"/><div><b>TR ACCOUNTANT</b><small>{text('వ్యక్తిగత ఖాతా','Personal Ledger')}</small></div><button className="iconbtn" onClick={()=>setMenuOpen(false)}><X size={19}/></button></div>{[{id:'home',label:text('ఖాతాలు','Accounts'),Icon:Users},{id:'business',label:'TR BUSINESS',Icon:BookOpen},{id:'chitti',label:text('చిట్టి','Chitti'),Icon:Wallet},{id:'tools',label:text('Change / Calculator','Change / Calculator'),Icon:Calculator},{id:'gst',label:text('GST Calculator','GST Calculator'),Icon:Calculator},{id:'loans',label:text('వడ్డీ / అప్పుల ఖాతాలు','Interest / Loan Accounts'),Icon:Wallet},{id:'profile',label:text('ప్రొఫైల్','Profile'),Icon:UserRound},{id:'settings',label:text('సెట్టింగ్స్','Settings'),Icon:Settings}].map(item=><button key={item.id} className={'drawerItem '+(tab===item.id?'selected':'')} onClick={()=>{setTab(item.id);setActive(null);setMenuOpen(false);}}><item.Icon size={20}/><span>{item.label}</span><ChevronRight size={17}/></button>)}</aside></div>}
     {modal&&<div className="overlay" onClick={()=>setModal('')}><div className="sheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{modal==='person'?(editPerson?text('ఖాతా సవరించు','Edit account'):text('కొత్త ఖాతా','New account')):text(type==='given'?'మీరు ఇచ్చారు':'మీకు వచ్చాయి',type==='given'?'You gave':'You received')}</h3><button onClick={()=>setModal('')}><X/></button></div>{modal==='person'?<><label>{text('పేరు','Name')}</label><input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder={text('పేరు నమోదు చేయండి','Enter name')}/><label>{text('ఫోన్ (ఐచ్చికం)','Phone (optional)')}</label><input className="field" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number"/><button className="primary" onClick={savePerson}><Check/>{editPerson?text('సేవ్ చేయి','Save changes'):text('ఖాతా సృష్టించు','Create account')}</button></>:<><div className="typeSwitch"><button className={type==='given'?'on':''} onClick={()=>setType('given')}>{text('ఇచ్చాను','Gave')}</button><button className={type==='received'?'on':''} onClick={()=>setType('received')}>{text('వచ్చాయి','Received')}</button></div>{!current&&<><label>{text('ఖాతా','Account')}</label><select className="field" value={txnTarget} onChange={e=>setTxnTarget(e.target.value)}><option value="">{text('ఖాతా ఎంచుకోండి','Select account')}</option>{people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}<label>{text('మొత్తం','Amount')}</label><input className="field amount" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="₹ 0"/><label>{text('వివరాలు (ఐచ్చికం)','Note (optional)')}</label><input className="field" value={note} onChange={e=>setNote(e.target.value)} placeholder={text('వివరాలు నమోదు చేయండి','Add a note')}/><label>{text('ప్రూఫ్ (ఐచ్చికం, 700 KB వరకు)','Proof (optional, up to 700 KB)')}</label><label className="filePick"><Paperclip size={17}/>{proof?proof.name:text('ఫైల్ ఎంచుకోండి','Choose file')}<input type="file" hidden accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>handleProof(e.target.files?.[0])}/></label>{proof&&<button className="removeProof" onClick={()=>setProof(null)}>{text('ప్రూఫ్ తొలగించు','Remove proof')}</button>}<button className="primary" onClick={addTransaction}><Check/>{text('సేవ్ చేయి','Save transaction')}</button></>}</div></div>}
+    {backupDialog&&<div className="overlay" onClick={()=>setBackupDialog('')}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{backupDialog==='backup'?text('బ్యాకప్ పాస్‌వర్డ్ సెట్ చేయండి','Set backup password'):text('బ్యాకప్ పాస్‌వర్డ్ నమోదు చేయండి','Enter backup password')}</h3><button onClick={()=>setBackupDialog('')}><X/></button></div><label>{text('బ్యాకప్ పాస్‌వర్డ్','Backup password')}</label><input className="field" type="password" autoComplete="new-password" value={backupPassword} onChange={e=>setBackupPassword(e.target.value)} placeholder={text('కనీసం 8 అక్షరాలు','At least 8 characters')}/>{backupDialog==='backup'&&<><label>{text('పాస్‌వర్డ్ మళ్లీ నమోదు చేయండి','Confirm password')}</label><input className="field" type="password" autoComplete="new-password" value={backupPasswordConfirm} onChange={e=>setBackupPasswordConfirm(e.target.value)}/></>}<p className="lockNote">{text('ఈ పాస్‌వర్డ్‌ను గుర్తుంచుకోండి. కొత్త మొబైల్‌లో ఇదే ఫైల్ రీస్టోర్ చేయడానికి ఇది అవసరం.','Keep this password safe. You need it to restore this file on a new phone.')}</p><button className="primary" onClick={backupDialog==='backup'?saveEncryptedBackup:runEncryptedRestore}><LockKeyhole/>{backupDialog==='backup'?text('బ్యాకప్ సేవ్ చేయి','Save backup'):text('Restore చేయి','Restore')}</button></div></div>}
     {lockModal&&<div className="overlay" onClick={()=>setLockModal(false)}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{lockConfig?text('PIN మార్చడం / Lock తొలగించడం','Change PIN / Disable lock'):text('PIN Lock సెటప్','Set up PIN lock')}</h3><button onClick={()=>setLockModal(false)}><X/></button></div>{lockConfig&&<><label>{text('ప్రస్తుత PIN','Current PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinCurrent} onChange={e=>setPinCurrent(e.target.value.replace(/\D/g,''))}/></>}<label>{text('కొత్త PIN','New PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinNew} onChange={e=>setPinNew(e.target.value.replace(/\D/g,''))}/><label>{text('PIN మళ్లీ నమోదు చేయండి','Confirm PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinConfirm} onChange={e=>setPinConfirm(e.target.value.replace(/\D/g,''))}/>{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}{native&&<label className="biometricToggle"><input type="checkbox" checked={pinBiometric} onChange={e=>setPinBiometric(e.target.checked)}/><span><b>{text('Fingerprint Lock','Fingerprint Lock')}</b><small>{text('PINతో పాటు fingerprint ద్వారా కూడా unlock చేయవచ్చు','Unlock with fingerprint or PIN')}</small></span></label>}<button className="primary" onClick={setupOrChangePin}><LockKeyhole/>{text('PIN సేవ్ చేయి','Save PIN')}</button>{lockConfig&&<button className="dangerButton" onClick={disableLock}>{text('PIN Lock తొలగించు','Disable PIN lock')}</button>}<p className="lockNote">{text('PIN ద్వారా మీ లెడ్జర్ AES-GCM encryption తో రక్షించబడుతుంది. PIN మర్చిపోతే బ్యాకప్ నుండి మాత్రమే డేటా రీస్టోర్ చేయగలరు.','The ledger is AES-GCM encrypted with your PIN. If you forget it, restore data from a backup.')}</p></div></div>}
     {photoCrop&&<div className="overlay" onClick={()=>setPhotoCrop(null)}><div className="sheet photoCropSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{text('ఫోటో క్రాప్ చేయండి','Crop photo')}</h3><button type="button" onClick={()=>setPhotoCrop(null)}>×</button></div><div style={{width:260,height:260,margin:'12px auto',borderRadius:'50%',overflow:'hidden',position:'relative',border:'3px solid #d7eafa',background:'#eef6ff'}}><img src={photoCrop.photo} alt="Crop preview" style={{position:'absolute',width:(100*cropZoom)+'%',height:(100*cropZoom)+'%',maxWidth:'none',objectFit:'cover',left:(50-cropZoom*50-cropX*0.35)+'%',top:(50-cropZoom*50-cropY*0.35)+'%'}}/></div><label>{text('జూమ్','Zoom')}</label><input type="range" min="1" max="3" step="0.05" value={cropZoom} onChange={e=>setCropZoom(Number(e.target.value))}/><label>{text('ఎడమ / కుడి','Left / Right')}</label><input type="range" min="-100" max="100" value={cropX} onChange={e=>setCropX(Number(e.target.value))}/><label>{text('పై / కింద','Up / Down')}</label><input type="range" min="-100" max="100" value={cropY} onChange={e=>setCropY(Number(e.target.value))}/><button className="primary" type="button" onClick={applyProfileCrop}>{text('క్రాప్ చేసి సేవ్ చేయి','Crop & Save')}</button></div></div>}
     {proofPreview&&<div className="overlay proofOverlay" onClick={()=>setProofPreview(null)}><div className="proofViewer" onClick={e=>e.stopPropagation()}><div className="proofViewerHead"><b>{proofPreview.name}</b><button onClick={()=>setProofPreview(null)}><X size={18}/></button></div>{proofPreview.mime?.startsWith('image/')?<img src={proofPreview.dataUrl} alt={proofPreview.name}/>:<iframe title={proofPreview.name} sandbox="allow-downloads" src={proofPreview.dataUrl}/>}<button className="secondary" onClick={()=>shareProof(proofPreview)}><Share2 size={17}/>{text('ప్రూఫ్ షేర్ / సేవ్','Share or save proof')}</button></div></div>}
