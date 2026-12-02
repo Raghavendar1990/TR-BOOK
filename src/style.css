@@ -256,3 +256,5 @@
 .chittiMemberRow{position:relative}
 .memberActionButton{width:34px;height:38px;flex-basis:34px;background:transparent;border:0}
 .chittiActionMenu.memberActionMenu{top:auto;bottom:-86px;right:8px}
+
+.featureTop{height:62px;padding:0 16px;display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e6edf7;position:sticky;top:env(safe-area-inset-top);z-index:4}.featureTop>div{flex:1;min-width:0}.featureTop b,.featureTop small{display:block}.featureTop b{font-size:16px;color:#20364d}.featureTop small{font-size:10px;color:#8296ad;margin-top:3px}.featureBack{width:40px;height:40px;border:0;border-radius:12px;background:#edf5fc;color:#1769e0;font-size:28px;line-height:1;display:grid;place-items:center;}
