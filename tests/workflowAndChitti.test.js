@@ -16,7 +16,7 @@ describe('Android APK workflow reliability', () => {
     const upload = workflow.indexOf('- name: Upload installable debug APK');
     expect(verify).toBeGreaterThan(-1);
     expect(upload).toBeGreaterThan(verify);
-    expect(workflow).toContain('apksigner verify --verbose');
+    expect(workflow).toContain('verify --verbose "$APK"');
     expect(workflow).toContain('name: TR-ACCOUNTANT-debug-apk');
     expect(workflow).toContain('android/app/build/outputs/apk/debug/app-debug.apk');
   });
