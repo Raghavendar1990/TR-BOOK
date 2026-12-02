@@ -294,3 +294,67 @@
 .app:has(.featureTop[class*="feature-"]) .overlay .sheet button[type="submit"],.app:has(.featureTop[class*="feature-"]) .overlay .sheet .extraPrimary{background:var(--popup-accent);border-color:var(--popup-accent);color:#fff}
 .app:has(.featureTop[class*="feature-"]) .overlay .sheet button:not([type="submit"]){border-color:var(--popup-border)}
 .app:has(.featureTop[class*="feature-"]) .overlay .sheet .on,.app:has(.featureTop[class*="feature-"]) .overlay .sheet [aria-pressed="true"]{background:var(--popup-soft);color:var(--popup-accent);border-color:var(--popup-accent)}
+
+
+/* Robust full-surface feature theming. Apply colours to every form/popup shell,
+   not merely headings or labels. */
+.app:has(.featureTop.feature-business){--ui-accent:#E09A27;--ui-soft:#FFF5E4;--ui-border:#F1D8A8;--ui-wash:#FFF9EF}
+.app:has(.featureTop.feature-chitti){--ui-accent:#1675E8;--ui-soft:#EAF3FF;--ui-border:#C9DFFF;--ui-wash:#F4F8FF}
+.app:has(.featureTop.feature-tools){--ui-accent:#344B72;--ui-soft:#EEF2F8;--ui-border:#D5DEEA;--ui-wash:#F7F9FC}
+.app:has(.featureTop.feature-gst){--ui-accent:#D45C91;--ui-soft:#FFF0F6;--ui-border:#F0C9DB;--ui-wash:#FFF8FB}
+.app:has(.featureTop.feature-loans){--ui-accent:#398B58;--ui-soft:#EDF8F0;--ui-border:#CBE7D2;--ui-wash:#F6FBF7}
+.app:has(.featureTop.feature-profile){--ui-accent:#65758B;--ui-soft:#F0F3F6;--ui-border:#D9E0E8;--ui-wash:#F8F9FB}
+
+/* Main panels and full-screen forms */
+.app:has(.featureTop[class*="feature-"]) .extraPanel,
+.app:has(.featureTop[class*="feature-"]) .loanPanel,
+.app:has(.featureTop[class*="feature-"]) .memberSheet,
+.app:has(.featureTop[class*="feature-"]) .extraModal{
+  background:linear-gradient(180deg,#fff 0%,var(--ui-wash) 100%) !important;
+  border:1px solid var(--ui-border) !important;
+  color:#26384a;
+}
+.app:has(.featureTop[class*="feature-"]) .extraModalOverlay,
+.app:has(.featureTop[class*="feature-"]) .chittiCreateOverlay{
+  background:color-mix(in srgb,var(--ui-soft) 88%,#fff 12%) !important;
+}
+.app:has(.featureTop[class*="feature-"]) .extraHeading,
+.app:has(.featureTop[class*="feature-"]) .extraPanel h2,
+.app:has(.featureTop[class*="feature-"]) .extraPanel h3,
+.app:has(.featureTop[class*="feature-"]) .extraModal h2,
+.app:has(.featureTop[class*="feature-"]) .extraModal h3{
+  color:var(--ui-accent) !important;
+}
+.app:has(.featureTop[class*="feature-"]) .extraField,
+.app:has(.featureTop[class*="feature-"]) .extraModal input,
+.app:has(.featureTop[class*="feature-"]) .extraModal select,
+.app:has(.featureTop[class*="feature-"]) .extraModal textarea{
+  background:#fff !important;border:1px solid var(--ui-border) !important;
+}
+.app:has(.featureTop[class*="feature-"]) .extraField:focus,
+.app:has(.featureTop[class*="feature-"]) .extraModal input:focus,
+.app:has(.featureTop[class*="feature-"]) .extraModal select:focus,
+.app:has(.featureTop[class*="feature-"]) .extraModal textarea:focus{
+  border-color:var(--ui-accent) !important;outline-color:var(--ui-accent) !important;
+}
+.app:has(.featureTop[class*="feature-"]) .extraPrimary,
+.app:has(.featureTop[class*="feature-"]) .extraModal button.primary,
+.app:has(.featureTop[class*="feature-"]) .extraModal button[type="submit"]{
+  background:var(--ui-accent) !important;border-color:var(--ui-accent) !important;color:#fff !important;
+}
+.app:has(.featureTop[class*="feature-"]) .extraSecondary,
+.app:has(.featureTop[class*="feature-"]) .extraTabs button.on{
+  color:var(--ui-accent) !important;background:var(--ui-soft) !important;border-color:var(--ui-border) !important;
+}
+.app:has(.featureTop[class*="feature-"]) .extraTabs{background:var(--ui-soft) !important;border-color:var(--ui-border) !important}
+.app:has(.featureTop[class*="feature-"]) .financeResult,
+.app:has(.featureTop[class*="feature-"]) .loanListItem,
+.app:has(.featureTop[class*="feature-"]) .tx{
+  background:var(--ui-soft) !important;border-color:var(--ui-border) !important;
+}
+.app:has(.featureTop[class*="feature-"]) .sheet{
+  background:linear-gradient(180deg,#fff 0%,var(--ui-wash) 100%) !important;border-color:var(--ui-border) !important;
+}
+.app:has(.featureTop[class*="feature-"]) .sheetHead{
+  background:var(--ui-soft) !important;border-bottom:1px solid var(--ui-border) !important;color:var(--ui-accent) !important;
+}
