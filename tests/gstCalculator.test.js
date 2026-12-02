@@ -33,6 +33,6 @@ describe('GST calculator', () => {
     expect(app).toContain('onClick={()=>restoreGstHistory(item)}');
     expect(app).toContain('onClick={saveGstHistory}');
     expect(app).toContain('onClick={()=>setGstHistoryOpen(value=>!value)}');
-    expect(app).not.toContain('setGstHistory(previous => {\n    const last = previous[0];');
+    expect(app).not.toContain("useEffect(() => {\n    const amount = Number(gstAmount || 0), rate = Number(gstRate || 0);");
   });
 });
