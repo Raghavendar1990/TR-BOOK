@@ -187,3 +187,15 @@ describe('Chitti and member management actions', () => {
     expect(styles).toContain('.dangerAction');
   });
 });
+
+
+describe('calculator history persistence', () => {
+  it('does not save initial default interest or EMI values as history', () => {
+    const patch = read('../scripts/patch-profile-tools.py');
+    expect(patch).toContain('interestHistorySnapshot=useRef(JSON.stringify(interest))');
+    expect(patch).toContain('emiHistorySnapshot=useRef(JSON.stringify(emi))');
+    expect(patch).toContain('if(snapshot===interestHistorySnapshot.current)return');
+    expect(patch).toContain('if(snapshot===emiHistorySnapshot.current)return');
+    expect(patch).not.toContain('historyReady=useRef(false)');
+  });
+});
