@@ -113,7 +113,8 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [x] Company name, GST number, phone, address, optional company logo and optional digital signature
 - [x] Item-wise GST rates with intra-state CGST/SGST and inter-state IGST
 - [x] A4 GST invoice PDF generation and Android share sheet (including optional Gmail/Email app)
-- [ ] Additional office phone numbers and physical-device validation of invoice rendering/sharing
+- [x] Additional office phone numbers included in the company profile and A4 invoice header
+- [ ] Physical-device validation of invoice rendering/sharing
 
 **Verified build currently available:** Debug APK only; self-signed debug certificate. No release signing, OAuth, or physical-device verification yet.
 
