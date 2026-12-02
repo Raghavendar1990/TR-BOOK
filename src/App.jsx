@@ -341,8 +341,6 @@ export default function App() {
   }
 
   async function exportBackup() {
-    const confirmed = confirm(text('JSON బ్యాకప్‌లో ఖాతాలు, లావాదేవీలు, ప్రూఫ్‌లు plaintextగా ఉంటాయి. PIN encryption బ్యాకప్ ఫైల్‌కు వర్తించదు. సురక్షితంగా ఉంచండి. కొనసాగించాలా?','The JSON backup contains accounts, transactions, proofs, profile and chitti details in plain text. PIN encryption does not protect the backup file. Keep it secure. Continue?'));
-    if (!confirmed) return;
     const backup = JSON.stringify({ app: 'TR ACCOUNTANT', version: 3, exportedAt: new Date().toISOString(), people, extras }, null, 2);
     const fileName = `tr-accountant-backup-${new Date().toISOString().slice(0,10)}.json`;
     if (native) {
