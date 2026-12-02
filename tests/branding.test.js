@@ -33,19 +33,17 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
-  it('integrates user-authorized encrypted Drive backup and Regular/Home launch modes', () => {
+  it('keeps removed Google Drive backup and app launch mode out of Settings', () => {
     const app = read('../src/App.jsx');
     const panels = read('../src/DriveUserMode.source.jsx');
-    const android = read('../.github/workflows/android.yml');
-    expect(app).toContain('<DriveBackupPanel');
-    expect(app).toContain('<UserModePanel');
-    expect(panels).toContain("https://www.googleapis.com/auth/drive.file");
-    expect(panels).toContain('encryptDriveBackup');
-    expect(panels).toContain('decryptDriveBackup');
-    expect(panels).toContain('appProperties');
-    expect(panels).toContain('passphrase is never stored');
-    expect(android).toContain('android.intent.category.HOME');
-    expect(android).toContain('android.intent.category.DEFAULT');
+    const settingsStart = app.indexOf("{tab==='settings'");
+    const settingsEnd = app.indexOf("{tab==='profile'", settingsStart);
+    const settings = app.slice(settingsStart, settingsEnd < 0 ? undefined : settingsEnd);
+    expect(app).not.toContain('<DriveBackupPanel');
+    expect(app).not.toContain('<UserModePanel');
+    expect(settings).not.toContain('Encrypted Google Drive Backup');
+    expect(settings).not.toContain('App launch mode');
+    expect(panels).toContain('return null');
   });
 
 });
