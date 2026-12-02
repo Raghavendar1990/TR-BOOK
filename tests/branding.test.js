@@ -21,7 +21,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
     expect(android).toContain('imagemagick');
-    expect(android).toContain('base64.b64decode(match.group(1))');
+    expect(android).toContain('base64.b64decode(match.group(1), validate=True)');
     expect(android).toContain('ic_launcher_foreground.png');
     expect(android).toContain("identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'");
     expect(android).toContain('android.intent.category.HOME');
