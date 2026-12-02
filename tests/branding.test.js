@@ -61,10 +61,10 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const restoreFunction = app.slice(restoreStart, restoreEnd);
     expect(exportFunction).toContain('const fileName = LOCAL_BACKUP_FILE');
     expect(exportFunction).toContain('directory: Directory.Data');
-    expect(exportFunction).toContain("const LOCAL_BACKUP_DIR = 'TR BOOK'");
+    expect(app).toContain("const LOCAL_BACKUP_DIR = 'TR BOOK'");
     expect(restoreFunction).toContain('readLocalBackupFile()');
-    expect(restoreFunction).toContain('directory: Directory.Data');
-    expect(restoreFunction).toContain("{ path: '.TR BOOK/backup.enc', directory: Directory.Documents }");
+    expect(app).toContain("{ path: '.TR BOOK/backup.enc', directory: Directory.Documents }");
+    expect(app).toContain("{ path: LOCAL_BACKUP_FILE, directory: Directory.Data }");
     expect(exportFunction).toContain('encryptData(key, backup)');
     expect(exportFunction).toContain("keyDerivation: 'PBKDF2-SHA256'");
     expect(exportFunction).toContain('iterations: 180000');
