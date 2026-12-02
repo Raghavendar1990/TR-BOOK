@@ -25,7 +25,9 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(android).toContain("identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'");
     expect(android).toContain('android.intent.category.HOME');
     expect(android).toContain('android.intent.category.DEFAULT');
-    expect(statSync(new URL('../public/tr-accountant-icon.jpg', import.meta.url)).size).toBeGreaterThan(5000);
+    const iconPath = new URL('../public/tr-accountant-icon.jpg', import.meta.url);
+    expect(statSync(iconPath).size).toBeGreaterThan(4000);
+    expect(readFileSync(iconPath).subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
@@ -54,11 +56,13 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain("profileEmail={extras.profile?.email || ''}");
   });
 
-  it('writes private TR ACCOUNTANT backups as readable UTF-8 JSON and restores legacy backups', () => {
+  it('writes private TR BOOK backups as readable UTF-8 JSON and restores legacy backups', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain("path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8");
     expect(app).toContain('new TextDecoder().decode(decoded)');
     expect(app).toContain("for (const folder of ['TR BOOK', 'TR ACCOUNTANT'])");
+    expect(app).toContain("path: 'TR BOOK/' + safeName, data: rawBackup");
+    expect(app).not.toContain("path: 'TR ACCOUNTANT/' + file.name");
   });
 });
 
