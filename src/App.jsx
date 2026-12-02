@@ -705,7 +705,7 @@ export default function App() {
       if (!encrypted) throw new Error('missing');
       const restored = await decryptData(key, encrypted);
       const extraEncrypted = localStorage.getItem(ENCRYPTED_EXTRA_KEY);
-      if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); setExtras({ ...defaultExtras, ...decoded, profile: { ...defaultExtras.profile, ...(decoded.profile || {}) }, chitties: Array.isArray(decoded.chitties) ? decoded.chitties : [], appMode: 'regular' }); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
+      if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); setExtras({ ...defaultExtras, ...decoded, profile: { ...defaultExtras.profile, ...(decoded.profile || {}) }, chitties: Array.isArray(decoded.chitties) ? decoded.chitties : [], appMode: decoded.appMode === 'home' ? 'home' : 'regular' }); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
       setPeople(restored); setSessionKey(key); setLocked(false); setPinInput('');
     } catch { setPinError(text('PIN తప్పు. మళ్లీ ప్రయత్నించండి','Incorrect PIN. Try again')); }
   }
