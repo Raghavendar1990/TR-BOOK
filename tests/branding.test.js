@@ -20,8 +20,10 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain('tr-book-icon.svg');
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
-    expect(android).toContain('librsvg2-bin');
-    expect(android).toContain('rsvg-convert -w 512 -h 512 public/tr-book-icon.svg');
+    expect(android).toContain('imagemagick');
+    expect(android).toContain('base64.b64decode(match.group(1))');
+    expect(android).toContain('ic_launcher_foreground.png');
+    expect(android).toContain("identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'");
     expect(android).toContain('android.intent.category.HOME');
     expect(android).toContain('android.intent.category.DEFAULT');
     expect(icon).toContain('aria-label="TR ACCOUNTANT"');
@@ -33,6 +35,12 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
+  });
+
+  it('explains both Android app-drawer and optional Home launcher modes', () => {
+    const mode = read('../src/DriveUserMode.source.jsx');
+    expect(mode).toContain('Home / Default Launcher');
+    expect(mode).toContain('Default apps');
   });
 
   it('requires a passphrase at runtime instead of saving a local encryption key', () => {

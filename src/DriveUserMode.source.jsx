@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { HardDrive, DownloadCloud, UploadCloud, Smartphone } from 'lucide-react';
+import { HardDrive, DownloadCloud, UploadCloud, Smartphone, Home } from 'lucide-react';
 import { isValidBackup } from './ledger.js';
 import { buildDriveMultipartBody, encryptDriveBackup, decryptDriveBackup } from './driveCrypto.js';
 import { Capacitor } from '@capacitor/core';
@@ -165,7 +165,11 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
 export function UserModePanel({ lang }) {
   const t = (te, en) => labels(te, en, lang);
   return <div className="drivePanel">
-    <div className="extraHeading"><div><h3>{t('యాప్ మోడ్', 'App Mode')}</h3><p>{t('సాధారణ యాప్ మోడ్ మాత్రమే', 'Regular app mode only')}</p></div><Smartphone size={21}/></div>
-    <div className="modeCards"><div className="active"><Smartphone/><b>{t('Regular App Mode', 'Regular App Mode')}</b><small>{t('సాధారణ Android యాప్‌గా పనిచేస్తుంది', 'Runs as a normal Android app')}</small></div></div>
+    <div className="extraHeading"><div><h3>{t('యాప్ మోడ్', 'App Mode')}</h3><p>{t('Regular App మరియు ఐచ్ఛిక Home / Default Launcher', 'Regular App and optional Home / Default Launcher')}</p></div><Smartphone size={21}/></div>
+    <div className="modeCards">
+      <div className="active"><Smartphone/><b>{t('Regular App Mode', 'Regular App Mode')}</b><small>{t('App drawer నుంచి సాధారణంగా తెరవండి', 'Open normally from the app drawer')}</small></div>
+      <div><Home/><b>{t('Home / Default Launcher', 'Home / Default Launcher')}</b><small>{t('Android Home app‌గా ఎంచుకోవచ్చు', 'Can be selected as the Android Home app')}</small></div>
+    </div>
+    <div className="modeHint">{t('Home mode కోసం Android Settings → Apps → Default apps → Home app లో TR ACCOUNTANT ఎంచుకోండి. తిరిగి రావడానికి మీ System Launcher ఎంచుకోండి.','To enable Home mode, open Android Settings → Apps → Default apps → Home app and choose TR ACCOUNTANT. Choose your system launcher to return to regular mode.')}</div>
   </div>;
 }

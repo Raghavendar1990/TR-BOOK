@@ -102,8 +102,9 @@
 .driveActions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.driveActions button{margin:0;min-height:43px;font-size:11px}
 .driveStatus{background:#eef7ff;color:#356b9d;border-radius:10px;padding:9px;font-size:11px;overflow-wrap:anywhere}
 .modeCards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.modeCards button{border:1px solid #dceaf7;border-radius:13px;background:#f8fbff;color:#6d87a0;padding:12px;display:flex;align-items:center;flex-direction:column;gap:6px;text-align:center}
-.modeCards button.active{border-color:#69a8f1;background:#eef7ff;color:#1769e0;box-shadow:0 0 0 2px #d7eaff}
+.modeCards button,.modeCards>div{border:1px solid #dceaf7;border-radius:13px;background:#f8fbff;color:#6d87a0;padding:12px;display:flex;align-items:center;flex-direction:column;gap:6px;text-align:center}
+.modeCards button.active,.modeCards>div.active{border-color:#69a8f1;background:#eef7ff;color:#1769e0;box-shadow:0 0 0 2px #d7eaff}
+.modeHint{margin:8px 2px 0;color:#8296ad;font-size:11px;line-height:1.5}
 .modeCards b{font-size:12px}.modeCards small{font-size:10px;line-height:1.4}
 .settingGroupTitle{margin:15px 2px 8px;color:#1769e0;font-size:13px;font-weight:800}
 @media(max-width:420px){.extraPanel{padding:13px;margin:10px}.calcKeys button{min-height:42px}.winnerRow{grid-template-columns:42px minmax(0,1fr) 100px}.historyLine{grid-template-columns:1fr .7fr .7fr .6fr;font-size:9px}.financeGrid{gap:8px}.extraTabs button{font-size:10px}.draftMember{grid-template-columns:20px 1fr}.draftMember select,.draftMember input{grid-column:2}}

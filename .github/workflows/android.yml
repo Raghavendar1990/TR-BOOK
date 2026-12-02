@@ -90,8 +90,8 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
       - name: Install icon rendering tool
-        run: sudo apt-get update && sudo apt-get install -y imagemagick librsvg2-bin
-      - name: Configure Android icon and optional Home launcher role
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: Extract supplied icon and configure Android Home launcher role
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
@@ -121,14 +121,26 @@ jobs:
           ET.indent(tree, space='  ')
           tree.write(path, encoding='utf-8', xml_declaration=False)
           PY
-          rsvg-convert -w 512 -h 512 public/tr-book-icon.svg -o /tmp/tr-book-icon.png
-          identify /tmp/tr-book-icon.png
+          python3 - <<'PY'
+          import base64, re
+          from pathlib import Path
+          svg = Path("public/tr-book-icon.svg").read_text(encoding="utf-8")
+          match = re.search(r'href="data:image/jpeg;base64,([^"]+)"', svg)
+          if not match:
+              raise SystemExit("Supplied TR ACCOUNTANT JPEG data URI not found in app icon")
+          Path("/tmp/tr-book-icon.jpg").write_bytes(base64.b64decode(match.group(1), validate=True))
+          PY
+          identify /tmp/tr-book-icon.jpg
+          convert /tmp/tr-book-icon.jpg -resize 512x512 /tmp/tr-book-icon.png
+          identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'
+          test "$(stat -c%s /tmp/tr-book-icon.png)" -gt 5000
           RES="android/app/src/main/res"
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"; size="${spec##*:}"
             mkdir -p "$RES/mipmap-$density"
             convert /tmp/tr-book-icon.png -resize "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
+            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_foreground.png"
           done
           rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
       - name: Upload source audit for Chitti module
