@@ -33,13 +33,19 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
-  it('keeps cloud backup and launcher panels out of Settings', () => {
+  it('integrates user-authorized encrypted Drive backup and Regular/Home launch modes', () => {
     const app = read('../src/App.jsx');
     const panels = read('../src/DriveUserMode.source.jsx');
-    expect(app).not.toContain('<DriveBackupPanel');
-    expect(app).not.toContain('<UserModePanel');
-    expect(panels).not.toContain('Encrypted Cloud Backup');
-    expect(panels).not.toContain('Launch Options');
+    const android = read('../.github/workflows/android.yml');
+    expect(app).toContain('<DriveBackupPanel');
+    expect(app).toContain('<UserModePanel');
+    expect(panels).toContain("https://www.googleapis.com/auth/drive.file");
+    expect(panels).toContain('encryptDriveBackup');
+    expect(panels).toContain('decryptDriveBackup');
+    expect(panels).toContain('appProperties');
+    expect(panels).toContain('passphrase is never stored');
+    expect(android).toContain('android.intent.category.HOME');
+    expect(android).toContain('android.intent.category.DEFAULT');
   });
 
 });
@@ -54,7 +60,11 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const restoreEnd = app.indexOf('async function restoreBackup(file)', restoreStart);
     const restoreFunction = app.slice(restoreStart, restoreEnd);
     expect(exportFunction).toContain('const fileName = LOCAL_BACKUP_FILE');
+    expect(exportFunction).toContain('directory: Directory.Data');
+    expect(exportFunction).toContain("const LOCAL_BACKUP_DIR = 'TR BOOK'");
     expect(restoreFunction).toContain('readLocalBackupFile()');
+    expect(restoreFunction).toContain('directory: Directory.Data');
+    expect(restoreFunction).toContain("{ path: '.TR BOOK/backup.enc', directory: Directory.Documents }");
     expect(exportFunction).toContain('encryptData(key, backup)');
     expect(exportFunction).toContain("keyDerivation: 'PBKDF2-SHA256'");
     expect(exportFunction).toContain('iterations: 180000');
@@ -80,13 +90,15 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain('Fingerprint Lock is available only in the Android APK');
   });
 
-  it('requires strong enrolled fingerprint for the fingerprint-only unlock action', () => {
+  it('keeps PIN and fingerprint lock for cold launch only, never app switching', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain('strongBiometryIsAvailable');
     expect(app).toContain('AndroidBiometryStrength.strong');
-    expect(app).toContain('appStateChange');
-    expect(app).toContain('visibilitychange');
-    expect(app).toContain('appSwitchLock');
+    expect(app).toContain('const [locked, setLocked] = useState(() => Boolean(readLock()))');
+    expect(app).not.toContain('appSwitchLock');
+    expect(app).not.toContain('appStateChange');
+    expect(app).not.toContain('visibilitychange');
+    expect(app).toContain("localStorage.removeItem('tr-accountant-app-switch-lock')");
   });
 
   it('removes the old product name from generated Chitti statements and member selection labels', () => {
