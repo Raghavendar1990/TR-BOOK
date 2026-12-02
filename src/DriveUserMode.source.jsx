@@ -162,12 +162,10 @@ export function DriveBackupPanel({ people, extras, onRestore, lang, profileEmail
   </div>;
 }
 
-export function UserModePanel({ mode, onChange, lang }) {
+export function UserModePanel({ lang }) {
   const t = (te, en) => labels(te, en, lang);
-  return <div className="drivePanel"><div className="extraHeading"><div><h3>{t('User Mode', 'User Mode')}</h3><p>{t('సాధారణ యాప్ లేదా Home App', 'Regular app or Home app')}</p></div><Home size={21}/></div>
-    <div className="modeCards"><button className={mode === 'regular' ? 'active' : ''} onClick={() => onChange('regular')}><Smartphone/><b>{t('Regular App Mode', 'Regular App Mode')}</b><small>{t('సాధారణ Android యాప్', 'Normal Android app behavior')}</small></button><button className={mode === 'home' ? 'active' : ''} onClick={() => onChange('home')}><Home/><b>{t('Home App Mode', 'Home App Mode')}</b><small>{t('Android Default Homeగా ఎంచుకోవడానికి Settings తెరుస్తుంది', 'Opens Android Home settings to select TR BOOK')}</small></button></div>
-    {mode === 'home' && <button className="extraSecondary" onClick={() => { if (Capacitor.isNativePlatform()) window.location.href = 'intent:#Intent;action=android.settings.HOME_SETTINGS;end'; else alert(t('Home App Mode Android యాప్‌లో మాత్రమే', 'Home App mode is available only in the Android app')); }}><Settings size={17}/>{t('Android Home Settings తెరవండి', 'Open Android Home settings')}</button>}
-    {mode === 'regular' && <button className="extraSecondary" onClick={() => { if (Capacitor.isNativePlatform()) window.location.href = 'intent:#Intent;action=android.settings.HOME_SETTINGS;end'; else alert(t('Home App Mode Android యాప్‌లో మాత్రమే', 'Home App mode is available only in the Android app')); }}><Settings size={17}/>{t('Home Appను మార్చండి', 'Change Android Home app')}</button>}
-    <p className="driveHint">{t('Home App mode Android default launcher API ద్వారా పనిచేస్తుంది. ఇది kiosk/lockdown కాదు; Home appని మీరు Android Settingsలో ఎంపిక చేయాలి.', 'Home App mode uses Android’s default launcher selection. It is not kiosk/lockdown; you must choose the Home app in Android Settings.')}</p>
+  return <div className="drivePanel">
+    <div className="extraHeading"><div><h3>{t('యాప్ మోడ్', 'App Mode')}</h3><p>{t('సాధారణ యాప్ మోడ్ మాత్రమే', 'Regular app mode only')}</p></div><Smartphone size={21}/></div>
+    <div className="modeCards"><div className="active"><Smartphone/><b>{t('Regular App Mode', 'Regular App Mode')}</b><small>{t('సాధారణ Android యాప్‌గా పనిచేస్తుంది', 'Runs as a normal Android app')}</small></div></div>
   </div>;
 }
