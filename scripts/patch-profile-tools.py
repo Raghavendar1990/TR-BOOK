@@ -6,6 +6,10 @@ s = p.read_text(encoding='utf-8')
 def once(old, new, label):
     global s
     if old not in s:
+        print('PATCH_DIAGNOSTIC missing=' + label)
+        for needle in ('tool===\'calc\'', 'tool===\'interest\'', 'tool===\'emi\'', 'financeForm', 'calcCard', 'return <section'):
+            pos=s.find(needle)
+            if pos >= 0: print('PATCH_DIAGNOSTIC ' + needle + ': ' + repr(s[max(0,pos-500):pos+1800]))
         raise SystemExit('ProfileTools patch failed: missing ' + label)
     s = s.replace(old, new, 1)
 
