@@ -51,7 +51,7 @@ Ledger data is stored locally first. Optional Google Drive backups are AES-GCM e
 - Change tab: standard calculator, simple/compound interest, and EMI calculator.
 - Chitti: Local and Fixed, Auto/Manual, member serial winner schedule, payments/partial/pending, member statement, and PDF share. Auction/discount formulas are not guessed; taker revised monthly amounts require the agreed rule or a manual amount.
 - Profile fields include photo, name, mobile, address, DOB, automatically calculated age, gender and email. Profile and Chitti data are included in local JSON backup and encrypted with ledger data when PIN protection is enabled.
-- New encrypted local backups are stored in the app-private `TR BOOK/backup.json` path as an AES-GCM container. Restore also checks legacy `TR BOOK/backup.enc`, `.TR BOOK/backup.enc`, and `.tr-accountant/backup.enc` locations. JSON files exported for manual transfer may contain plaintext and must be kept secure.
+- New local backups are stored in the app-private `TR BOOK/backup.json` path using AES-256-GCM with a user-chosen passphrase (minimum 12 characters), PBKDF2-SHA-256 (310,000 iterations), a random 16-byte salt and 12-byte IV. The passphrase is never stored by the app. Restore uses the same passphrase; legacy v6 backups can still be unlocked with the original registered Gmail, phone and DOB, then migrated to the new passphrase format. Imported plain JSON files are immediately re-encrypted before being stored in the private app folder. JSON files exported for manual transfer may contain plaintext and must be kept secure.
 - Google Drive backup/restore uses versioned AES-256-GCM with PBKDF2-SHA-256 (180,000 iterations) and remains compatible with earlier encrypted backups and a user-entered passphrase of at least 12 characters. The passphrase is never saved by the app; keep it safe and use the same passphrase when restoring on another device. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. New loan-proof uploads are capped at 700 KB, matching transaction proofs; validated legacy stored attachments remain readable within the 8 MB compatibility limit.
 - Regular App Mode remains the default. Android builds also expose an optional Home / Default Launcher role; the user must still select TR ACCOUNTANT in Android Settings → Apps → Default apps → Home app.
 - The approved TR ACCOUNTANT icon asset (`tr-book-icon.svg`) is used for the app header, web splash, PWA and Android launcher. The separate `tr-book-portrait.svg` asset is used as the header profile fallback.
@@ -99,8 +99,8 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [x] Member balance sheets/statements and PDF/WhatsApp sharing
 
 ### Backup and deployment
-- [x] App-private TR BOOK backup folder with encrypted container and compatible legacy encrypted backup locations
-- [x] Encrypted, user-authorized Google Drive backup/restore
+- [x] App-private TR BOOK backup folder with AES-256-GCM container, user-selected 12+ character passphrase, and compatible legacy encrypted backup locations
+- [x] Encrypted, user-authorized Google Drive backup/restore panel mounted in Settings; access token is session-only and Drive file content is encrypted before upload
 - [ ] Google OAuth Client ID configured and actual Gmail/Drive authorization tested
 - [x] GitHub Pages build/deploy uses `/TR-BOOK/` base path
 - [x] Latest recorded Pages workflow succeeded
@@ -134,3 +134,11 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - Pages workflow run: `46767805913`; build and deploy jobs both succeeded. Web artifact `15549194282` was produced for GitHub Pages. Direct live URL fetch was attempted from the web reader but the URL was not accessible there; do not treat the Pages deployment job as a successful browser-level fetch.
 - Repository visibility remains Public. `VITE_GOOGLE_CLIENT_ID` is not configured, so live Google OAuth/Drive authorization is not verified. Release keystore and physical-device testing remain pending.
 - Android workflow maintenance: the remaining `actions/upload-artifact@v4` reference was upgraded to `@v6` in commit `60858432fec1b75a34023c9474637d53e55c3715` to avoid the Node 20 deprecation warning.
+
+
+## Source update (2026-12-02 evening)
+
+- Mounted the existing `DriveBackupPanel` and `UserModePanel` in Settings. Drive connection is restricted to the verified profile Gmail and the `drive.file` scope; tokens remain in component memory only. The repository variable `VITE_GOOGLE_CLIENT_ID` is still required before a real authorization can succeed.
+- Replaced new local backup encryption based on Gmail/phone/DOB with a user-selected passphrase, AES-256-GCM and PBKDF2-SHA-256 (310,000 iterations). Old v6 backups retain a legacy unlock path and are migrated after a successful restore. Imported JSON on Android is re-encrypted before it is written to the app-private `TR BOOK` folder.
+- Added unit tests for local backup encryption, wrong passphrases, tampering and Settings integration. CI verification for these latest source commits is pending; do not treat them as a released or physically tested APK yet.
+- Repository visibility remains Public so the current GitHub Pages site can remain hosted on the Free plan. The Pages site itself is public.
