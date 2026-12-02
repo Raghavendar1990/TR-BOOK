@@ -28,7 +28,7 @@ const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile:
 const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: value.appMode === 'home' ? 'home' : 'regular' }; } catch { return defaultExtras; } };
 const native = Capacitor.isNativePlatform();
 const LOCAL_BACKUP_DIR = 'TR BOOK';
-const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.enc`;
+const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.json`;
 const t = (lang, te, en) => lang === 'te' ? te : en;
 const readLock = () => { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch { return null; } };
 const readPlain = () => {
@@ -441,6 +441,7 @@ export default function App() {
   async function readLocalBackupFile() {
     const candidates = [
       { path: LOCAL_BACKUP_FILE, directory: Directory.Data },
+      { path: 'TR BOOK/backup.enc', directory: Directory.Data },
       { path: '.TR BOOK/backup.enc', directory: Directory.Documents },
       { path: '.TR BOOK/backup.enc', directory: Directory.Data },
       { path: '.tr-accountant/backup.enc', directory: Directory.Documents },
@@ -459,18 +460,36 @@ export default function App() {
 
   async function restoreLocalFolder() {
     if (!native) { setNotice(text('ఈ Restore ఎంపిక Android యాప్‌లో మాత్రమే','This restore option is available in the Android app only')); return; }
-    openBackupIdentityDialog('restore');
+    try {
+      const file = await readLocalBackupFile();
+      const container = JSON.parse(file.data);
+      if (isValidBackup(container)) {
+        const restored = await restorePayload(container, {
+          saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
+          saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
+          previousExtras: extras
+        });
+        if (!restored) throw new Error('Local JSON restore failed');
+        setNotice(text('TR BOOK ఫోల్డర్ నుంచి JSON డేటా Restore అయింది','JSON data restored from the TR BOOK folder'));
+        return;
+      }
+      openBackupIdentityDialog('restore');
+    } catch {
+      setNotice(text('TR BOOK ఫోల్డర్‌లో బ్యాకప్ దొరకలేదు','No backup was found in the TR BOOK folder'));
+    }
   }
 
   async function runEncryptedRestore() {
-    let identity;
-    try { identity = makeBackupIdentity(); }
-    catch { setNotice(text('సరైన Gmail ID, ఫోన్ నంబర్, పుట్టిన తేదీ నమోదు చేయండి','Enter a valid Gmail ID, phone number and date of birth')); return; }
     try {
       const file = await readLocalBackupFile();
       const container = JSON.parse(file.data);
       let value;
-      if (container?.version === 6 && container?.payload && container?.salt) {
+      if (isValidBackup(container)) {
+        value = container;
+      } else if (container?.version === 6 && container?.payload && container?.salt) {
+        let identity;
+        try { identity = makeBackupIdentity(); }
+        catch { setNotice(text('సరైన Gmail ID, ఫోన్ నంబర్, పుట్టిన తేదీ నమోదు చేయండి','Enter a valid Gmail ID, phone number and date of birth')); return; }
         const key = await deriveEncryptionKey(identity, container.salt);
         value = await decryptValue(key, container.payload);
       } else if (container?.version === 5 && container?.wrappedKey && container?.payload && container?.salt) {
@@ -523,9 +542,8 @@ export default function App() {
       if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be saved; existing data was retained where possible')); return; }
       if (native) {
         try {
-          const safeName = String(file.name || `tr-accountant-backup-${new Date().toISOString().slice(0,10)}.json`).replace(/[^a-z0-9._-]/gi, '_');
           await Filesystem.mkdir({ path: LOCAL_BACKUP_DIR, directory: Directory.Data, recursive: true });
-          await Filesystem.writeFile({ path: LOCAL_BACKUP_DIR + '/' + safeName, data: rawBackup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+          await Filesystem.writeFile({ path: LOCAL_BACKUP_FILE, data: rawBackup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
         } catch {
           setNotice(text('డేటా రీస్టోర్ అయింది; స్థానిక బ్యాకప్ కాపీ సేవ్ కాలేదు','Data restored, but the local backup copy could not be saved'));
           return;
