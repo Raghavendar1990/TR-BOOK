@@ -189,6 +189,35 @@ export default function App() {
       img.src=photoCrop.photo;
     } catch { setNotice(text('ఫోటో క్రాప్ చేయలేకపోయాం','Could not crop photo')); }
   }
+  useEffect(() => {
+    if (tab !== 'profile') return;
+    const interceptProfileFile = event => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
+      const accept = (input.getAttribute('accept') || '').toLowerCase();
+      if (!accept.includes('image/jpeg') || !accept.includes('image/png')) return;
+      const file = input.files?.[0];
+      if (!file) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+      input.value = '';
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+        setNotice(text('JPG, PNG లేదా WEBP ఫోటో మాత్రమే ఎంచుకోండి','Choose a JPG, PNG or WEBP photo'));
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        setNotice(text('ఫోటో 2 MB లోపు ఉండాలి','Photo must be 2 MB or smaller'));
+        return;
+      }
+      fileToDataUrl(file).then(photo => {
+        setPhotoCrop({...extras.profile, photo});
+        setCropZoom(1); setCropX(0); setCropY(0);
+      }).catch(() => setNotice(text('ఫోటో తెరవలేకపోయాం','Could not read photo')));
+    };
+    document.addEventListener('change', interceptProfileFile, true);
+    return () => document.removeEventListener('change', interceptProfileFile, true);
+  }, [tab, extras.profile, lang]);
   async function changeProfilePhoto(file) {
     if (!file) return;
     if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
