@@ -98,8 +98,9 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain('strongBiometryIsAvailable');
     expect(app).toContain('AndroidBiometryStrength.strong');
-    expect(app).not.toContain('visibilitychange');
-    expect(app).not.toContain('appStateChange');
+    expect(app).toContain('appStateChange');
+    expect(app).toContain('visibilitychange');
+    expect(app).toContain('appSwitchLock');
   });
 
   it('removes the old product name from generated Chitti statements and member selection labels', () => {
