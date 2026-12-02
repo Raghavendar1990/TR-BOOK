@@ -63,7 +63,10 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(exportFunction).toContain('directory: Directory.Data');
     expect(app).toContain("const LOCAL_BACKUP_DIR = 'TR BOOK'");
     expect(app).toContain('const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.json`');
-    expect(app).toContain("await Filesystem.writeFile({ path: LOCAL_BACKUP_FILE, data: rawBackup, directory: Directory.Data");
+    expect(app).toContain('const identity = makeBackupIdentity()');
+    expect(app).toContain('const encryptedPayload = await encryptData(key, value)');
+    expect(app).toContain('data: JSON.stringify(container), directory: Directory.Data');
+    expect(app).toContain("const email = (backupLoginId || profile.email || '').trim().toLowerCase()");
     expect(app).toContain('if (isValidBackup(container))');
     expect(restoreFunction).toContain('readLocalBackupFile()');
     expect(app).toContain("{ path: '.TR BOOK/backup.enc', directory: Directory.Documents }");
