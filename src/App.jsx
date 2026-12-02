@@ -146,7 +146,7 @@ export default function App() {
             const saved = await saveExtras({ ...extras, profile: { ...extras.profile, email: user.email } });
             if (!saved) throw new Error('Could not save Gmail address to profile');
             setGmailStatus(text('Gmail ద్వారా సైన్-ఇన్ అయింది','Signed in with Gmail') + ': ' + user.email);
-          } catch (error) { setGmailStatus(error.message || 'Gmail sign-in failed'); }
+          } catch (error) { const message = error.message || 'Gmail sign-in failed'; setGmailStatus(message); setNotice(message); }
           finally { setGmailBusy(false); }
         }
       });
