@@ -5,6 +5,7 @@ import {
   Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, BookOpen, AlertCircle, Fingerprint
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { BiometricAuth, AndroidBiometryStrength } from '@aparajita/capacitor-biometric-auth';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
@@ -127,6 +128,25 @@ export default function App() {
   const [backupDob, setBackupDob] = useState('');
 
   useEffect(() => { localStorage.removeItem('tr-accountant-app-switch-lock'); }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let lastHomeBackAt = 0;
+    let listener;
+    CapacitorApp.addListener('backButton', () => {
+      if (menuOpen) { setMenuOpen(false); return; }
+      if (modal || lockModal || proofPreview || backupDialog) { setModal(''); setLockModal(false); setProofPreview(null); setBackupDialog(''); return; }
+      if (tab !== 'home' || active) { setActive(null); setTab('home'); return; }
+      const now = Date.now();
+      if (now - lastHomeBackAt <= 2000) {
+        CapacitorApp.exitApp();
+        return;
+      }
+      lastHomeBackAt = now;
+      setNotice(lang === 'te' ? 'యాప్‌ను మూసివేయడానికి మరోసారి Back నొక్కండి' : 'Press Back again to exit the app');
+    }).then(handle => { listener = handle; });
+    return () => { listener?.remove(); };
+  }, [tab, active, menuOpen, modal, lockModal, proofPreview, backupDialog, lang]);
 
   const [gstAmount, setGstAmount] = useState('1000');
   const [gstRate, setGstRate] = useState('18');
