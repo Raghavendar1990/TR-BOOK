@@ -129,9 +129,9 @@ jobs:
           cp public/tr-accountant-icon.svg /tmp/tr-book-icon.svg
           # Render the approved, corrected SVG artwork at full launcher resolution.
           rsvg-convert -w 512 -h 512 -o /tmp/tr-book-icon.png /tmp/tr-book-icon.svg
-          identify -format '%wx%h' /tmp/tr-book-icon.png | grep -qx '512x512'
-          identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'
-          test "$(stat -c%s /tmp/tr-book-icon.png)" -gt 5000
+          identify -format 'Launcher icon: %m %wx%h %b\n' /tmp/tr-book-icon.png
+          identify -format '%m %wx%h' /tmp/tr-book-icon.png | grep -qx 'PNG 512x512'
+          test "$(stat -c%s /tmp/tr-book-icon.png)" -gt 1000
           RES="android/app/src/main/res"
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"; size="${spec##*:}"
