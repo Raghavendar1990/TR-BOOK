@@ -7,7 +7,7 @@ const money = n => Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}
 const uid = () => crypto.randomUUID();
 const dateISO = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
 const readFile = file => new Promise((resolve,reject)=>{const error=validateLoanAttachmentFile(file);if(error){reject(new Error(error));return;}const r=new FileReader();r.onload=()=>resolve({id:uid(),name:file.name,type:file.type,size:file.size,data:r.result,addedAt:dateISO()});r.onerror=()=>reject(new Error('File could not be read'));r.readAsDataURL(file);});
-const elapsedPeriods = (start, end, period) => Math.max(0,(new Date(end+'T12:00:00')-new Date(start+'T12:00:00'))/(period==='month'?30.436875:365.2425));
+const elapsedPeriods = (start, end, period) => Math.max(0,(new Date(end+'T12:00:00')-new Date(start+'T12:00:00'))/(86400000*(period==='month'?30.436875:365.2425)));
 function accruedInterest(loan, asOf=dateISO()) {
   const principal=Number(loan.amount||0), rate=Number(loan.rate||0)/100;
   if(!principal||!rate||!loan.takenDate)return 0;
