@@ -13,7 +13,7 @@ A mobile-first personal ledger with a Khatabook-inspired flow (original implemen
 - Optional Android fingerprint authentication for cold-start unlock when enabled
 - Android debug APK build via GitHub Actions
 - Android launcher role: remains a normal app-drawer app and can also be selected manually as the Android Home app
-- Android launcher icon assets are rasterized directly from the supplied JPEG into regular, round and foreground icon layers
+- Android launcher icon assets are rasterized directly from `public/tr-accountant-icon.jpg` into regular, round and foreground icon layers
 - Android local JSON backups are stored in the app-private `TR BOOK` folder; restore also checks the legacy `TR ACCOUNTANT` folder
 
 
