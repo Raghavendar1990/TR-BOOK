@@ -125,7 +125,7 @@ export default function App() {
 
   async function signInWithGmail() {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
-    if (!clientId) { setGmailStatus(text('Gmail Login సెటప్ కాలేదు. యాప్ నిర్వాహకుడిని సంప్రదించండి.','Gmail sign-in is not configured. Please contact the app administrator.')); return; }
+    if (!clientId) { const message = text('Gmail Login సెటప్ కాలేదు. Google OAuth Client ID ఇంకా జోడించలేదు.','Gmail sign-in is not configured. Google OAuth Client ID has not been added yet.'); setGmailStatus(message); setNotice(message); return; }
     try {
       setGmailBusy(true); setGmailStatus('');
       const google = window.google?.accounts?.oauth2 ? window.google : await new Promise((resolve, reject) => {
@@ -151,7 +151,7 @@ export default function App() {
         }
       });
       client.requestAccessToken({ prompt: 'select_account' });
-    } catch (error) { setGmailStatus(error.message || 'Gmail sign-in failed'); setGmailBusy(false); }
+    } catch (error) { const message = error.message || 'Gmail sign-in failed'; setGmailStatus(message); setNotice(message); setGmailBusy(false); }
   }
 
   async function saveExtras(next) {
