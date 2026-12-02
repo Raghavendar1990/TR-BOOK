@@ -9,15 +9,14 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const html = read('../index.html');
     const app = read('../src/App.jsx');
     const android = read('../.github/workflows/android.yml');
-    const icon = read('../public/tr-book-icon.svg');
     const portrait = read('../public/tr-book-portrait.svg');
 
     expect(manifest.name).toBe('TR ACCOUNTANT');
     expect(manifest.short_name).toBe('TR ACCOUNTANT');
-    expect(manifest.icons.some(icon => icon.src === 'tr-book-icon.svg')).toBe(true);
+    expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.jpg')).toBe(true);
     expect(html).toContain('<title>TR ACCOUNTANT</title>');
-    expect(html).toContain('tr-book-icon.svg');
-    expect(app).toContain('tr-book-icon.svg');
+    expect(html).toContain('tr-accountant-icon.jpg');
+    expect(app).toContain('tr-accountant-icon.jpg');
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
     expect(android).toContain('imagemagick');
@@ -26,11 +25,6 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(android).toContain("identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'");
     expect(android).toContain('android.intent.category.HOME');
     expect(android).toContain('android.intent.category.DEFAULT');
-    expect(icon).toContain('aria-label="TR ACCOUNTANT"');
-    expect(icon).toContain('<title>TR ACCOUNTANT</title>');
-    expect(icon).not.toContain('<path');
-    expect(icon).not.toContain('linearGradient id="cyan"');
-    expect(icon).toContain('href="tr-accountant-icon.jpg"');
     expect(statSync(new URL('../public/tr-accountant-icon.jpg', import.meta.url)).size).toBeGreaterThan(5000);
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
