@@ -120,6 +120,7 @@ export default function App() {
   const balance = p => balanceFor(p?.history || []);
 
   useEffect(() => { localStorage.setItem('trbook-language', lang); }, [lang]);
+  useEffect(() => { document.querySelectorAll('input[type="file"][capture]').forEach(input => input.removeAttribute('capture')); });
   useEffect(() => { const splash = document.getElementById('tr-book-splash'); if (splash) splash.remove(); }, []);
 
   // Lock is required only on a cold launch/restart; minimizing or switching apps keeps the session open.
