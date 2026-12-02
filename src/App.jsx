@@ -104,8 +104,16 @@ export default function App() {
   const [registrationEmail, setRegistrationEmail] = useState('');
   const [query, setQuery] = useState('');
   const [lang, setLang] = useState(localStorage.getItem('trbook-language') || 'te');
-  const [active, setActive] = useState(null);
-  const [tab, setTab] = useState('home');
+  const [active, setActive] = useState(() => {
+    try { const saved = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}'); return saved.active || null; } catch { return null; }
+  });
+  const [tab, setTab] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}');
+      const allowed = ['home','ledger','business','chitti','tools','gst','loans','profile','settings'];
+      return allowed.includes(saved.tab) ? saved.tab : 'home';
+    } catch { return 'home'; }
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal] = useState('');
   const [editPerson, setEditPerson] = useState(null);
@@ -127,6 +135,16 @@ export default function App() {
   const [backupPhone, setBackupPhone] = useState('');
   const [backupDob, setBackupDob] = useState('');
 
+  // Keep the last open screen when Android backgrounds or recreates the WebView.
+  useEffect(() => {
+    try {
+      localStorage.setItem('tr-accountant-last-screen', JSON.stringify({
+        tab, active: active ? { id: active.id } : null,
+        savedAt: Date.now()
+      }));
+    } catch {}
+  }, [tab, active]);
+
   useEffect(() => { localStorage.removeItem('tr-accountant-app-switch-lock'); }, []);
 
   useEffect(() => {
@@ -136,7 +154,8 @@ export default function App() {
     CapacitorApp.addListener('backButton', () => {
       if (menuOpen) { setMenuOpen(false); return; }
       if (modal || lockModal || proofPreview || backupDialog) { setModal(''); setLockModal(false); setProofPreview(null); setBackupDialog(''); return; }
-      if (tab !== 'home' || active) { setActive(null); setTab('home'); return; }
+      if (tab === 'ledger' && active) { setActive(null); setTab('home'); return; }
+      if (tab !== 'home') { setTab('home'); setActive(null); return; }
       const now = Date.now();
       if (now - lastHomeBackAt <= 2000) {
         CapacitorApp.exitApp();
