@@ -34,8 +34,8 @@ This is the approved requirements checklist. Do not remove features or redesign 
 
 ## Modes & UI
 - Regular App Mode (default)
-- Home App / Default Launcher Mode using compliant Android Home APIs and explicit user selection as default launcher; no kiosk/lockdown claims
-- Persist selected mode
+- Home App / Default Launcher Mode removed at the user's request; the app runs only in Regular App Mode
+- Persist Regular App Mode only
 - Android safe-area/status-bar fixes; navigation is a left-side three-line menu (no bottom tab bar), with separate Accounts, Chitti, Change/Calculator, Profile and Settings pages
 - Chitti creation opens as a full-screen page, not a bottom-sheet popup
 - Preserve approved Blue/Cyan theme, layout, cards, buttons, fonts, navigation and branding exactly
