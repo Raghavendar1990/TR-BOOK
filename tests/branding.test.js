@@ -33,15 +33,12 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
-  it('exposes user-authorized encrypted Google Drive backup and launcher choices in Settings', () => {
+  it('keeps Google Drive backup and launcher mode out of Settings', () => {
     const app = read('../src/App.jsx');
     const panels = read('../src/DriveUserMode.source.jsx');
-    expect(app).toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
-    expect(app).toContain('<DriveBackupPanel');
-    expect(app).toContain('onRestore={restoreDriveBackup}');
-    expect(app).toContain("clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || ''}");
-    expect(app).toContain('<UserModePanel');
-    expect(app).toContain("onChange={mode=>saveExtras({...extras,appMode:mode})}");
+    expect(app).not.toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
+    expect(app).not.toContain('<DriveBackupPanel');
+    expect(app).not.toContain('<UserModePanel');
     expect(panels).toContain("scope: 'openid email https://www.googleapis.com/auth/drive.file'");
     expect(app).toContain("expectedEmail={extras.profile?.email || ''}");
     expect(panels).toContain('identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()');
@@ -51,7 +48,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(panels).toContain('encryptDriveBackup');
     expect(panels).toContain('decryptDriveBackup');
     expect(panels).toContain('passphrase.trim().length < 12');
-    expect(panels).toContain('Home / Default Launcher Mode');
+    expect(app).not.toContain('Home / Default Launcher Mode');
     expect(panels).not.toContain('localStorage');
   });
 
