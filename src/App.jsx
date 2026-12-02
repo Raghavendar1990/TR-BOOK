@@ -365,9 +365,9 @@ export default function App() {
 
   function makeBackupIdentity() {
     const email = backupLoginId.trim().toLowerCase();
-    const phoneNumber = backupPhone.replace(/\\D/g, '');
+    const phoneNumber = backupPhone.replace(/\D/g, '');
     const dob = backupDob.trim();
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || phoneNumber.length < 10 || !dob) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phoneNumber.length < 10 || !dob) {
       throw new Error('Enter a valid Gmail ID, phone number and date of birth');
     }
     return JSON.stringify(['TR ACCOUNTANT BACKUP KEY V1', email, phoneNumber, dob]);
