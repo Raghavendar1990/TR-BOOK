@@ -90,7 +90,12 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
       - name: Install icon rendering tool
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
+        run: |
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+          convert -version
       - name: Extract supplied icon and configure Android Home launcher role
         run: |
           python3 - <<'PY'
