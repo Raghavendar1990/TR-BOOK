@@ -54,25 +54,31 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).not.toContain('Connect secure backup');
   });
 
-  it('writes private TR BOOK backups as readable UTF-8 JSON and restores legacy backups', () => {
+  it('stores one AES-GCM encrypted backup in the same hidden private path for restore', () => {
     const app = read('../src/App.jsx');
-    expect(app).toContain("path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8");
-    expect(app).toContain('new TextDecoder().decode(decoded)');
-    expect(app).toContain("for (const folder of ['TR BOOK', 'TR ACCOUNTANT'])");
-    expect(app).toContain("path: 'TR BOOK/' + safeName, data: rawBackup");
-    expect(app).not.toContain("path: 'TR ACCOUNTANT/' + file.name");
+    expect(app).toContain("path: '.tr-accountant/backup.enc'");
+    expect(app).toContain("directory: Directory.Data");
+    expect(app).toContain("name: 'AES-GCM'");
+    expect(app).toContain("tr-accountant-local-backup-key");
+    expect(app).not.toContain("path: 'TR BOOK/' + fileName");
   });
+
 });
 
 
-  it('keeps local backup in the branded folder without opening the share sheet', () => {
+  it('uses the same hidden encrypted file path for local backup and restore', () => {
     const app = read('../src/App.jsx');
     const start = app.indexOf('async function exportBackup()');
     const end = app.indexOf('async function restoreLocalFolder()', start);
     const exportFunction = app.slice(start, end);
-    expect(exportFunction).toContain("path: 'TR BOOK/' + fileName");
+    const restoreStart = app.indexOf('async function restoreLocalFolder()');
+    const restoreEnd = app.indexOf('async function restoreBackup(file)', restoreStart);
+    const restoreFunction = app.slice(restoreStart, restoreEnd);
+    expect(exportFunction).toContain("path: '.tr-accountant/backup.enc'");
+    expect(restoreFunction).toContain("path: '.tr-accountant/backup.enc'");
+    expect(exportFunction).toContain('encryptData(key, backup)');
+    expect(restoreFunction).toContain('decryptValue(key, file.data)');
     expect(exportFunction).not.toContain('Share.share');
-    expect(app).toContain("for (const folder of ['TR BOOK', 'TR ACCOUNTANT'])");
   });
 
   it('requires strong enrolled fingerprint for the fingerprint-only unlock action', () => {
