@@ -1,4 +1,4 @@
-# TR BOOK — Complete Feature Checklist
+# TR ACCOUNTANT — Complete Feature Checklist
 
 This is the approved requirements checklist. Do not remove features or redesign the approved Blue/Cyan UI.
 
@@ -9,7 +9,7 @@ This is the approved requirements checklist. Do not remove features or redesign 
 - PDF statements, WhatsApp share, optional email share
 
 ## Backup & Security
-- Local Backup / Restore, consistent hidden app-private folder named TR BOOK (Android-compliant)
+- Local Backup / Restore, consistent hidden app-private folder named TR ACCOUNTANT (Android-compliant)
 - Google Drive backup/restore with encryption
 - PIN + fingerprint security; lock only after fully closed/process restart, not on minimize/app switching/returning while process remains alive
 
@@ -23,7 +23,7 @@ This is the approved requirements checklist. Do not remove features or redesign 
 - Local Chitti and Fixed Chitti
 - Auto and Manual modes
 - Chitti value, member count, start date, duration/installments
-- Generate member list from member count; select existing TR BOOK people or add names and phone numbers
+- Generate member list from member count; select existing TR ACCOUNTANT people or add names and phone numbers
 - Member WhatsApp action
 - Monthly serial/winner/taker order and dates; Auto assigns sequentially, Manual allows editing/reordering
 - Paid, pending, partial, dues, payment history, member balance sheet
@@ -41,7 +41,7 @@ This is the approved requirements checklist. Do not remove features or redesign 
 - Preserve approved Blue/Cyan theme, layout, cards, buttons, fonts, navigation and branding exactly
 
 ## Branding & Release
-- Latest approved TR BOOK logo for Android app icon, launcher icon, splash and web/PWA icon; remove stale icon assets
+- Latest approved TR ACCOUNTANT logo for Android app icon, launcher icon, splash and web/PWA icon; remove stale icon assets
 - GitHub Pages deployment with correct /TR-BOOK/ base path
 - Android APK build, tests, lint, dependency/security checks, deployment checks
 - Verify the actual APK and artifact download before declaring final
@@ -55,7 +55,7 @@ This is the approved requirements checklist. Do not remove features or redesign 
 
 ## Business features imported from TR ACCOUNTS (feature-only; apps remain separate)
 - Keep TR ACCOUNTS as a separate app; bring only its Business features into TR BOOK.
-- Do not merge the apps, reuse TR ACCOUNTS app identity, or replace TR BOOK features.
+- Do not merge the apps, reuse TR ACCOUNTS app identity, or replace TR ACCOUNTANT features.
 - Keep the existing Change App list and behavior unchanged; do not place Business features inside Change App.
 - Add Personal / Business mode switching in Profile, protected by the user's PIN; retain the current mode after restart.
 - Support multiple independent businesses and a Business Manage page listing each business.
