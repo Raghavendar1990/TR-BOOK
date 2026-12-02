@@ -33,10 +33,11 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
-  it('explains both Android app-drawer and optional Home launcher modes', () => {
-    const mode = read('../src/DriveUserMode.source.jsx');
-    expect(mode).toContain('Home / Default Launcher');
-    expect(mode).toContain('Default apps');
+  it('keeps App Mode and Home Launcher options out of Settings', () => {
+    const app = read('../src/App.jsx');
+    expect(app).not.toContain('UserModePanel');
+    expect(app).not.toContain('Launch Options');
+    expect(app).not.toContain('Home / Default Launcher');
   });
 
   it('requires a passphrase at runtime instead of saving a local encryption key', () => {
@@ -46,14 +47,11 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(drive).not.toContain('trbook-drive-encryption-key');
   });
 
-  it('binds Drive authorization to the verified Gmail in the profile', () => {
-    const drive = read('../src/DriveUserMode.source.jsx');
+  it('keeps Google Drive backup controls out of Settings', () => {
     const app = read('../src/App.jsx');
-    expect(drive).toContain("scope: 'openid email profile https://www.googleapis.com/auth/drive.file'");
-    expect(drive).toContain('user.email_verified');
-    expect(drive).toContain('profileEmail');
-    expect(drive).toContain('onAccountEmail');
-    expect(app).toContain("profileEmail={extras.profile?.email || ''}");
+    expect(app).not.toContain('DriveBackupPanel');
+    expect(app).not.toContain('Encrypted Cloud Backup');
+    expect(app).not.toContain('Connect secure backup');
   });
 
   it('writes private TR BOOK backups as readable UTF-8 JSON and restores legacy backups', () => {
