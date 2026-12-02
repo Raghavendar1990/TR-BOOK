@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { HardDrive, DownloadCloud, UploadCloud, Home, Smartphone, Settings } from 'lucide-react';
+import { HardDrive, DownloadCloud, UploadCloud, Smartphone } from 'lucide-react';
 import { isValidBackup } from './ledger.js';
 import { buildDriveMultipartBody, encryptDriveBackup, decryptDriveBackup } from './driveCrypto.js';
 import { Capacitor } from '@capacitor/core';
