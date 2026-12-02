@@ -74,7 +74,7 @@ once(
 )
 once(
     "</div></div>}\n  </section>;",
-    "</div></div></>}</>}",
+    "</div></div></>}\n  </section>;",
     'emi history wrapper'
 )
 
