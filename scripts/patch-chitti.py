@@ -129,4 +129,6 @@ exec(photo_patch)
 once('className="extraModalOverlay"', 'className="chittiCreateOverlay"', 'full-screen Chitti creation overlay')
 once('className="extraModal"', 'className="chittiCreatePage"', 'full-screen Chitti creation page')
 
+s = s.replace("TR BOOK", "TR ACCOUNTANT").replace("TR-BOOK-", "TR-ACCOUNTANT-")
+
 p.write_text(s)
