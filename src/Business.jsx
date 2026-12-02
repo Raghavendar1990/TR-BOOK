@@ -27,7 +27,7 @@ export function BusinessPanel({ data = {}, onSave, lang = 'te' }) {
   const [selected,setSelected] = useState(null);
   const [form,setForm] = useState(null);
   const [txForm,setTxForm] = useState(null);
-  const [company,setCompany] = useState(() => ({name:'',gst:'',phone:'',officePhones:[],address:'',signature:'',logo:'',...(data.company||{}),officePhones:Array.isArray(data.company?.officePhones)?data.company.officePhones:[]}));
+  const [company,setCompany] = useState(() => ({name:'',gst:'',phone:'',address:'',signature:'',logo:'',...(data.company||{}),officePhones:Array.isArray(data.company?.officePhones)?data.company.officePhones:[]}));
   const [invoice,setInvoice] = useState({
     number:'', date:new Date().toISOString().slice(0,10), customerName:'', customerPhone:'', customerEmail:'',
     customerAddress:'', customerGst:'', supplyType:'intra',
