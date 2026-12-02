@@ -193,6 +193,9 @@ describe('calculator history persistence', () => {
   it('saves calculator history only after an explicit user action', () => {
     const patch = read('../scripts/patch-profile-tools.py');
     expect(patch).toContain('function saveInterest()');
+    expect(patch).toContain("interest.mode==='compound'?p*Math.pow(1+rate/n,n*years):p+p*rate*years");
+    expect(patch).toContain("['interest',t('వడ్డీ','Interest')]");
+    expect(patch).toContain('Compounding frequency per year');
     expect(patch).toContain('onClick={saveInterest}');
     expect(patch).toContain('function saveEmi()');
     expect(patch).toContain('onClick={saveEmi}');
