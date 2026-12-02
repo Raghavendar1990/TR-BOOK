@@ -400,9 +400,10 @@ export default function App() {
   }
 
   function makeBackupIdentity() {
-    const email = backupLoginId.trim().toLowerCase();
-    const phoneNumber = backupPhone.replace(/\D/g, '');
-    const dob = backupDob.trim();
+    const profile = extras.profile || {};
+    const email = (backupLoginId || profile.email || '').trim().toLowerCase();
+    const phoneNumber = (backupPhone || profile.mobile || '').replace(/\D/g, '');
+    const dob = (backupDob || profile.dob || '').trim();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phoneNumber.length < 10 || !dob) {
       throw new Error('Enter a valid Gmail ID, phone number and date of birth');
     }
@@ -542,10 +543,24 @@ export default function App() {
       if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be saved; existing data was retained where possible')); return; }
       if (native) {
         try {
+          const identity = makeBackupIdentity();
+          const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+          const key = await deriveEncryptionKey(identity, salt);
+          const encryptedPayload = await encryptData(key, value);
+          const container = {
+            app: 'TR ACCOUNTANT',
+            version: 6,
+            encryption: 'AES-256-GCM',
+            keyDerivation: 'PBKDF2-SHA256',
+            iterations: 180000,
+            salt,
+            payload: encryptedPayload,
+            exportedAt: new Date().toISOString()
+          };
           await Filesystem.mkdir({ path: LOCAL_BACKUP_DIR, directory: Directory.Data, recursive: true });
-          await Filesystem.writeFile({ path: LOCAL_BACKUP_FILE, data: rawBackup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+          await Filesystem.writeFile({ path: LOCAL_BACKUP_FILE, data: JSON.stringify(container), directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
         } catch {
-          setNotice(text('డేటా రీస్టోర్ అయింది; స్థానిక బ్యాకప్ కాపీ సేవ్ కాలేదు','Data restored, but the local backup copy could not be saved'));
+          setNotice(text('డేటా రీస్టోర్ అయింది; ఎన్‌క్రిప్ట్ చేసిన స్థానిక కాపీ సేవ్ కాలేదు','Data restored, but the encrypted local backup copy could not be saved'));
           return;
         }
       }
