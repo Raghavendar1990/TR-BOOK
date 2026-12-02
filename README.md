@@ -118,3 +118,10 @@ Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and a
 - Repository visibility remains Public. Google OAuth variable `VITE_GOOGLE_CLIENT_ID` is not configured, so real Gmail/Drive authorization is untested. Release signing and physical-device verification remain pending.
 - Latest commit: `87c34cb` — proof upload cap aligned to 700 KB. Proof attachment tests confirm exactly 700 KB is accepted and 700 KB + 1 byte rejected.
 
+## Latest verification (2026-12-02 04:55 IST)
+
+- Android workflow run: `46767805802`, source commit `d2b187d950707544f5f1162e8264ea829629ba41`. Dependency audit reported 0 vulnerabilities; static lint passed; Vitest reported 6 test files and 51 tests passed; Vite web bundle and Android project generation succeeded; Gradle reported `BUILD SUCCESSFUL`.
+- APK signature verification: v1 and v2 schemes true; v3+ schemes are not enabled for this debug APK. AAPT confirmed `application-label:'TR ACCOUNTANT'`. Artifact `15549964281` (`TR-BOOK-debug-apk`) was downloaded and ZIP integrity passed. Extracted APK size: 7,759,104 bytes. APK SHA-256: `4c23aaeb67e7239b4a050f8fe0b0ec3a9352120ead12372161b328a3ac0f1d91`.
+- Pages workflow run: `46767805913`; build and deploy jobs both succeeded. Web artifact `15549194282` was produced for GitHub Pages. Direct live URL fetch was attempted from the web reader but the URL was not accessible there; do not treat the Pages deployment job as a successful browser-level fetch.
+- Repository visibility remains Public. `VITE_GOOGLE_CLIENT_ID` is not configured, so live Google OAuth/Drive authorization is not verified. Release keystore and physical-device testing remain pending.
+- Android workflow maintenance: the remaining `actions/upload-artifact@v4` reference was upgraded to `@v6` in commit `60858432fec1b75a34023c9474637d53e55c3715` to avoid the Node 20 deprecation warning.
