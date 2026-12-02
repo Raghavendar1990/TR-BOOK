@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
-import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
+import { BiometricAuth, AndroidBiometryStrength } from '@aparajita/capacitor-biometric-auth';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { balanceFor, balanceSignFor, totalsFor, isValidBackup, normalizePeople } from './ledger.js';
@@ -471,7 +471,11 @@ export default function App() {
     try {
       if (pinBiometric) {
         const biometry = await BiometricAuth.checkBiometry();
-        if (!biometry.isAvailable) { setPinError(text('ఈ మొబైల్‌లో fingerprint/biometric setup లేదు','Biometrics are not available or enrolled on this device')); return; }
+        if (!biometry.strongBiometryIsAvailable) {
+          const detail = biometry.strongReason || biometry.reason;
+          setPinError(detail ? text('ఈ మొబైల్‌లో యాప్‌లకు ఉపయోగించగల ఫింగర్‌ప్రింట్ నమోదు కాలేదు: ','No app-usable fingerprint is enrolled on this device: ') + detail : text('ఈ మొబైల్‌లో యాప్‌లకు ఉపయోగించగల ఫింగర్‌ప్రింట్ నమోదు కాలేదు','No app-usable fingerprint is enrolled on this device'));
+          return;
+        }
       }
       const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
       const key = await deriveEncryptionKey(pinNew, salt);
@@ -518,8 +522,11 @@ export default function App() {
     try {
       if (!native) throw new Error(text('Android యాప్‌లో మాత్రమే','Android app only'));
       const availability = await BiometricAuth.checkBiometry();
-      if (!availability.isAvailable) throw new Error(text('Biometric అందుబాటులో లేదు','Biometrics are not available'));
-      await BiometricAuth.authenticate({ reason: 'Unlock TR ACCOUNTANT', cancelTitle: 'Cancel', allowDeviceCredential: false, androidTitle: 'TR ACCOUNTANT', androidSubtitle: 'Use fingerprint to unlock' });
+      if (!availability.strongBiometryIsAvailable) {
+        const detail = availability.strongReason || availability.reason;
+        throw new Error(detail ? text('ఫింగర్‌ప్రింట్ అందుబాటులో లేదు: ','Fingerprint is not available: ') + detail : text('ఫింగర్‌ప్రింట్ నమోదు కాలేదు లేదా యాప్‌కు అనుమతి లేదు','Fingerprint is not enrolled or unavailable to apps'));
+      }
+      await BiometricAuth.authenticate({ reason: 'Unlock TR ACCOUNTANT', cancelTitle: 'Cancel', allowDeviceCredential: false, androidTitle: 'TR ACCOUNTANT', androidSubtitle: 'Use fingerprint to unlock', androidBiometryStrength: AndroidBiometryStrength.strong, androidConfirmationRequired: false });
       const savedPin = await SecureStorage.getItem('trbook-biometric-pin');
       if (!savedPin) throw new Error(text('Fingerprint PIN secure storageలో లేదు. PINతో unlock చేసి మళ్లీ enable చేయండి.','No biometric PIN saved. Unlock with PIN and enable fingerprint again.'));
       await unlockWithPin(savedPin);
