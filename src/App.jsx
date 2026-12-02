@@ -15,6 +15,7 @@ import { ProfilePanel, ToolsPanel } from './ProfileTools.jsx';
 import { ChittiPanel } from './Chitti.jsx';
 import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx';
 import { LoanAccountsPanel } from './LoanAccounts.jsx';
+import { BusinessPanel } from './Business.jsx';
 
 const DATA_KEY = 'trbook-data-v2';
 const LOCK_KEY = 'trbook-lock';
@@ -575,7 +576,7 @@ export default function App() {
 
   return <div className="app">
     <header className="top"><div className="brand" onClick={()=>setMenuOpen(v=>!v)} role="button" tabIndex={0} aria-label="Open navigation menu"><img className="brandProfilePhoto" src={extras.profile?.photo||import.meta.env.BASE_URL+'tr-book-portrait.svg'} alt="Profile"/><div><b>TR ACCOUNTANT</b><small>{text('వ్యక్తిగత ఖాతా','Personal Ledger')}</small></div></div><div className="topActions"><button className="iconbtn gmailAvatarButton" onClick={signInWithGmail} disabled={gmailBusy} title={text('Gmail ద్వారా సైన్ ఇన్','Sign in with Gmail')}><img className="gmailLogo" src={import.meta.env.BASE_URL+'gmail-logo.svg'} alt="Gmail"/></button><button className="iconbtn" onClick={()=>setLang(lang==='te'?'en':'te')} title="Language"><Languages size={19}/></button></div></header>
-    {tab==='business'&&<div className="settings"><div className="extraHeading"><div><h2>TR BUSINESS</h2><p>{text('వ్యాపార ఖాతాలు','Business Accounts')}</p></div><BookOpen size={24}/></div><div className="extraPanel"><b>{text('TR BUSINESS','TR BUSINESS')}</b><p>{text('వ్యక్తిగత ఖాతాల నుంచి వేరుగా వ్యాపార ఖాతాలను నిర్వహించడానికి ప్రత్యేక విభాగం.','A separate section for managing business accounts independently from personal accounts.')}</p><small>{text('వ్యాపార ఖాతాల ఫీచర్లు తదుపరి దశలో జోడిస్తాము.','Business account features will be added in the next step.')}</small></div></div>}{tab==='home'&&<>
+    {tab==='business'&&<BusinessPanel data={extras.business||{}} lang={lang} onSave={business=>saveExtras({...extras,business})}/> {tab==='home'&&<>
       <section className="hero"><div className="heroTop"><span>{text('మొత్తం బాకీ','Total outstanding')}</span><Wallet size={20}/></div><h1>₹{formatMoney(people.reduce((sum,p)=>sum+Math.max(balance(p),0),0))}</h1><div className="heroStats"><div><small>{text('మొత్తం ఇచ్చినవి','Gross given')}</small><b>₹{formatMoney(totals.given)}</b></div><div><small>{text('మొత్తం తిరిగి వచ్చినవి','Gross received')}</small><b>₹{formatMoney(totals.received)}</b></div></div></section>
       <div className="quick"><button onClick={()=>startTransaction('given','')}><span className="qicon green"><ArrowUpRight/></span><b>{text('ఇచ్చాను','You gave')}</b></button><button onClick={()=>startTransaction('received','')}><span className="qicon blue"><ArrowDownLeft/></span><b>{text('వచ్చాయి','You received')}</b></button><button onClick={()=>showPersonModal()}><span className="qicon orange"><Plus/></span><b>{text('కొత్త ఖాతా','New account')}</b></button></div>
       <div className="sectionTitle"><h2>{text('ఖాతాలు','Accounts')} <span>{people.length}</span></h2><button className="textbtn" onClick={()=>showPersonModal()}>{text('జోడించు +','Add +')}</button></div><div className="search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={text('పేరు లేదా నంబర్ వెతకండి','Search name or number')}/></div>
