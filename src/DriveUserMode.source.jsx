@@ -72,7 +72,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   }
 
   async function connectDrive() {
-    if (!expectedEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(expectedEmail)) {
+    if (!expectedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(expectedEmail)) {
       setStatus(t('ముందుగా ఇదే Gmail ఖాతాతో Login చేయండి','Sign in to your Gmail account first'));
       return;
     }
