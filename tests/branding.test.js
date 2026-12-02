@@ -79,7 +79,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const patch = read('../scripts/patch-chitti.py');
     const loans = read('../src/LoanAccounts.jsx');
     expect(patch).toContain('s = s.replace("TR BOOK", "TR ACCOUNTANT")');
-    expect(patch).toContain('s.replace("TR-BOOK-", "TR-ACCOUNTANT-")');
+    expect(patch).toContain('.replace("TR-BOOK-", "TR-ACCOUNTANT-")');
     expect(loans).not.toContain('TR BOOK');
   });
 
