@@ -1,4 +1,4 @@
-name: TR BOOK Web Deploy
+name: TR ACCOUNTANT Web Deploy
 on:
   push:
     branches: [main]
@@ -24,7 +24,7 @@ jobs:
       - name: Upload generated source modules before validation
         uses: actions/upload-artifact@v6
         with:
-          name: TRBOOK-source-preflight
+          name: TRACCOUNTANT-source-preflight
           path: |
             src/Chitti.jsx
             src/ProfileTools.jsx
@@ -45,7 +45,7 @@ jobs:
       - name: Upload dependency audit and generated lockfile
         uses: actions/upload-artifact@v6
         with:
-          name: TR-BOOK-dependency-audit
+          name: TR-ACCOUNTANT-dependency-audit
           path: |
             audit-before.json
             audit-after.json
@@ -65,7 +65,7 @@ jobs:
       - name: Upload web build ZIP
         uses: actions/upload-artifact@v6
         with:
-          name: TR-BOOK-web-build
+          name: TR-ACCOUNTANT-web-build
           path: dist/
           retention-days: 30
       - name: Upload GitHub Pages artifact
