@@ -33,7 +33,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(icon).toContain('<title>TR ACCOUNTANT</title>');
     expect(icon).toContain('ACCOUNTANT');
     expect(icon).not.toContain('ACCOUNTS BOOK');
-    const embeddedIcon = icon.match(/data:image\/jpeg;base64,([^"]+)/)?.[1];
+    const embeddedIcon = icon.match(new RegExp('data:image/jpeg;base64,([^"]+)'))?.[1];
     expect(embeddedIcon).toBeTruthy();
     const iconBytes = Buffer.from(embeddedIcon, 'base64');
     expect(iconBytes.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
