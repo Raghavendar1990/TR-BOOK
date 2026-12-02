@@ -171,6 +171,22 @@ export default function App() {
   const [gstRate, setGstRate] = useState('18');
   const [gstMode, setGstMode] = useState('add');
   const [gstType, setGstType] = useState('intra');
+  const [gstHistory, setGstHistory] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('tr-accountant-gst-history') || '[]'); } catch { return []; }
+  });
+  useEffect(() => {
+    const amount = Number(gstAmount || 0), rate = Number(gstRate || 0);
+    if (amount <= 0 || !Number.isFinite(amount) || !Number.isFinite(rate)) return;
+    const gst = gstMode === 'add' ? amount * rate / 100 : amount - amount / (1 + rate / 100);
+    const finalAmount = gstMode === 'add' ? amount * (1 + rate / 100) : amount;
+    setGstHistory(previous => {
+      const last = previous[0];
+      if (last && last.amount === amount && last.rate === rate && last.mode === gstMode && last.type === gstType) return previous;
+      const next = [{id:Date.now(),amount,rate,mode:gstMode,type:gstType,gst,finalAmount,date:new Date().toISOString()},...previous].slice(0,50);
+      try { localStorage.setItem('tr-accountant-gst-history', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, [gstAmount,gstRate,gstMode,gstType]);
 
 
   const totals = useMemo(() => totalsFor(people), [people]);
@@ -849,6 +865,8 @@ export default function App() {
         {gstType==='intra'?<><div><small>CGST ({Number(gstRate||0)/2}%)</small><b>₹{formatMoney((gstMode==='add'?Number(gstAmount||0)*Number(gstRate||0)/100:Number(gstAmount||0)-Number(gstAmount||0)/(1+Number(gstRate||0)/100))/2)}</b></div><div><small>SGST ({Number(gstRate||0)/2}%)</small><b>₹{formatMoney((gstMode==='add'?Number(gstAmount||0)*Number(gstRate||0)/100:Number(gstAmount||0)-Number(gstAmount||0)/(1+Number(gstRate||0)/100))/2)}</b></div></>:<div className="fullWidth"><small>IGST ({Number(gstRate||0)}%)</small><b>₹{formatMoney(gstMode==='add'?Number(gstAmount||0)*Number(gstRate||0)/100:Number(gstAmount||0)-Number(gstAmount||0)/(1+Number(gstRate||0)/100))}</b></div>}
       </div>
       <div className="emiResult"><small>{text(gstMode==='add'?'GSTతో కలిపిన మొత్తం':'GST తీసివేసిన తర్వాత మొత్తం','Final amount')}</small><strong>₹{formatMoney(gstMode==='add'?Number(gstAmount||0)*(1+Number(gstRate||0)/100):Number(gstAmount||0))}</strong><span>{text('లెక్కింపు తక్షణమే మారుతుంది','Calculation updates instantly')}</span></div>
+      <div className="sectionTitle"><h3>{text('GST History','GST History')} <span>{gstHistory.length}</span></h3><button className="extraSecondary" type="button" disabled={!gstHistory.length} onClick={()=>{setGstHistory([]);try{localStorage.removeItem('tr-accountant-gst-history')}catch{}}}><Trash2 size={15}/>{text('హిస్టరీ క్లియర్','Clear History')}</button></div>
+      <div className="history">{gstHistory.map(item=><div className="tx" key={item.id}><div className="txdetail"><b>{item.mode==='add'?text('GST కలిపారు','GST Added'):text('GST తీసివేశారు','GST Removed')} • {item.rate}%</b><small>₹{formatMoney(item.amount)} • {new Date(item.date).toLocaleString()}</small></div><b className="credit">₹{formatMoney(item.finalAmount)}</b></div>)}{!gstHistory.length&&<div className="empty">{text('హిస్టరీ లేదు','No GST history yet')}</div>}</div>
     </section>}
     {tab==='loans'&&<LoanAccountsPanel lang={lang} loans={extras.loans||[]} ownerName={extras.profile?.name||''} onSave={loans=>saveExtras({...extras,loans})}/>}
     {tab==='chitti'&&<ChittiPanel lang={lang} people={people} chitties={extras.chitties||[]} onSave={chitties=>saveExtras({...extras,chitties})}/>}
