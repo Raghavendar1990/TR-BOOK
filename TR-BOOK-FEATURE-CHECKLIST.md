@@ -54,7 +54,7 @@ This is the approved requirements checklist. Do not remove features or redesign 
 - Final report must distinguish verified results from remaining blockers
 
 ## Business features imported from TR ACCOUNTS (feature-only; apps remain separate)
-- Keep TR ACCOUNTS as a separate app; bring only its Business features into TR BOOK.
+- Keep TR ACCOUNTS as a separate app; bring only its Business features into TR ACCOUNTANT.
 - Do not merge the apps, reuse TR ACCOUNTS app identity, or replace TR ACCOUNTANT features.
 - Keep the existing Change App list and behavior unchanged; do not place Business features inside Change App.
 - Add Personal / Business mode switching in Profile, protected by the user's PIN; retain the current mode after restart.
