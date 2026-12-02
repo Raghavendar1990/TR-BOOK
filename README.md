@@ -20,7 +20,7 @@ The Web build is ready to deploy, but GitHub Pages must be enabled once in repos
 
 1. Open **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Push to `main` or rerun **TR BOOK Web Deploy**.
+3. Push to `main` or rerun **TR ACCOUNTANT Web Deploy**.
 
 If you want the workflow to enable Pages automatically, add a repository secret named `PAGES_ENABLEMENT_TOKEN` containing a GitHub token with repository administration and Pages write permissions. The workflow uses it only for Pages setup; it never prints the token. This is optional—manual setup above is sufficient when Pages is already enabled. A private repository still requires a supported paid plan, and the hosted Pages site is public.
 
@@ -35,7 +35,7 @@ npm run dev
 ```
 
 ## Android APK
-GitHub Actions runs tests, web build, Capacitor Android generation, debug APK assembly and signature verification. The installable APK is published as the `TR-BOOK-debug-apk` workflow artifact.
+GitHub Actions runs tests, web build, Capacitor Android generation, debug APK assembly and signature verification. The installable APK is published as the `TR-ACCOUNTANT-debug-apk` workflow artifact.
 
 ## Storage and security notes
 Ledger data is stored locally first. Optional Google Drive backups are AES-GCM encrypted using a separate passphrase before upload. When PIN lock is enabled, the ledger payload is encrypted locally with AES-GCM using a key derived from the PIN (PBKDF2-SHA-256). Proofs are included in the encrypted ledger and backups. Use a strong 6–8 digit PIN and keep backups in a safe place. Forgetting the PIN means the encrypted local data cannot be recovered without a backup. Fingerprint can unlock a cold start when enabled and enrolled; otherwise enter the PIN. The app does not re-lock on minimize, recent apps, or app switching while the process remains active. This version has no cloud sync.
@@ -104,7 +104,7 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [ ] Repository private visibility (currently Public; GitHub connector does not expose repository-visibility mutation)
 - [ ] Confirm private hosting plan/provider before changing visibility; Pages site is public
 
-Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and are not merged into TR BOOK.
+Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and are not marked complete yet in TR ACCOUNTANT.
 
 **Verified build currently available:** Debug APK only; self-signed debug certificate. No release signing, OAuth, or physical-device verification yet.
 
@@ -112,7 +112,7 @@ Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and a
 
 - Android workflow run: `46745787897` — Lint passed; 6 test files / 51 tests passed; high-severity dependency audit passed with 0 vulnerabilities; Web bundle built; Android project generated; APK assembled.
 - APK signature verification in the CI log: v1 and v2 schemes both verified; one signer. AAPT confirmed application label `TR ACCOUNTANT`.
-- Android artifact: `15541905061` (`TR-BOOK-debug-apk`, ZIP 6,508,439 bytes; expires 2026-12-31). APK extracted and ZIP integrity checked in the working container; APK size 7,759,105 bytes. APK SHA-256: `4ea57d90157633ed1e132d862bde2f0ee04892d6dccb76102e12ae9cfdd1bfd2`. This is a debug-signed APK, not a release build.
+- Android artifact: `15541905061` (`TR-ACCOUNTANT-debug-apk`, ZIP 6,508,439 bytes; expires 2026-12-31). APK extracted and ZIP integrity checked in the working container; APK size 7,759,105 bytes. APK SHA-256: `4ea57d90157633ed1e132d862bde2f0ee04892d6dccb76102e12ae9cfdd1bfd2`. This is a debug-signed APK, not a release build.
 - Pages workflow run: `46745788009` — build and deploy jobs both succeeded. Web artifact `15540765444`; deployment artifact `15540475831`.
 - Pages build contains the `/TR-BOOK/` base path, `TR ACCOUNTANT` label, manifest and icon/portrait assets. Direct live URL fetch was attempted but the network/web reader could not access the URL; do not claim direct browser verification.
 - Repository visibility remains Public. Google OAuth variable `VITE_GOOGLE_CLIENT_ID` is not configured, so real Gmail/Drive authorization is untested. Release signing and physical-device verification remain pending.
@@ -121,7 +121,7 @@ Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and a
 ## Latest verification (2026-12-02 04:55 IST)
 
 - Android workflow run: `46767805802`, source commit `d2b187d950707544f5f1162e8264ea829629ba41`. Dependency audit reported 0 vulnerabilities; static lint passed; Vitest reported 6 test files and 51 tests passed; Vite web bundle and Android project generation succeeded; Gradle reported `BUILD SUCCESSFUL`.
-- APK signature verification: v1 and v2 schemes true; v3+ schemes are not enabled for this debug APK. AAPT confirmed `application-label:'TR ACCOUNTANT'`. Artifact `15549964281` (`TR-BOOK-debug-apk`) was downloaded and ZIP integrity passed. Extracted APK size: 7,759,104 bytes. APK SHA-256: `4c23aaeb67e7239b4a050f8fe0b0ec3a9352120ead12372161b328a3ac0f1d91`.
+- APK signature verification: v1 and v2 schemes true; v3+ schemes are not enabled for this debug APK. AAPT confirmed `application-label:'TR ACCOUNTANT'`. Artifact `15549964281` (`TR-ACCOUNTANT-debug-apk`) was downloaded and ZIP integrity passed. Extracted APK size: 7,759,104 bytes. APK SHA-256: `4c23aaeb67e7239b4a050f8fe0b0ec3a9352120ead12372161b328a3ac0f1d91`.
 - Pages workflow run: `46767805913`; build and deploy jobs both succeeded. Web artifact `15549194282` was produced for GitHub Pages. Direct live URL fetch was attempted from the web reader but the URL was not accessible there; do not treat the Pages deployment job as a successful browser-level fetch.
 - Repository visibility remains Public. `VITE_GOOGLE_CLIENT_ID` is not configured, so live Google OAuth/Drive authorization is not verified. Release keystore and physical-device testing remain pending.
 - Android workflow maintenance: the remaining `actions/upload-artifact@v4` reference was upgraded to `@v6` in commit `60858432fec1b75a34023c9474637d53e55c3715` to avoid the Node 20 deprecation warning.
