@@ -48,7 +48,7 @@ async function driveRequest(url, token, options = {}) {
   return response;
 }
 
-export function DriveBackupPanel({ backupData, onRestore, clientId = '', lang = 'te' }) {
+export function DriveBackupPanel({ backupData, onRestore, clientId = '', expectedEmail = '', lang = 'te' }) {
   const te = lang === 'te';
   const t = (teText, enText) => te ? teText : enText;
   const [token, setToken] = useState('');
@@ -72,6 +72,10 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', lang = 
   }
 
   async function connectDrive() {
+    if (!expectedEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(expectedEmail)) {
+      setStatus(t('ముందుగా ఇదే Gmail ఖాతాతో Login చేయండి','Sign in to your Gmail account first'));
+      return;
+    }
     if (!clientId) {
       setStatus(t('Google OAuth Client ID సెటప్ కాలేదు. GitHub Actions Variablesలో VITE_GOOGLE_CLIENT_ID జోడించాలి.',
         'Google OAuth Client ID is not configured. Add VITE_GOOGLE_CLIENT_ID to GitHub Actions Variables.'));
@@ -84,7 +88,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', lang = 
       const accessToken = await new Promise((resolve, reject) => {
         const client = google.accounts.oauth2.initTokenClient({
           client_id: clientId,
-          scope: 'https://www.googleapis.com/auth/drive.file',
+          scope: 'openid email https://www.googleapis.com/auth/drive.file',
           include_granted_scopes: true,
           callback: response => {
             if (response.error || !response.access_token) {
@@ -97,6 +101,11 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', lang = 
         });
         client.requestAccessToken({ prompt: 'consent' });
       });
+      const identityResponse = await driveRequest('https://www.googleapis.com/oauth2/v3/userinfo', accessToken);
+      const identity = await identityResponse.json();
+      if (!identity.email || !identity.email_verified || identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()) {
+        throw new Error(t('ప్రొఫైల్‌లోని Gmail ఖాతానే ఎంచుకోండి','Choose the same verified Gmail account used for this profile'));
+      }
       setToken(accessToken);
       await listBackups(accessToken);
       setStatus(t('Google Drive అనుమతి విజయవంతంగా పొందబడింది','Google Drive connected with your permission'));
@@ -165,7 +174,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', lang = 
 
   return <section className="extraPanel driveBackupPanel">
     <div className="extraHeading">
-      <div><h3>{t('ఎన్‌క్రిప్ట్ చేసిన Google Drive బ్యాకప్','Encrypted Google Drive Backup')}</h3><p>{t('మీ అనుమతితో మాత్రమే Driveలో సేవ్ అవుతుంది','Uses Google Drive only after your authorization')}</p></div>
+      <div><h3>{t('ఎన్‌క్రిప్ట్ చేసిన Google Drive బ్యాకప్','Encrypted Google Drive Backup')}</h3><p>{t('మీ ప్రొఫైల్ Gmail ఖాతాకు, మీ అనుమతితో మాత్రమే కనెక్ట్ అవుతుంది','Connects only to your profile Gmail account, with your permission')}</p></div>
       <ShieldCheck size={22}/>
     </div>
     <div className="settingrow">
