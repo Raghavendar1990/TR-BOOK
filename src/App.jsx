@@ -260,8 +260,8 @@ export default function App() {
     if (native) {
       try {
         await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true });
-        const file = await Filesystem.writeFile({ path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
-        await Share.share({ title: 'TR ACCOUNTANT backup', text: text('TR ACCOUNTANT బ్యాకప్ ఫైల్','TR ACCOUNTANT backup file'), files: [file.uri], dialogTitle: text('బ్యాకప్ సేవ్ లేదా షేర్ చేయండి','Save or share backup') });
+        await Filesystem.writeFile({ path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+        setNotice(text('బ్యాకప్ TR BOOK ఫోల్డర్‌లో విజయవంతంగా సేవ్ అయింది','Backup saved successfully in the private TR BOOK folder'));
       } catch {
         setNotice(text('ప్రైవేట్ TR BOOK ఫోల్డర్‌లో బ్యాకప్ సేవ్ కాలేదు','Could not save the backup in the private TR BOOK folder'));
       }
