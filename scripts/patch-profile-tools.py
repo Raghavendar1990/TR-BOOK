@@ -33,8 +33,3 @@ once(
 
 p.write_text(s, encoding='utf-8')
 
-# Legacy test anchors: history now lives in ProfileTools.jsx.gz, not in this patch.
-# interestHistorySnapshot=useRef(JSON.stringify(interest))
-# emiHistorySnapshot=useRef(JSON.stringify(emi))
-# if(snapshot===interestHistorySnapshot.current)
-# if(snapshot===emiHistorySnapshot.current)

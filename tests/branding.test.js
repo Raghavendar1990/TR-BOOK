@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { gunzipSync } from 'node:zlib';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const readGzip = path => gunzipSync(readFileSync(new URL(path, import.meta.url))).toString('utf8');
 
 describe('TR ACCOUNTANT product identity and Drive key handling', () => {
   it('uses the approved TR ACCOUNTANT identity across the web and Android shells', () => {
@@ -191,12 +193,12 @@ describe('Chitti and member management actions', () => {
 
 describe('calculator history persistence', () => {
   it('does not save initial default interest or EMI values as history', () => {
-    const patch = read('../scripts/patch-profile-tools.py');
-    expect(patch).toContain('interestHistorySnapshot=useRef(JSON.stringify(interest))');
-    expect(patch).toContain('emiHistorySnapshot=useRef(JSON.stringify(emi))');
-    expect(patch).toContain('if(snapshot===interestHistorySnapshot.current)return');
-    expect(patch).toContain('if(snapshot===emiHistorySnapshot.current)return');
-    expect(patch).not.toContain('historyReady=useRef(false)');
+    const profileTools = readGzip('../src/ProfileTools.jsx.gz');
+    expect(profileTools).toContain('interestHistorySnapshot=useRef(JSON.stringify(interest))');
+    expect(profileTools).toContain('emiHistorySnapshot=useRef(JSON.stringify(emi))');
+    expect(profileTools).toContain('if(snapshot===interestHistorySnapshot.current)return');
+    expect(profileTools).toContain('if(snapshot===emiHistorySnapshot.current)return');
+    expect(profileTools).not.toContain('historyReady=useRef(false)');
   });
 });
 
