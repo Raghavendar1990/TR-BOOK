@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { gunzipSync } from 'node:zlib';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const readGzip = path => gunzipSync(readFileSync(new URL(path, import.meta.url))).toString('utf8');
 
 describe('TR ACCOUNTANT product identity and Drive key handling', () => {
   it('uses the approved TR ACCOUNTANT identity across the web and Android shells', () => {
@@ -190,16 +192,18 @@ describe('Chitti and member management actions', () => {
 
 
 describe('calculator history persistence', () => {
-  it('saves calculator history only after an explicit user action', () => {
+  it('saves interest and EMI history only after an explicit user action', () => {
     const patch = read('../scripts/patch-profile-tools.py');
+    const profileTools = readGzip('../src/ProfileTools.jsx.gz');
     expect(patch).toContain('function saveInterest()');
     expect(patch).toContain("interest.mode==='compound'?p*Math.pow(1+rate/n,n*years):p+p*rate*years");
     expect(patch).toContain("['interest',t('వడ్డీ','Interest')]");
     expect(patch).toContain('Compounding frequency per year');
     expect(patch).toContain('onClick={saveInterest}');
-    expect(patch).toContain('function saveEmi()');
-    expect(patch).toContain('onClick={saveEmi}');
-    expect(patch).toContain('addHistory({tool:');
+    expect(profileTools).toContain('function saveEmi()');
+    expect(profileTools).toContain('onClick={saveEmi}');
+    expect(profileTools).toContain("localStorage.getItem('tr-accountant-calc-history')");
+    expect(profileTools).not.toContain('useEffect(');
     expect(patch).not.toContain('useEffect(()=>');
   });
 });
