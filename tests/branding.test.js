@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -13,24 +13,33 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
 
     expect(manifest.name).toBe('TR ACCOUNTANT');
     expect(manifest.short_name).toBe('TR ACCOUNTANT');
-    expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.jpg')).toBe(true);
+    expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.svg' && icon.type === 'image/svg+xml')).toBe(true);
     expect(html).toContain('<title>TR ACCOUNTANT</title>');
-    expect(html).toContain('tr-accountant-icon.jpg');
-    expect(app).toContain('tr-accountant-icon.jpg');
+    expect(html).toContain('tr-accountant-icon.svg');
+    expect(app).toContain('tr-accountant-icon.svg');
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
     expect(android).toContain('imagemagick');
-    expect(android).toContain('cp public/tr-accountant-icon.jpg /tmp/tr-book-icon.jpg');
+    expect(android).toContain('cp public/tr-accountant-icon.svg /tmp/tr-book-icon.svg');
+    expect(android).toContain('librsvg2-bin');
+    expect(android).toContain('rsvg-convert -w 512 -h 512 -o /tmp/tr-book-icon.png /tmp/tr-book-icon.svg');
     expect(android).toContain('ic_launcher_foreground.png');
     expect(android).toContain("identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'");
     expect(android).toContain('android.intent.category.HOME');
     expect(android).toContain('android.intent.category.DEFAULT');
-    const iconPath = new URL('../public/tr-accountant-icon.jpg', import.meta.url);
-    expect(statSync(iconPath).size).toBeGreaterThan(4000);
-    expect(readFileSync(iconPath).subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+    const icon = read('../public/tr-accountant-icon.svg');
+    expect(icon).toContain('<svg');
+    expect(icon).toContain('<title>TR ACCOUNTANT</title>');
+    expect(icon).toContain('ACCOUNTANT');
+    expect(icon).not.toContain('ACCOUNTS BOOK');
+    const embeddedIcon = icon.match(/data:image\\/jpeg;base64,([^"]+)/)?.[1];
+    expect(embeddedIcon).toBeTruthy();
+    const iconBytes = Buffer.from(embeddedIcon, 'base64');
+    expect(iconBytes.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+    expect(iconBytes.length).toBeGreaterThan(8000);
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
-    expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
+    expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.jpg');
   });
 
   it('keeps Google Drive backup and launcher mode out of Settings', () => {
