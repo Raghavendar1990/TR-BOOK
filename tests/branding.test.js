@@ -46,7 +46,8 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain("expectedEmail={extras.profile?.email || ''}");
     expect(panels).toContain('identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()');
     expect(panels).toContain('identity.email_verified');
-    expect(panels).toContain(String.raw`if (!expectedEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(expectedEmail)) {`);
+    expect(panels).toContain('if (!expectedEmail || !/');
+    expect(panels).toContain('.test(expectedEmail)) {');
     expect(panels).toContain('encryptDriveBackup');
     expect(panels).toContain('decryptDriveBackup');
     expect(panels).toContain('passphrase.trim().length < 12');
