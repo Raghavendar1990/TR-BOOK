@@ -101,7 +101,8 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 ### Backup and deployment
 - [x] App-private TR BOOK backup folder with AES-256-GCM container, user-selected 12+ character passphrase, and compatible legacy encrypted backup locations
 - [x] Encrypted, user-authorized Google Drive backup/restore panel mounted in Settings; access token is session-only and Drive file content is encrypted before upload
-- [ ] Google OAuth Client ID configured and actual Gmail/Drive authorization tested
+- [x] Google OAuth Client ID is injected into the current Pages build
+- [ ] Actual Gmail/Drive authorization and Drive upload/restore tested with a real account on Android
 - [x] GitHub Pages build/deploy uses `/TR-BOOK/` base path
 - [x] Latest recorded Pages workflow succeeded
 - [ ] Direct live URL/browser verification (network access unavailable in this run)
@@ -139,7 +140,7 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 
 ## Source update (2026-12-02 evening)
 
-- Mounted the existing `DriveBackupPanel` and `UserModePanel` in Settings. Drive connection is restricted to the verified profile Gmail and the `drive.file` scope; tokens remain in component memory only. The repository variable `VITE_GOOGLE_CLIENT_ID` is still required before a real authorization can succeed.
+- Mounted the existing `DriveBackupPanel` and `UserModePanel` in Settings. Drive connection is restricted to the verified profile Gmail and the `drive.file` scope; tokens remain in component memory only. The current Pages build contains the configured `VITE_GOOGLE_CLIENT_ID`; real Google consent, Drive upload and restore still need a physical-device/account test.
 - Replaced new local backup encryption based on Gmail/phone/DOB with a user-selected passphrase, AES-256-GCM and PBKDF2-SHA-256 (310,000 iterations). Old v6 backups retain a legacy unlock path and are migrated after a successful restore. Imported JSON on Android is re-encrypted before it is written to the app-private `TR BOOK` folder.
 - Added unit tests for local backup encryption, wrong passphrases, tampering and Settings integration. CI verification for these latest source commits is pending; do not treat them as a released or physically tested APK yet.
 - Repository visibility remains Public so the current GitHub Pages site can remain hosted on the Free plan. The Pages site itself is public.
