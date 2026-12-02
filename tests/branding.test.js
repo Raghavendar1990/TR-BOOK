@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-describe('TR BOOK product identity and Drive key handling', () => {
-  it('uses the approved TR BOOK identity across the web and Android shells', () => {
+describe('TR ACCOUNTANT product identity and Drive key handling', () => {
+  it('uses the approved TR ACCOUNTANT identity across the web and Android shells', () => {
     const manifest = JSON.parse(read('../public/manifest.webmanifest'));
     const html = read('../index.html');
     const app = read('../src/App.jsx');
@@ -48,11 +48,11 @@ describe('TR BOOK product identity and Drive key handling', () => {
     expect(app).toContain("profileEmail={extras.profile?.email || ''}");
   });
 
-  it('writes private TR BOOK backups as readable UTF-8 JSON and restores older base64 backups', () => {
+  it('writes private TR ACCOUNTANT backups as readable UTF-8 JSON and restores legacy backups', () => {
     const app = read('../src/App.jsx');
-    expect(app).toContain("path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8");
+    expect(app).toContain("path: 'TR ACCOUNTANT/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8");
     expect(app).toContain('new TextDecoder().decode(decoded)');
-    expect(app).toContain("for (const folder of ['TR BOOK', 'TR ACCOUNTANT'])");
+    expect(app).toContain("for (const folder of ['TR ACCOUNTANT', 'TR BOOK'])");
   });
 });
 
