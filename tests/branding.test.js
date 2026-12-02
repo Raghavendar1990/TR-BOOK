@@ -73,6 +73,13 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(styles).toContain('.lockCard .field{font-size:16px;letter-spacing:normal;text-align:left}');
   });
 
+  it('allows fingerprint enrollment during initial Android PIN setup', () => {
+    const app = read('../src/App.jsx');
+    expect(app).toContain('checked={pinBiometric} onChange={e=>setPinBiometric(e.target.checked)}');
+    expect(app).not.toContain('checked={pinBiometric} disabled={!lockConfig&&native}');
+    expect(app).toContain('Fingerprint Lock is available only in the Android APK');
+  });
+
   it('requires strong enrolled fingerprint for the fingerprint-only unlock action', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain('strongBiometryIsAvailable');
