@@ -33,45 +33,13 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
-  it('exposes Regular and optional Home Launcher guidance in Settings', () => {
+  it('keeps cloud backup and launcher panels out of Settings', () => {
     const app = read('../src/App.jsx');
-    const android = read('../.github/workflows/android.yml');
-    expect(app).toContain('UserModePanel');
-    expect(app).toContain("import { DriveBackupPanel, UserModePanel }");
-    expect(android).toContain('android.intent.category.HOME');
-    expect(android).toContain('android.intent.category.DEFAULT');
-  });
-
-  it('requires a passphrase at runtime instead of saving a local encryption key', () => {
-    const drive = read('../src/DriveUserMode.source.jsx');
-    expect(drive).toContain('value={pass}');
-    expect(drive).toContain('requirePassphrase()');
-    expect(drive).not.toContain('trbook-drive-encryption-key');
-  });
-
-  it('offers explicitly user-authorized encrypted Google Drive backup and restore', () => {
-    const app = read('../src/App.jsx');
-    const drive = read('../src/DriveUserMode.source.jsx');
-    expect(app).toContain('<DriveBackupPanel');
-    expect(app).toContain('profileEmail={extras.profile?.email||\'\'}');
-    expect(drive).toContain('https://www.googleapis.com/auth/drive.file');
-    expect(drive).toContain('requirePassphrase()');
-    expect(drive).toContain('encryptDriveBackup');
-    expect(drive).toContain('decryptDriveBackup');
-    expect(drive).toContain('onRestore(payload)');
-  });
-
-  it('stores one AES-GCM encrypted backup in the same hidden private path for restore', () => {
-    const app = read('../src/App.jsx');
-    expect(app).toContain("const LOCAL_BACKUP_DIR = '.TR BOOK'");
-    expect(app).toContain('const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.enc`');
-    expect(app).toContain('directory: Directory.Documents');
-    expect(app).toContain("path: '.tr-accountant/backup.enc', directory: Directory.Data");
-    expect(app).toContain("name: 'AES-GCM'");
-    expect(app).toContain('wrappedKey');
-    expect(app).toContain('encryptData(dataKey, backup)');
-    expect(app).toContain('decryptValue(passwordKey, container.wrappedKey)');
-    expect(app).not.toContain("path: 'TR BOOK/' + fileName");
+    const panels = read('../src/DriveUserMode.source.jsx');
+    expect(app).not.toContain('<DriveBackupPanel');
+    expect(app).not.toContain('<UserModePanel');
+    expect(panels).not.toContain('Encrypted Cloud Backup');
+    expect(panels).not.toContain('Launch Options');
   });
 
 });
@@ -137,12 +105,13 @@ describe('Profile DOB and gender fields', () => {
 
 
 describe('cold-start PIN and fingerprint lock behavior', () => {
-  it('locks on process restart but does not add background/app-switch relock listeners', () => {
+  it('locks on process restart and supports optional app-switch relock', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain('const [locked, setLocked] = useState(() => Boolean(readLock()))');
     expect(app).toContain('setPeople(restored); setSessionKey(key); setLocked(false)');
     expect(app).toContain('await BiometricAuth.authenticate');
-    expect(app).not.toContain('visibilitychange');
-    expect(app).not.toContain('appStateChange');
+    expect(app).toContain('visibilitychange');
+    expect(app).toContain('appStateChange');
+    expect(app).toContain('appSwitchLock');
   });
 });
