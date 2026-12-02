@@ -340,66 +340,50 @@ export default function App() {
     setProof({ name: file.name, mime: file.type, dataUrl: await fileToDataUrl(file) });
   }
 
+  async function getLocalBackupKey() {
+    if (!native) throw new Error('Native app storage required');
+    let stored = await SecureStorage.getItem('tr-accountant-local-backup-key');
+    if (!stored) {
+      stored = bytesToBase64(crypto.getRandomValues(new Uint8Array(32)));
+      await SecureStorage.setItem('tr-accountant-local-backup-key', stored);
+    }
+    return crypto.subtle.importKey('raw', base64ToBytes(stored), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  }
+
   async function exportBackup() {
-    const backup = JSON.stringify({ app: 'TR ACCOUNTANT', version: 3, exportedAt: new Date().toISOString(), people, extras }, null, 2);
-    const fileName = `tr-accountant-backup-${new Date().toISOString().slice(0,10)}.json`;
-    if (native) {
-      try {
-        await Filesystem.mkdir({ path: 'TR BOOK', directory: Directory.Data, recursive: true });
-        await Filesystem.writeFile({ path: 'TR BOOK/' + fileName, data: backup, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
-        setNotice(text('బ్యాకప్ TR BOOK ఫోల్డర్‌లో విజయవంతంగా సేవ్ అయింది','Backup saved successfully in the private TR BOOK folder'));
-      } catch {
-        setNotice(text('ప్రైవేట్ TR BOOK ఫోల్డర్‌లో బ్యాకప్ సేవ్ కాలేదు','Could not save the backup in the private TR BOOK folder'));
-      }
-    } else {
-      const blob = new Blob([backup], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const backup = { app: 'TR ACCOUNTANT', version: 4, exportedAt: new Date().toISOString(), people, extras };
+    const fileName = '.tr-accountant/backup.enc';
+    if (!native) {
+      setNotice(text('ఎన్‌క్రిప్ట్ చేసిన మొబైల్ బ్యాకప్ Android యాప్‌లో మాత్రమే అందుబాటులో ఉంటుంది','Encrypted mobile backup is available in the Android app only'));
+      return;
+    }
+    try {
+      const key = await getLocalBackupKey();
+      const encrypted = await encryptData(key, backup);
+      await Filesystem.mkdir({ path: '.tr-accountant', directory: Directory.Data, recursive: true });
+      await Filesystem.writeFile({ path: fileName, data: encrypted, directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+      setNotice(text('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ప్రైవేట్ హిడెన్ ఫోల్డర్‌లో సేవ్ అయింది','Encrypted backup saved in the private hidden folder'));
+    } catch {
+      setNotice(text('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సేవ్ కాలేదు','Could not save encrypted backup'));
     }
   }
 
   async function restoreLocalFolder() {
-    if (!native) { setNotice(text('ఈ ఎంపిక Android యాప్‌లో మాత్రమే','This restore option is available only in the Android app')); return; }
+    if (!native) { setNotice(text('ఈ Restore ఎంపిక Android యాప్‌లో మాత్రమే','This restore option is available in the Android app only')); return; }
     try {
-      const candidates = [];
-      for (const directory of [Directory.Data, Directory.Cache]) {
-        for (const folder of ['TR BOOK', 'TR ACCOUNTANT']) {
-          try {
-            const listing = await Filesystem.readdir({ path: folder, directory });
-            for (const entry of listing.files || []) {
-              if (entry.name?.toLowerCase().endsWith('.json')) candidates.push({ directory, folder, name: entry.name, modifiedAt: Number(entry.mtime || entry.ctime || 0) });
-            }
-          } catch { /* Folder may not exist in this private directory. */ }
-        }
-      }
-      candidates.sort((a,b) => {
-        const byTime = (b.modifiedAt || 0) - (a.modifiedAt || 0);
-        if (byTime) return byTime;
-        const byName = b.name.localeCompare(a.name);
-        if (byName) return byName;
-        return a.folder === b.folder ? 0 : a.folder === 'TR BOOK' ? -1 : 1;
-      });
-      if (!candidates.length) { setNotice(text('TR BOOK ఫోల్డర్‌లో బ్యాకప్ లేదు','No JSON backup found in the private TR BOOK folder')); return; }
-      const selected = candidates[0];
-      const file = await Filesystem.readFile({ path: selected.folder + '/' + selected.name, directory: selected.directory, encoding: Encoding.UTF8 });
-      let value;
-      try { value = JSON.parse(file.data); }
-      catch {
-        // Backward compatibility: earlier builds accidentally wrote JSON as base64 text.
-        const decoded = Uint8Array.from(atob(String(file.data).trim()), character => character.charCodeAt(0));
-        value = JSON.parse(new TextDecoder().decode(decoded));
-      }
+      const file = await Filesystem.readFile({ path: '.tr-accountant/backup.enc', directory: Directory.Data, encoding: Encoding.UTF8 });
+      const key = await getLocalBackupKey();
+      const value = await decryptValue(key, file.data);
       if (!isValidBackup(value)) throw new Error('backup validation');
       const restored = await restorePayload(value, {
         saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
         saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
         previousExtras: extras
       });
-      if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be saved; previous profile/chitti data was kept where possible')); return; }
-      setNotice(text('TR BOOK ఫోల్డర్ బ్యాకప్ రీస్టోర్ అయింది','Private TR BOOK backup restored'));
+      if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ కాలేదు','Backup could not be restored')); return; }
+      setNotice(text('హిడెన్ ఫోల్డర్ నుంచి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రీస్టోర్ అయింది','Encrypted backup restored from the hidden folder'));
     } catch {
-      setNotice(text('TR BOOK ఫోల్డర్ నుంచి రీస్టోర్ చేయలేకపోయాం','Could not restore from the private TR BOOK folder'));
+      setNotice(text('బ్యాకప్ లేదు లేదా డీక్రిప్ట్ చేయలేకపోయాం','Backup not found or could not be decrypted'));
     }
   }
 
