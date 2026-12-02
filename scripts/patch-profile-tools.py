@@ -30,4 +30,48 @@ once(
     'DOB age and gender fields'
 )
 
+
+once(
+    "import React, { useState } from 'react';",
+    "import React, { useEffect, useRef, useState } from 'react';",
+    'calculator history hooks'
+)
+once(
+    "const [interest,setInterest]=useState({p:'10000',r:'12',y:'1',n:'1'}); const [emi,setEmi]=useState({p:'100000',r:'12',m:'12'}); const [tool,setTool]=useState('calc'); const num=()=>Number(calc);",
+    """const [interest,setInterest]=useState({p:'10000',r:'12',y:'1',n:'1'}); const [emi,setEmi]=useState({p:'100000',r:'12',m:'12'}); const [tool,setTool]=useState('calc');
+  const [calcHistory,setCalcHistory]=useState(()=>{try{return JSON.parse(localStorage.getItem('tr-accountant-calculator-history')||'[]');}catch{return [];}});
+  const [historyOpen,setHistoryOpen]=useState(false); const historyReady=useRef(false); const num=()=>Number(calc);
+  function saveCalcHistory(entry){setCalcHistory(prev=>{const next=[{id:Date.now(),...entry},...prev].slice(0,100);try{localStorage.setItem('tr-accountant-calculator-history',JSON.stringify(next));}catch{}return next;});}
+  function clearCalcHistory(){const next=calcHistory.filter(item=>item.tool!==tool);setCalcHistory(next);try{localStorage.setItem('tr-accountant-calculator-history',JSON.stringify(next));}catch{}}
+  function historyControls(){const entries=calcHistory.filter(item=>item.tool===tool);return <div className="sectionTitle"><h3>{t('హిస్టరీ','History')} <span>{entries.length}</span></h3><div className="historyActions"><button className="extraSecondary" type="button" onClick={()=>setHistoryOpen(v=>!v)}>{t('హిస్టరీ','History')}</button><button className="extraSecondary" type="button" disabled={!entries.length} onClick={clearCalcHistory}>{t('క్లియర్','Clear')}</button></div>{historyOpen&&<div className="history fullWidth">{entries.map(item=><div className="tx" key={item.id}><div className="txdetail"><b>{item.title}</b><small>{item.detail}</small></div><b>{item.result}</b></div>)}{!entries.length&&<div className="empty">{t('హిస్టరీ లేదు','No history yet')}</div>}</div>}</div>}
+  useEffect(()=>{if(!historyReady.current){historyReady.current=true;return;}saveCalcHistory({tool:'interest',title:t('వడ్డీ లెక్క','Interest calculation'),detail:'P ₹'+money(interest.p)+' • '+interest.r+'% • '+interest.y+' '+t('సంవత్సరాలు','years'),result:'SI ₹'+money(simpleInterest(interest.p,interest.r,interest.y).interest)+' | CI ₹'+money(compoundInterest(interest.p,interest.r,interest.y,interest.n).interest)});},[interest.p,interest.r,interest.y,interest.n]);
+  useEffect(()=>{if(!historyReady.current)return;saveCalcHistory({tool:'emi',title:t('EMI లెక్క','EMI calculation'),detail:'P ₹'+money(emi.p)+' • '+emi.r+'% • '+emi.m+' '+t('నెలలు','months'),result:'₹'+money(emiAmount(emi.p,emi.r,emi.m))});},[emi.p,emi.r,emi.m]);""",
+    'calculator history state and persistence'
+)
+once(
+    "function equals(){if(stored===null||!operator)return;const b=num();const a=stored;const result=operator==='+'?a+b:operator==='−'?a-b:operator==='×'?a*b:operator==='÷'?(b===0?NaN:a/b):b;setCalc(Number.isFinite(result)?String(Number(result.toFixed(10))):'Error');setStored(null);setOperator(null);setFresh(true);}",
+    "function equals(){if(stored===null||!operator)return;const b=num();const a=stored;const result=operator==='+'?a+b:operator==='−'?a-b:operator==='×'?a*b:operator==='÷'?(b===0?NaN:a/b):b;const output=Number.isFinite(result)?String(Number(result.toFixed(10))):'Error';if(output!=='Error')saveCalcHistory({tool:'calc',title:t('క్యాల్కులేటర్ లెక్క','Calculator calculation'),detail:a+' '+operator+' '+b,result:output});setCalc(output);setStored(null);setOperator(null);setFresh(true);}",
+    'record calculator result'
+)
+once(
+    "{tool==='calc'&&<div className=\"calcCard\">",
+    "{tool==='calc'&&<>{historyControls()}<div className=\"calcCard\">",
+    'calculator history control'
+)
+once(
+    "</div></div>}{tool==='interest'&&<div className=\"financeForm\">",
+    "</div></div></>}{tool==='interest'&&<>{historyControls()}<div className=\"financeForm\">",
+    'calculator history wrapper'
+)
+once(
+    "</div></div>}{tool==='emi'&&<div className=\"financeForm\">",
+    "</div></div></>}{tool==='emi'&&<>{historyControls()}<div className=\"financeForm\">",
+    'interest history wrapper'
+)
+once(
+    "</div></div>}</section>;",
+    "</div></div></>}</>}",
+    'emi history wrapper'
+)
+
 p.write_text(s, encoding='utf-8')
