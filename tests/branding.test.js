@@ -57,6 +57,32 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
 });
 
 
+  it('keeps local backup in the branded folder without opening the share sheet', () => {
+    const app = read('../src/App.jsx');
+    const start = app.indexOf('async function exportBackup()');
+    const end = app.indexOf('async function restoreLocalFolder()', start);
+    const exportFunction = app.slice(start, end);
+    expect(exportFunction).toContain("path: 'TR ACCOUNTANT/' + fileName");
+    expect(exportFunction).not.toContain('Share.share');
+    expect(app).toContain("for (const folder of ['TR ACCOUNTANT', 'TR BOOK'])");
+  });
+
+  it('requires strong enrolled fingerprint for the fingerprint-only unlock action', () => {
+    const app = read('../src/App.jsx');
+    expect(app).toContain('strongBiometryIsAvailable');
+    expect(app).toContain('AndroidBiometryStrength.strong');
+    expect(app).not.toContain('visibilitychange');
+    expect(app).not.toContain('appStateChange');
+  });
+
+  it('removes the old product name from generated Chitti statements and member selection labels', () => {
+    const patch = read('../scripts/patch-chitti.py');
+    const loans = read('../src/LoanAccounts.jsx');
+    expect(patch).toContain('s = s.replace("TR BOOK", "TR ACCOUNTANT")');
+    expect(patch).toContain('s.replace("TR-BOOK-", "TR-ACCOUNTANT-")');
+    expect(loans).not.toContain('TR BOOK');
+  });
+
 describe('Chitti creation navigation', () => {
   it('uses a full-screen creation page instead of the bottom-sheet modal', () => {
     const patch = read('../scripts/patch-chitti.py');
