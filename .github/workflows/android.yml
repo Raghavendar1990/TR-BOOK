@@ -1,4 +1,4 @@
-name: TR BOOK Android APK
+name: TR ACCOUNTANT Android APK
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: tr-book-android-${{ github.ref }}
+  group: tr-accountant-android-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   validate-and-build:
@@ -25,7 +25,7 @@ jobs:
       - name: Upload generated source modules before validation
         uses: actions/upload-artifact@v6
         with:
-          name: TRBOOK-source-preflight
+          name: TRACCOUNTANT-source-preflight
           path: |
             src/Chitti.jsx
             src/ProfileTools.jsx
@@ -46,7 +46,7 @@ jobs:
       - name: Upload dependency audit and generated lockfile
         uses: actions/upload-artifact@v6
         with:
-          name: TR-BOOK-android-dependency-audit
+          name: TR-ACCOUNTANT-android-dependency-audit
           path: |
             audit-before.json
             audit-after.json
@@ -129,7 +129,7 @@ jobs:
       - name: Upload source audit for Chitti module
         uses: actions/upload-artifact@v6
         with:
-          name: TRBOOK-source-audit
+          name: TRACCOUNTANT-source-audit
           path: src/Chitti.source.jsx
           retention-days: 1
       - name: Sync Capacitor Android
@@ -150,6 +150,6 @@ jobs:
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v6
         with:
-          name: TR-BOOK-debug-apk
+          name: TR-ACCOUNTANT-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
