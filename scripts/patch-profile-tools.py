@@ -63,12 +63,12 @@ once(
     'calculator history control'
 )
 once(
-    "</div></div>}\n    {tool==='interest'&&<>{historyControls()}<div className=\"financeForm\">",
+    "</div></div>}\n    {tool==='interest'&&<div className=\"financeForm\">",
     "</div></div></>}{tool==='interest'&&<>{historyControls()}<div className=\"financeForm\">",
     'calculator history wrapper'
 )
 once(
-    "</div></div>}\n    {tool==='emi'&&<>{historyControls()}<div className=\"financeForm\">",
+    "</div></div>}\n    {tool==='emi'&&<div className=\"financeForm\">",
     "</div></div></>}{tool==='emi'&&<>{historyControls()}<div className=\"financeForm\">",
     'interest history wrapper'
 )
