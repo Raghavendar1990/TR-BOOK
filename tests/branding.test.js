@@ -55,10 +55,12 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const restoreFunction = app.slice(restoreStart, restoreEnd);
     expect(exportFunction).toContain('const fileName = LOCAL_BACKUP_FILE');
     expect(restoreFunction).toContain('readLocalBackupFile()');
-    expect(exportFunction).toContain('encryptData(dataKey, backup)');
-    expect(exportFunction).toContain('wrappedKey');
-    expect(restoreFunction).toContain('decryptValue(passwordKey, container.wrappedKey)');
-    expect(restoreFunction).toContain('decryptValue(dataKey, container.payload)');
+    expect(exportFunction).toContain('encryptData(key, backup)');
+    expect(exportFunction).toContain("keyDerivation: 'PBKDF2-SHA256'");
+    expect(exportFunction).toContain('iterations: 180000');
+    expect(restoreFunction).toContain('deriveEncryptionKey(identity, container.salt)');
+    expect(restoreFunction).toContain('decryptValue(key, container.payload)');
+    expect(restoreFunction).toContain('container?.version === 6');
     expect(exportFunction).not.toContain('Share.share');
   });
 
