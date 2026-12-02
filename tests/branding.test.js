@@ -43,44 +43,49 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.jpg');
   });
 
-  it('keeps encrypted Google Drive backup and launch mode out of Settings', () => {
+  it('mounts encrypted Google Drive backup and launch-mode controls in Settings', () => {
     const app = read('../src/App.jsx');
-    expect(app).not.toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
-    expect(app).not.toContain('<DriveBackupPanel');
-    expect(app).not.toContain('<UserModePanel');
-    expect(app).not.toContain('Encrypted Google Drive Backup');
+    const drive = read('../src/DriveUserMode.source.jsx');
+    expect(app).toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
+    expect(app).toContain('<DriveBackupPanel');
+    expect(app).toContain('<UserModePanel');
+    expect(app).toContain("expectedEmail={extras.profile?.email||''}");
+    expect(app).toContain("clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID||''}");
+    expect(drive).toContain('https://www.googleapis.com/auth/drive.file');
+    expect(drive).toContain('encryptDriveBackup(backupData, passphrase)');
+    expect(drive).toContain('decryptDriveBackup(envelope, passphrase)');
+    expect(drive).toContain('setToken(accessToken)');
+    expect(drive).toContain("setToken('')");
   });
 
 });
 
 
-  it('uses the same hidden encrypted file path for local backup and restore', () => {
+  it('uses a user passphrase for encrypted local backup and keeps legacy restore support', () => {
     const app = read('../src/App.jsx');
-    const start = app.indexOf('async function exportBackup()');
-    const end = app.indexOf('async function restoreLocalFolder()', start);
-    const exportFunction = app.slice(start, end);
-    const restoreStart = app.indexOf('async function restoreLocalFolder()');
-    const restoreEnd = app.indexOf('async function restoreBackup(file)', restoreStart);
+    const crypto = read('../src/localBackupCrypto.js');
+    const saveStart = app.indexOf('async function saveEncryptedBackup()');
+    const saveEnd = app.indexOf('async function readLocalBackupFile()', saveStart);
+    const saveFunction = app.slice(saveStart, saveEnd);
+    const restoreStart = app.indexOf('async function runEncryptedRestore()');
+    const restoreEnd = app.indexOf('async function restoreDriveBackup(value)', restoreStart);
     const restoreFunction = app.slice(restoreStart, restoreEnd);
-    expect(exportFunction).toContain('const fileName = LOCAL_BACKUP_FILE');
-    expect(exportFunction).toContain('directory: Directory.Data');
     expect(app).toContain("const LOCAL_BACKUP_DIR = 'TR BOOK'");
     expect(app).toContain('const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.json`');
-    expect(app).toContain('const identity = makeBackupIdentity()');
-    expect(app).toContain('const encryptedPayload = await encryptData(key, value)');
-    expect(app).toContain('data: JSON.stringify(container), directory: Directory.Data');
-    expect(app).toContain("const email = (backupLoginId || profile.email || '').trim().toLowerCase()");
-    expect(app).toContain('if (isValidBackup(container))');
-    expect(restoreFunction).toContain('readLocalBackupFile()');
-    expect(app).toContain("{ path: '.TR BOOK/backup.enc', directory: Directory.Documents }");
-    expect(app).toContain("{ path: LOCAL_BACKUP_FILE, directory: Directory.Data }");
-    expect(exportFunction).toContain('encryptData(key, backup)');
-    expect(exportFunction).toContain("keyDerivation: 'PBKDF2-SHA256'");
-    expect(exportFunction).toContain('iterations: 180000');
-    expect(restoreFunction).toContain('deriveEncryptionKey(identity, container.salt)');
-    expect(restoreFunction).toContain('decryptValue(key, container.payload)');
+    expect(app).toContain("import { encryptLocalBackup, decryptLocalBackup } from './localBackupCrypto.js'");
+    expect(saveFunction).toContain('encryptLocalBackup(backup, backupPassphrase)');
+    expect(saveFunction).toContain('backupPassphraseConfirm');
+    expect(app).toContain('path: LOCAL_BACKUP_FILE,');
+    expect(restoreFunction).toContain('container?.version === 7');
+    expect(restoreFunction).toContain('decryptLocalBackup(container, backupPassphrase)');
     expect(restoreFunction).toContain('container?.version === 6');
-    expect(exportFunction).not.toContain('Share.share');
+    expect(restoreFunction).toContain('makeLegacyBackupIdentity()');
+    expect(restoreFunction).toContain('encryptLocalBackup(');
+    expect(app).not.toContain('makeBackupIdentity()');
+    expect(crypto).toContain('iterations: ITERATIONS');
+    expect(crypto).toContain("name: 'PBKDF2'");
+    expect(crypto).toContain("name: 'AES-GCM'");
+    expect(crypto).toContain('at least 12 characters');
   });
 
   it('shows saved Gmail profile details instead of reopening sign-in', () => {
