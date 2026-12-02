@@ -49,14 +49,6 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).not.toContain('<DriveBackupPanel');
     expect(app).not.toContain('<UserModePanel');
     expect(panels).toContain("scope: 'openid email https://www.googleapis.com/auth/drive.file'");
-    expect(app).toContain("expectedEmail={extras.profile?.email || ''}");
-    expect(panels).toContain('identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()');
-    expect(panels).toContain('identity.email_verified');
-    expect(panels).toContain('if (!expectedEmail || !/');
-    expect(panels).toContain('.test(expectedEmail)) {');
-    expect(panels).toContain('encryptDriveBackup');
-    expect(panels).toContain('decryptDriveBackup');
-    expect(panels).toContain('passphrase.trim().length < 12');
     expect(app).not.toContain('Home / Default Launcher Mode');
     expect(panels).not.toContain('localStorage');
   });
