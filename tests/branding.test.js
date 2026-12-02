@@ -16,7 +16,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.svg' && icon.type === 'image/svg+xml')).toBe(true);
     expect(html).toContain('<title>TR ACCOUNTANT</title>');
     expect(html).toContain('tr-accountant-icon.svg');
-    expect(app).toContain('tr-accountant-icon.svg');
+    expect(app).toContain("import.meta.env.BASE_URL+'tr-book-portrait.svg'");
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
     expect(android).toContain('imagemagick');
