@@ -258,3 +258,21 @@
 .chittiActionMenu.memberActionMenu{top:auto;bottom:-86px;right:8px}
 
 .featureTop{height:62px;padding:0 16px;display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e6edf7;position:sticky;top:env(safe-area-inset-top);z-index:4}.featureTop>div{flex:1;min-width:0}.featureTop b,.featureTop small{display:block}.featureTop b{font-size:16px;color:#20364d}.featureTop small{font-size:10px;color:#8296ad;margin-top:3px}.featureBack{width:40px;height:40px;border:0;border-radius:12px;background:#edf5fc;color:#1769e0;font-size:28px;line-height:1;display:grid;place-items:center;}
+
+
+/* Individual feature colour identities — shared layout and branding remain unchanged. */
+.feature-business{--feature-accent:#E09A27;--feature-soft:#FFF5E4;--feature-border:#F1D8A8}
+.feature-chitti{--feature-accent:#1675E8;--feature-soft:#EAF3FF;--feature-border:#C9DFFF}
+.feature-tools{--feature-accent:#344B72;--feature-soft:#EEF2F8;--feature-border:#D5DEEA}
+.feature-gst{--feature-accent:#D45C91;--feature-soft:#FFF0F6;--feature-border:#F0C9DB}
+.feature-loans{--feature-accent:#398B58;--feature-soft:#EDF8F0;--feature-border:#CBE7D2}
+.feature-profile{--feature-accent:#65758B;--feature-soft:#F0F3F6;--feature-border:#D9E0E8}
+.app:has(.featureTop[class*="feature-"]) .featureTop{border-bottom:2px solid var(--feature-border)}
+.app:has(.featureTop[class*="feature-"]) .featureBack{background:var(--feature-soft);color:var(--feature-accent)}
+.app:has(.featureTop[class*="feature-"]) .featureTop b{color:var(--feature-accent)}
+.app:has(.featureTop.feature-business) .extraHeading,.app:has(.featureTop.feature-chitti) .extraHeading,.app:has(.featureTop.feature-tools) .extraHeading,.app:has(.featureTop.feature-gst) .extraHeading,.app:has(.featureTop.feature-loans) .extraHeading,.app:has(.featureTop.feature-profile) .extraHeading{color:var(--feature-accent)}
+.app:has(.featureTop.feature-business) .extraPanel,.app:has(.featureTop.feature-chitti) .extraPanel,.app:has(.featureTop.feature-tools) .extraPanel,.app:has(.featureTop.feature-gst) .extraPanel,.app:has(.featureTop.feature-loans) .extraPanel,.app:has(.featureTop.feature-profile) .extraPanel{border-color:var(--feature-border)}
+.app:has(.featureTop.feature-business) .extraPrimary,.app:has(.featureTop.feature-chitti) .extraPrimary,.app:has(.featureTop.feature-tools) .extraPrimary,.app:has(.featureTop.feature-gst) .extraPrimary,.app:has(.featureTop.feature-loans) .extraPrimary,.app:has(.featureTop.feature-profile) .extraPrimary{background:var(--feature-accent)}
+.app:has(.featureTop.feature-business) .extraSecondary,.app:has(.featureTop.feature-chitti) .extraSecondary,.app:has(.featureTop.feature-tools) .extraSecondary,.app:has(.featureTop.feature-gst) .extraSecondary,.app:has(.featureTop.feature-loans) .extraSecondary,.app:has(.featureTop.feature-profile) .extraSecondary{color:var(--feature-accent);border-color:var(--feature-border);background:var(--feature-soft)}
+.app:has(.featureTop.feature-business) .extraTabs button.on,.app:has(.featureTop.feature-chitti) .extraTabs button.on,.app:has(.featureTop.feature-tools) .extraTabs button.on,.app:has(.featureTop.feature-gst) .extraTabs button.on,.app:has(.featureTop.feature-loans) .extraTabs button.on,.app:has(.featureTop.feature-profile) .extraTabs button.on{color:var(--feature-accent);background:#fff;box-shadow:inset 0 0 0 1px var(--feature-border)}
+.app:has(.featureTop.feature-business) .extraField:focus,.app:has(.featureTop.feature-chitti) .extraField:focus,.app:has(.featureTop.feature-tools) .extraField:focus,.app:has(.featureTop.feature-gst) .extraField:focus,.app:has(.featureTop.feature-loans) .extraField:focus,.app:has(.featureTop.feature-profile) .extraField:focus{border-color:var(--feature-accent);outline-color:var(--feature-accent)}
