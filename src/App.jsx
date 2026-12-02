@@ -27,6 +27,8 @@ const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '',
 const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile: { ...defaultExtras.profile, ...((value || {}).profile || {}) }, chitties: Array.isArray((value || {}).chitties) ? value.chitties : [], loans: Array.isArray((value || {}).loans) ? value.loans : [], appMode: 'regular' });
 const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: 'regular' }; } catch { return defaultExtras; } };
 const native = Capacitor.isNativePlatform();
+const LOCAL_BACKUP_DIR = '.TR BOOK';
+const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.enc`;
 const t = (lang, te, en) => lang === 'te' ? te : en;
 const readLock = () => { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch { return null; } };
 const readPlain = () => {
@@ -364,7 +366,7 @@ export default function App() {
       return;
     }
     const backup = { app: 'TR ACCOUNTANT', version: 5, exportedAt: new Date().toISOString(), people, extras };
-    const fileName = '.tr-accountant/backup.enc';
+    const fileName = LOCAL_BACKUP_FILE;
     try {
       const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
       const rawDataKey = crypto.getRandomValues(new Uint8Array(32));
@@ -383,7 +385,7 @@ export default function App() {
         payload: encryptedPayload,
         exportedAt: backup.exportedAt
       };
-      await Filesystem.mkdir({ path: '.tr-accountant', directory: Directory.Documents, recursive: true });
+      await Filesystem.mkdir({ path: LOCAL_BACKUP_DIR, directory: Directory.Documents, recursive: true });
       await Filesystem.writeFile({ path: fileName, data: JSON.stringify(container), directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
       setBackupDialog('');
       setBackupPassword('');
@@ -392,6 +394,23 @@ export default function App() {
     } catch {
       setNotice(text('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సేవ్ కాలేదు','Could not save encrypted backup'));
     }
+  }
+
+  async function readLocalBackupFile() {
+    const candidates = [
+      { path: LOCAL_BACKUP_FILE, directory: Directory.Documents },
+      { path: '.tr-accountant/backup.enc', directory: Directory.Documents },
+      { path: '.tr-accountant/backup.enc', directory: Directory.Data }
+    ];
+    let lastError;
+    for (const candidate of candidates) {
+      try {
+        return await Filesystem.readFile({ ...candidate, encoding: Encoding.UTF8 });
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError || new Error('Local backup not found');
   }
 
   async function restoreLocalFolder() {
@@ -407,7 +426,7 @@ export default function App() {
       return;
     }
     try {
-      const file = await Filesystem.readFile({ path: '.tr-accountant/backup.enc', directory: Directory.Documents, encoding: Encoding.UTF8 });
+      const file = await readLocalBackupFile();
       const container = JSON.parse(file.data);
       let value;
       if (container?.version === 5 && container?.wrappedKey && container?.payload && container?.salt) {
