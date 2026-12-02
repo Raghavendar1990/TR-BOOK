@@ -16,6 +16,8 @@ import { ProfilePanel, ToolsPanel } from './ProfileTools.jsx';
 import { ChittiPanel } from './Chitti.jsx';
 import { LoanAccountsPanel } from './LoanAccounts.jsx';
 import { BusinessPanel } from './Business.jsx';
+import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx';
+import { encryptLocalBackup, decryptLocalBackup } from './localBackupCrypto.js';
 
 const DATA_KEY = 'trbook-data-v2';
 const LOCK_KEY = 'trbook-lock';
@@ -134,6 +136,9 @@ export default function App() {
   const [backupLoginId, setBackupLoginId] = useState('');
   const [backupPhone, setBackupPhone] = useState('');
   const [backupDob, setBackupDob] = useState('');
+  const [backupPassphrase, setBackupPassphrase] = useState('');
+  const [backupPassphraseConfirm, setBackupPassphraseConfirm] = useState('');
+  const [pendingLocalImport, setPendingLocalImport] = useState(null);
 
   // Keep the last open screen when Android backgrounds or recreates the WebView.
   useEffect(() => {
@@ -438,11 +443,13 @@ export default function App() {
     setProof({ name: file.name, mime: file.type, dataUrl: await fileToDataUrl(file) });
   }
 
-  function openBackupIdentityDialog(mode) {
+  function openLocalBackupDialog(mode) {
     const profile = extras.profile || {};
     setBackupLoginId(profile.email || '');
     setBackupPhone(profile.mobile || '');
     setBackupDob(profile.dob || '');
+    setBackupPassphrase('');
+    setBackupPassphraseConfirm('');
     setBackupDialog(mode);
   }
 
@@ -451,46 +458,73 @@ export default function App() {
       setNotice(text('ఎన్‌క్రిప్ట్ చేసిన మొబైల్ బ్యాకప్ Android యాప్‌లో మాత్రమే అందుబాటులో ఉంటుంది','Encrypted mobile backup is available in the Android app only'));
       return;
     }
-    openBackupIdentityDialog('backup');
+    setPendingLocalImport(null);
+    openLocalBackupDialog('backup');
   }
 
-  function makeBackupIdentity() {
+  function makeLegacyBackupIdentity() {
     const profile = extras.profile || {};
     const email = (backupLoginId || profile.email || '').trim().toLowerCase();
-    const phoneNumber = (backupPhone || profile.mobile || '').replace(/\D/g, '');
+    const phoneNumber = (backupPhone || profile.mobile || '').replace(/\\D/g, '');
     const dob = (backupDob || profile.dob || '').trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phoneNumber.length < 10 || !dob) {
-      throw new Error('Enter a valid Gmail ID, phone number and date of birth');
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || phoneNumber.length < 10 || !dob) {
+      throw new Error('Legacy backup identity details are incomplete');
     }
     return JSON.stringify(['TR ACCOUNTANT BACKUP KEY V1', email, phoneNumber, dob]);
   }
 
+  async function writeLocalBackupContainer(container) {
+    await Filesystem.mkdir({ path: LOCAL_BACKUP_DIR, directory: Directory.Data, recursive: true });
+    await Filesystem.writeFile({
+      path: LOCAL_BACKUP_FILE,
+      data: JSON.stringify(container),
+      directory: Directory.Data,
+      encoding: Encoding.UTF8,
+      recursive: true
+    });
+  }
+
   async function saveEncryptedBackup() {
-    let identity;
-    try { identity = makeBackupIdentity(); }
-    catch { setNotice(text('సరైన Gmail ID, ఫోన్ నంబర్, పుట్టిన తేదీ నమోదు చేయండి','Enter a valid Gmail ID, phone number and date of birth')); return; }
-    const backup = { app: 'TR ACCOUNTANT', version: 6, exportedAt: new Date().toISOString(), people, extras };
-    const fileName = LOCAL_BACKUP_FILE;
+    if (backupPassphrase.trim().length < 12) {
+      setNotice(text('కనీసం 12 అక్షరాల పాస్‌ఫ్రేజ్ నమోదు చేయండి','Enter a passphrase with at least 12 characters'));
+      return;
+    }
+    if (backupPassphrase !== backupPassphraseConfirm) {
+      setNotice(text('రెండు పాస్‌ఫ్రేజ్‌లు సరిపోలలేదు','The passphrases do not match'));
+      return;
+    }
+    const source = pendingLocalImport || {
+      app: 'TR ACCOUNTANT',
+      version: 6,
+      exportedAt: new Date().toISOString(),
+      people,
+      extras
+    };
+    if (!isValidBackup(source)) {
+      setNotice(text('బ్యాకప్ డేటా సరైనది కాదు','The backup data is not valid'));
+      return;
+    }
     try {
-      const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
-      const key = await deriveEncryptionKey(identity, salt);
-      const encryptedPayload = await encryptData(key, backup);
-      const container = {
-        app: 'TR ACCOUNTANT',
-        version: 6,
-        encryption: 'AES-256-GCM',
-        keyDerivation: 'PBKDF2-SHA256',
-        iterations: 180000,
-        salt,
-        payload: encryptedPayload,
-        exportedAt: backup.exportedAt
-      };
-      await Filesystem.mkdir({ path: LOCAL_BACKUP_DIR, directory: Directory.Data, recursive: true });
-      await Filesystem.writeFile({ path: fileName, data: JSON.stringify(container), directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+      if (pendingLocalImport) {
+        const restored = await restorePayload(source, {
+          saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
+          saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
+          previousExtras: extras
+        });
+        if (!restored) throw new Error('Imported backup could not be restored');
+      }
+      const backup = { ...source, app: 'TR ACCOUNTANT', version: 6, exportedAt: new Date().toISOString() };
+      const container = await encryptLocalBackup(backup, backupPassphrase);
+      await writeLocalBackupContainer(container);
       setBackupDialog('');
-      setNotice(text('ఒకే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఫైల్ సేవ్ అయింది','Single encrypted backup file saved successfully'));
+      setPendingLocalImport(null);
+      setBackupPassphrase('');
+      setBackupPassphraseConfirm('');
+      setNotice(pendingLocalImport
+        ? text('JSON Restore అయింది; TR BOOK ఫోల్డర్‌లో ఎన్‌క్రిప్ట్ చేసి సేవ్ చేశాం','JSON restored and encrypted in the TR BOOK folder')
+        : text('TR BOOK ఫోల్డర్‌లో పాస్‌ఫ్రేజ్‌తో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సేవ్ అయింది','Passphrase-encrypted backup saved in the TR BOOK folder'));
     } catch {
-      setNotice(text('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సేవ్ కాలేదు','Could not save encrypted backup'));
+      setNotice(text('ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ సేవ్ కాలేదు','Could not save the encrypted backup'));
     }
   }
 
@@ -515,37 +549,42 @@ export default function App() {
   }
 
   async function restoreLocalFolder() {
-    if (!native) { setNotice(text('ఈ Restore ఎంపిక Android యాప్‌లో మాత్రమే','This restore option is available in the Android app only')); return; }
+    if (!native) {
+      setNotice(text('ఈ Restore ఎంపిక Android యాప్‌లో మాత్రమే','This restore option is available in the Android app only'));
+      return;
+    }
     try {
       const file = await readLocalBackupFile();
       const container = JSON.parse(file.data);
       if (isValidBackup(container)) {
-        const restored = await restorePayload(container, {
-          saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
-          saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
-          previousExtras: extras
-        });
-        if (!restored) throw new Error('Local JSON restore failed');
-        setNotice(text('TR BOOK ఫోల్డర్ నుంచి JSON డేటా Restore అయింది','JSON data restored from the TR BOOK folder'));
+        setPendingLocalImport(container);
+        openLocalBackupDialog('import');
         return;
       }
-      openBackupIdentityDialog('restore');
+      setPendingLocalImport(null);
+      openLocalBackupDialog(container?.version === 6 ? 'legacy' : 'restore');
     } catch {
       setNotice(text('TR BOOK ఫోల్డర్‌లో బ్యాకప్ దొరకలేదు','No backup was found in the TR BOOK folder'));
     }
   }
 
   async function runEncryptedRestore() {
+    if (backupPassphrase.trim().length < 12) {
+      setNotice(text('కనీసం 12 అక్షరాల పాస్‌ఫ్రేజ్ నమోదు చేయండి','Enter a passphrase with at least 12 characters'));
+      return;
+    }
+    if (backupPassphrase !== backupPassphraseConfirm) {
+      setNotice(text('రెండు పాస్‌ఫ్రేజ్‌లు సరిపోలలేదు','The passphrases do not match'));
+      return;
+    }
     try {
       const file = await readLocalBackupFile();
       const container = JSON.parse(file.data);
       let value;
-      if (isValidBackup(container)) {
-        value = container;
+      if (container?.version === 7) {
+        value = await decryptLocalBackup(container, backupPassphrase);
       } else if (container?.version === 6 && container?.payload && container?.salt) {
-        let identity;
-        try { identity = makeBackupIdentity(); }
-        catch { setNotice(text('సరైన Gmail ID, ఫోన్ నంబర్, పుట్టిన తేదీ నమోదు చేయండి','Enter a valid Gmail ID, phone number and date of birth')); return; }
+        const identity = makeLegacyBackupIdentity();
         const key = await deriveEncryptionKey(identity, container.salt);
         value = await decryptValue(key, container.payload);
       } else if (container?.version === 5 && container?.wrappedKey && container?.payload && container?.salt) {
@@ -562,11 +601,17 @@ export default function App() {
         saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
         previousExtras: extras
       });
-      if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ కాలేదు','Backup could not be restored')); return; }
+      if (!restored) throw new Error('Backup restore failed');
+      if (container?.version !== 7) {
+        const migrated = await encryptLocalBackup({ ...value, app: 'TR ACCOUNTANT', version: 6, exportedAt: new Date().toISOString() }, backupPassphrase);
+        await writeLocalBackupContainer(migrated);
+      }
       setBackupDialog('');
-      setNotice(text('ఒకే బ్యాకప్ ఫైల్ నుంచి డేటా రీస్టోర్ అయింది','Data restored from the single backup file'));
+      setBackupPassphrase('');
+      setBackupPassphraseConfirm('');
+      setNotice(text('బ్యాకప్ విజయవంతంగా Restore అయింది','Backup restored successfully'));
     } catch {
-      setNotice(text('వివరాలు సరిపోలలేదు లేదా బ్యాకప్ ఫైల్ తెరవలేకపోయాం','Details do not match or the backup file could not be opened'));
+      setNotice(text('పాస్‌ఫ్రేజ్ తప్పు లేదా బ్యాకప్ ఫైల్ తెరవలేకపోయాం','The passphrase is incorrect or the backup could not be opened'));
     }
   }
 
@@ -587,38 +632,19 @@ export default function App() {
   async function restoreBackup(file) {
     if (!file) return;
     try {
-      const rawBackup = await file.text();
-      const value = JSON.parse(rawBackup);
+      const value = JSON.parse(await file.text());
       if (!isValidBackup(value)) throw new Error('backup validation');
+      if (native) {
+        setPendingLocalImport(value);
+        openLocalBackupDialog('import');
+        return;
+      }
       const restored = await restorePayload(value, {
         saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
         saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
         previousExtras: extras
       });
-      if (!restored) { setNotice(text('బ్యాకప్ రీస్టోర్ సేవ్ కాలేదు','Restore could not be saved; existing data was retained where possible')); return; }
-      if (native) {
-        try {
-          const identity = makeBackupIdentity();
-          const salt = bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
-          const key = await deriveEncryptionKey(identity, salt);
-          const encryptedPayload = await encryptData(key, value);
-          const container = {
-            app: 'TR ACCOUNTANT',
-            version: 6,
-            encryption: 'AES-256-GCM',
-            keyDerivation: 'PBKDF2-SHA256',
-            iterations: 180000,
-            salt,
-            payload: encryptedPayload,
-            exportedAt: new Date().toISOString()
-          };
-          await Filesystem.mkdir({ path: LOCAL_BACKUP_DIR, directory: Directory.Data, recursive: true });
-          await Filesystem.writeFile({ path: LOCAL_BACKUP_FILE, data: JSON.stringify(container), directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
-        } catch {
-          setNotice(text('డేటా రీస్టోర్ అయింది; ఎన్‌క్రిప్ట్ చేసిన స్థానిక కాపీ సేవ్ కాలేదు','Data restored, but the encrypted local backup copy could not be saved'));
-          return;
-        }
-      }
+      if (!restored) throw new Error('Restore could not be saved');
       setNotice(text('బ్యాకప్ విజయవంతంగా రీస్టోర్ అయింది','Backup restored successfully'));
     } catch {
       setNotice(text('ఈ బ్యాకప్ ఫైల్ సరైనది కాదు లేదా రీస్టోర్ కాలేదు','Invalid backup file or restore failed'));
@@ -870,10 +896,10 @@ export default function App() {
     </section>}
     {tab==='loans'&&<LoanAccountsPanel lang={lang} loans={extras.loans||[]} ownerName={extras.profile?.name||''} onSave={loans=>saveExtras({...extras,loans})}/>}
     {tab==='chitti'&&<ChittiPanel lang={lang} people={people} chitties={extras.chitties||[]} onSave={chitties=>saveExtras({...extras,chitties})}/>}
-    {tab==='settings'&&<div className="settings"><h2>{text('సెట్టింగ్స్','Settings')}</h2><div className="settingrow" onClick={()=>setLang(lang==='te'?'en':'te')}><Languages/><div><b>{text('భాష','Language')}</b><small>{lang==='te'?'తెలుగు':'English'}</small></div><ChevronRight/></div><div className="settingrow"><ShieldCheck/><div><b>{text('స్థానిక డేటా రక్షణ','Local data protection')}</b><small>{lockConfig?text('AES-GCM encrypted • PIN lock active','AES-GCM encrypted • PIN lock enabled'):text('ఈ డివైస్‌లో మాత్రమే సేవ్ అవుతుంది','Stored on this device only')}</small></div></div><div className="settingrow" onClick={()=>{setPinError('');setPinCurrent('');setPinNew('');setPinConfirm('');setPinBiometric(Boolean(lockConfig?.biometric));setLockModal(true)}}><LockKeyhole/><div><b>{lockConfig?text('PIN మార్చు / Lock తొలగించు','Change PIN / Disable lock'):text('PIN Lock ప్రారంభించు','Set PIN lock')}</b><small>{text('4–8 అంకెల PIN','4–8 digit PIN')}</small></div><ChevronRight/></div><div className="settingGroupTitle">Local Backup / Restore</div><div className="settingrow" onClick={exportBackup}><Download/><div><b>Local Backup / Restore</b><small>{text('TR BOOK ఫోల్డర్‌కు JSON బ్యాకప్','JSON backup in the private TR BOOK folder')}</small></div><ChevronRight/></div><div className="settingrow" onClick={restoreLocalFolder}><Download/><div><b>{text('TR BOOK ఫోల్డర్ నుంచి Restore','Restore from TR BOOK folder')}</b><small>{text('TR BOOK ప్రైవేట్ ఫోల్డర్‌లో తాజా JSON బ్యాకప్','Restore the latest JSON backup from the private TR BOOK folder')}</small></div><ChevronRight/></div><div className="settingrow" onClick={()=>document.getElementById('restore').click()}><Share2/><div><b>{text('Local Restore','Restore from file')}</b><small>{text('Phone నుంచి JSON బ్యాకప్ ఫైల్ ఎంచుకోండి','Select a JSON backup file from your phone')}</small></div><ChevronRight/><input id="restore" type="file" hidden accept=".json,application/json" onChange={e=>{restoreBackup(e.target.files?.[0]);e.target.value='';}}/></div><div className="settingrow"><BookOpen/><div><b>TR ACCOUNTANT</b><small>Version 0.2 • Gmail login • Local ledger</small></div></div></div>}
+    {tab==='settings'&&<div className="settings"><h2>{text('సెట్టింగ్స్','Settings')}</h2><div className="settingrow" onClick={()=>setLang(lang==='te'?'en':'te')}><Languages/><div><b>{text('భాష','Language')}</b><small>{lang==='te'?'తెలుగు':'English'}</small></div><ChevronRight/></div><div className="settingrow"><ShieldCheck/><div><b>{text('స్థానిక డేటా రక్షణ','Local data protection')}</b><small>{lockConfig?text('AES-GCM encrypted • PIN lock active','AES-GCM encrypted • PIN lock enabled'):text('ఈ డివైస్‌లో మాత్రమే సేవ్ అవుతుంది','Stored on this device only')}</small></div></div><div className="settingrow" onClick={()=>{setPinError('');setPinCurrent('');setPinNew('');setPinConfirm('');setPinBiometric(Boolean(lockConfig?.biometric));setLockModal(true)}}><LockKeyhole/><div><b>{lockConfig?text('PIN మార్చు / Lock తొలగించు','Change PIN / Disable lock'):text('PIN Lock ప్రారంభించు','Set PIN lock')}</b><small>{text('4–8 అంకెల PIN','4–8 digit PIN')}</small></div><ChevronRight/></div><div className="settingGroupTitle">Local Backup / Restore</div><div className="settingrow" onClick={exportBackup}><Download/><div><b>Local Backup / Restore</b><small>{text('TR BOOK ఫోల్డర్‌కు ఎన్‌క్రిప్ట్ చేసిన JSON బ్యాకప్','Encrypted JSON backup in the private TR BOOK folder')}</small></div><ChevronRight/></div><div className="settingrow" onClick={restoreLocalFolder}><Download/><div><b>{text('TR BOOK ఫోల్డర్ నుంచి Restore','Restore from TR BOOK folder')}</b><small>{text('TR BOOK ప్రైవేట్ ఫోల్డర్‌లో తాజా బ్యాకప్','Restore the latest backup from the private TR BOOK folder')}</small></div><ChevronRight/></div><div className="settingrow" onClick={()=>document.getElementById('restore').click()}><Share2/><div><b>{text('Local Restore','Restore from file')}</b><small>{text('Phone నుంచి JSON బ్యాకప్ ఫైల్ ఎంచుకోండి','Select a JSON backup file from your phone')}</small></div><ChevronRight/><input id="restore" type="file" hidden accept=".json,application/json" onChange={e=>{restoreBackup(e.target.files?.[0]);e.target.value='';}}/></div><div className="settingrow"><BookOpen/><div><b>TR ACCOUNTANT</b><small>Version 0.3 • Gmail login • Local ledger</small></div></div><UserModePanel mode={extras.appMode} onChange={async mode=>{const saved=await saveExtras({...extras,appMode:mode});if(saved)setNotice(text('యాప్ మోడ్ సేవ్ అయింది','App mode saved'));}} native={native} lang={lang}/><DriveBackupPanel backupData={{app:'TR ACCOUNTANT',version:6,exportedAt:new Date().toISOString(),people,extras}} onRestore={restoreDriveBackup} clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID||''} expectedEmail={extras.profile?.email||''} lang={lang}/></div>}
     {menuOpen&&<div className="drawerBackdrop" onClick={()=>setMenuOpen(false)}><aside className="sideDrawer" onClick={e=>e.stopPropagation()}><div className="drawerBrand"><img className="drawerProfilePhoto" src={extras.profile?.photo||import.meta.env.BASE_URL+'tr-book-portrait.svg'} alt="Profile"/><div><b>TR ACCOUNTANT</b><small>{text('వ్యక్తిగత ఖాతా','Personal Ledger')}</small></div><button className="iconbtn" onClick={()=>setMenuOpen(false)}><X size={19}/></button></div>{[{id:'home',label:text('ఖాతాలు','Accounts'),Icon:Users},{id:'business',label:'TR BUSINESS',Icon:BookOpen},{id:'chitti',label:text('చిట్టి','Chitti'),Icon:Wallet},{id:'tools',label:text('Change / Calculator','Change / Calculator'),Icon:Calculator},{id:'gst',label:text('GST Calculator','GST Calculator'),Icon:Calculator},{id:'loans',label:text('వడ్డీ / అప్పుల ఖాతాలు','Interest / Loan Accounts'),Icon:Wallet},{id:'profile',label:text('ప్రొఫైల్','Profile'),Icon:UserRound},{id:'settings',label:text('సెట్టింగ్స్','Settings'),Icon:Settings}].map(item=><button key={item.id} className={'drawerItem '+(tab===item.id?'selected':'')} onClick={()=>{setTab(item.id);setActive(null);setMenuOpen(false);}}><item.Icon size={20}/><span>{item.label}</span><ChevronRight size={17}/></button>)}</aside></div>}
     {modal&&<div className="overlay" onClick={()=>setModal('')}><div className="sheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{modal==='person'?(editPerson?text('ఖాతా సవరించు','Edit account'):text('కొత్త ఖాతా','New account')):text(type==='given'?'మీరు ఇచ్చారు':'మీకు వచ్చాయి',type==='given'?'You gave':'You received')}</h3><button onClick={()=>setModal('')}><X/></button></div>{modal==='person'?<><label>{text('పేరు','Name')}</label><input className="field" value={name} onChange={e=>setName(e.target.value)} placeholder={text('పేరు నమోదు చేయండి','Enter name')}/><label>{text('ఫోన్ (ఐచ్చికం)','Phone (optional)')}</label><input className="field" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone number"/><button className="primary" onClick={savePerson}><Check/>{editPerson?text('సేవ్ చేయి','Save changes'):text('ఖాతా సృష్టించు','Create account')}</button></>:<><div className="typeSwitch"><button className={type==='given'?'on':''} onClick={()=>setType('given')}>{text('ఇచ్చాను','Gave')}</button><button className={type==='received'?'on':''} onClick={()=>setType('received')}>{text('వచ్చాయి','Received')}</button></div>{!current&&<><label>{text('ఖాతా','Account')}</label><select className="field" value={txnTarget} onChange={e=>setTxnTarget(e.target.value)}><option value="">{text('ఖాతా ఎంచుకోండి','Select account')}</option>{people.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></>}<label>{text('మొత్తం','Amount')}</label><input className="field amount" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="₹ 0"/><label>{text('వివరాలు (ఐచ్చికం)','Note (optional)')}</label><input className="field" value={note} onChange={e=>setNote(e.target.value)} placeholder={text('వివరాలు నమోదు చేయండి','Add a note')}/><label>{text('ప్రూఫ్ (ఐచ్చికం, 700 KB వరకు)','Proof (optional, up to 700 KB)')}</label><label className="filePick"><Paperclip size={17}/>{proof?proof.name:text('ఫైల్ ఎంచుకోండి','Choose file')}<input type="file" hidden accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>handleProof(e.target.files?.[0])}/></label>{proof&&<button className="removeProof" onClick={()=>setProof(null)}>{text('ప్రూఫ్ తొలగించు','Remove proof')}</button>}<button className="primary" onClick={addTransaction}><Check/>{text('సేవ్ చేయి','Save transaction')}</button></>}</div></div>}
-    {gmailInfoOpen&&<div className="overlay" onClick={()=>setGmailInfoOpen(false)}><div className="sheet gmailInfoSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{text('Gmail ఖాతా','Gmail account')}</h3><button onClick={()=>setGmailInfoOpen(false)} aria-label="Close"><X/></button></div><img className="gmailInfoPhoto" src={extras.profile?.gmailPhoto||extras.profile?.photo} alt="Gmail profile"/><b className="gmailInfoName">{extras.profile?.name||''}</b><p className="gmailInfoEmail">{extras.profile?.email||''}</p><button className="primary" onClick={()=>setGmailInfoOpen(false)}>{text('సరే','Done')}</button></div></div>}    {backupDialog&&<div className="overlay" onClick={()=>setBackupDialog('')}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{backupDialog==='backup'?text('బ్యాకప్ వివరాలు','Backup details'):text('Restore వివరాలు','Restore details')}</h3><button onClick={()=>setBackupDialog('')}><X/></button></div><label>{text('Login Gmail ID','Login Gmail ID')}</label><input className="field" type="email" autoComplete="email" value={backupLoginId} onChange={e=>setBackupLoginId(e.target.value)} placeholder="example@gmail.com"/><label>{text('రిజిస్టర్ చేసిన ఫోన్ నంబర్','Registered phone number')}</label><input className="field" type="tel" inputMode="tel" autoComplete="tel" value={backupPhone} onChange={e=>setBackupPhone(e.target.value)} placeholder={text('ఫోన్ నంబర్','Phone number')}/><label>{text('పుట్టిన తేదీ (DOB)','Date of birth (DOB)')}</label><input className="field" type="date" value={backupDob} onChange={e=>setBackupDob(e.target.value)}/><p className="lockNote">{text('ఈ మూడు వివరాల ఆధారంగా కీ ఆటోమేటిక్‌గా తయారవుతుంది. Restore కోసం బ్యాకప్ చేసినప్పుడు ఉపయోగించిన అదే వివరాలు ఇవ్వాలి.','The key is generated automatically from these three details. Use the exact same details used when creating the backup to restore it.')}</p><button className="primary" onClick={backupDialog==='backup'?saveEncryptedBackup:runEncryptedRestore}><LockKeyhole/>{backupDialog==='backup'?text('బ్యాకప్ సేవ్ చేయి','Save backup'):text('Restore చేయి','Restore')}</button></div></div>}{lockModal&&<div className="overlay" onClick={()=>{if(lockConfig)setLockModal(false);}}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{lockConfig?text('PIN మార్చడం / Lock తొలగించడం','Change PIN / Disable lock'):text('Login Key సెటప్','Set login key')}</h3>{lockConfig&&<button onClick={()=>setLockModal(false)}><X/></button>}</div>{lockConfig&&<><label>{text('ప్రస్తుత PIN','Current PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinCurrent} onChange={e=>setPinCurrent(e.target.value.replace(/\D/g,''))}/></>}<label>{text('కొత్త PIN','New PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinNew} onChange={e=>setPinNew(e.target.value.replace(/\D/g,''))}/><label>{text('PIN మళ్లీ నమోదు చేయండి','Confirm PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinConfirm} onChange={e=>setPinConfirm(e.target.value.replace(/\D/g,''))}/>{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}{!native&&<p className="lockNote">{text('Fingerprint Lock Android APKలో మాత్రమే కనిపిస్తుంది. వెబ్ బ్రౌజర్‌లో PIN మాత్రమే అందుబాటులో ఉంటుంది.','Fingerprint Lock is available only in the Android APK. The web browser supports PIN only.')}</p>}{native&&<label className="biometricToggle"><input type="checkbox" checked={pinBiometric} onChange={e=>setPinBiometric(e.target.checked)}/><span><b>{text('Fingerprint Lock','Fingerprint Lock')}</b><small>{text('PIN కీతో పాటు Fingerprint తప్పనిసరి','Fingerprint is required along with PIN')}</small></span></label>}<button className="primary" onClick={setupOrChangePin}><LockKeyhole/>{text('PIN సేవ్ చేయి','Save PIN')}</button>{lockConfig&&<button className="dangerButton" onClick={disableLock}>{text('PIN Lock తొలగించు','Disable PIN lock')}</button>}<p className="lockNote">{text('PIN ద్వారా మీ లెడ్జర్ AES-GCM encryption తో రక్షించబడుతుంది. PIN మర్చిపోతే బ్యాకప్ నుండి మాత్రమే డేటా రీస్టోర్ చేయగలరు.','The ledger is AES-GCM encrypted with your PIN. If you forget it, restore data from a backup.')}</p></div></div>}
+    {gmailInfoOpen&&<div className="overlay" onClick={()=>setGmailInfoOpen(false)}><div className="sheet gmailInfoSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{text('Gmail ఖాతా','Gmail account')}</h3><button onClick={()=>setGmailInfoOpen(false)} aria-label="Close"><X/></button></div><img className="gmailInfoPhoto" src={extras.profile?.gmailPhoto||extras.profile?.photo} alt="Gmail profile"/><b className="gmailInfoName">{extras.profile?.name||''}</b><p className="gmailInfoEmail">{extras.profile?.email||''}</p><button className="primary" onClick={()=>setGmailInfoOpen(false)}>{text('సరే','Done')}</button></div></div>}    {backupDialog&&<div className="overlay" onClick={()=>{setBackupDialog('');setPendingLocalImport(null);}}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{backupDialog==='backup'?text('స్థానిక బ్యాకప్','Local backup'):backupDialog==='import'?text('JSONను ఎన్‌క్రిప్ట్ చేసి Restore చేయి','Encrypt JSON and restore'):text('స్థానిక బ్యాకప్ Restore','Restore local backup')}</h3><button onClick={()=>{setBackupDialog('');setPendingLocalImport(null);}}><X/></button></div>{backupDialog==='legacy'&&<><p className="lockNote">{text('ఇది పాత బ్యాకప్. పాత కీని తెరవడానికి అప్పటి Gmail, ఫోన్, DOB వివరాలు అవసరం. Restore అయిన తర్వాత కొత్త పాస్‌ఫ్రేజ్‌తో మళ్లీ ఎన్‌క్రిప్ట్ అవుతుంది.','This is a legacy backup. The original Gmail, phone and DOB are needed to unlock it. After restore it will be re-encrypted with your new passphrase.')}</p><label>{text('పాత బ్యాకప్ Gmail ID','Original backup Gmail ID')}</label><input className="field" type="email" autoComplete="email" value={backupLoginId} onChange={e=>setBackupLoginId(e.target.value)} placeholder="example@gmail.com"/><label>{text('పాత బ్యాకప్ ఫోన్ నంబర్','Original backup phone number')}</label><input className="field" type="tel" inputMode="tel" value={backupPhone} onChange={e=>setBackupPhone(e.target.value)}/><label>{text('పాత బ్యాకప్ DOB','Original backup date of birth')}</label><input className="field" type="date" value={backupDob} onChange={e=>setBackupDob(e.target.value)}/></> }<label>{text('కొత్త బ్యాకప్ పాస్‌ఫ్రేజ్ (కనీసం 12 అక్షరాలు)','Backup passphrase (at least 12 characters)')}</label><input className="field" type="password" autoComplete="new-password" minLength={12} value={backupPassphrase} onChange={e=>setBackupPassphrase(e.target.value)} placeholder={text('మీరు మాత్రమే తెలిసిన రహస్య పదం','Choose a secret only you know')}/><label>{text('పాస్‌ఫ్రేజ్ మళ్లీ నమోదు చేయండి','Confirm passphrase')}</label><input className="field" type="password" autoComplete="new-password" minLength={12} value={backupPassphraseConfirm} onChange={e=>setBackupPassphraseConfirm(e.target.value)}/><p className="lockNote">{text('ఈ పాస్‌ఫ్రేజ్ యాప్‌లో సేవ్ చేయబడదు. కొత్త ఫోన్‌లో Restore చేయడానికి ఇదే పాస్‌ఫ్రేజ్ అవసరం.','The passphrase is never saved by the app. You need the same passphrase to restore on another phone.')}</p><button className="primary" onClick={backupDialog==='restore'||backupDialog==='legacy'?runEncryptedRestore:saveEncryptedBackup}><LockKeyhole/>{backupDialog==='restore'||backupDialog==='legacy'?text('Restore చేయి','Restore'):backupDialog==='import'?text('ఎన్‌క్రిప్ట్ చేసి Restore చేయి','Encrypt and restore'):text('బ్యాకప్ సేవ్ చేయి','Save backup')}</button></div></div>}{lockModal&&<div className="overlay" onClick={()=>{if(lockConfig)setLockModal(false);}}><div className="sheet lockSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{lockConfig?text('PIN మార్చడం / Lock తొలగించడం','Change PIN / Disable lock'):text('Login Key సెటప్','Set login key')}</h3>{lockConfig&&<button onClick={()=>setLockModal(false)}><X/></button>}</div>{lockConfig&&<><label>{text('ప్రస్తుత PIN','Current PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinCurrent} onChange={e=>setPinCurrent(e.target.value.replace(/\D/g,''))}/></>}<label>{text('కొత్త PIN','New PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinNew} onChange={e=>setPinNew(e.target.value.replace(/\D/g,''))}/><label>{text('PIN మళ్లీ నమోదు చేయండి','Confirm PIN')}</label><input className="field" type="password" inputMode="numeric" maxLength={8} value={pinConfirm} onChange={e=>setPinConfirm(e.target.value.replace(/\D/g,''))}/>{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}{!native&&<p className="lockNote">{text('Fingerprint Lock Android APKలో మాత్రమే కనిపిస్తుంది. వెబ్ బ్రౌజర్‌లో PIN మాత్రమే అందుబాటులో ఉంటుంది.','Fingerprint Lock is available only in the Android APK. The web browser supports PIN only.')}</p>}{native&&<label className="biometricToggle"><input type="checkbox" checked={pinBiometric} onChange={e=>setPinBiometric(e.target.checked)}/><span><b>{text('Fingerprint Lock','Fingerprint Lock')}</b><small>{text('PIN కీతో పాటు Fingerprint తప్పనిసరి','Fingerprint is required along with PIN')}</small></span></label>}<button className="primary" onClick={setupOrChangePin}><LockKeyhole/>{text('PIN సేవ్ చేయి','Save PIN')}</button>{lockConfig&&<button className="dangerButton" onClick={disableLock}>{text('PIN Lock తొలగించు','Disable PIN lock')}</button>}<p className="lockNote">{text('PIN ద్వారా మీ లెడ్జర్ AES-GCM encryption తో రక్షించబడుతుంది. PIN మర్చిపోతే బ్యాకప్ నుండి మాత్రమే డేటా రీస్టోర్ చేయగలరు.','The ledger is AES-GCM encrypted with your PIN. If you forget it, restore data from a backup.')}</p></div></div>}
     {photoCrop&&<div className="overlay" onClick={()=>setPhotoCrop(null)}><div className="sheet photoCropSheet" onClick={e=>e.stopPropagation()}><div className="sheetHead"><h3>{text('ఫోటో క్రాప్ చేయండి','Crop photo')}</h3><button type="button" onClick={()=>setPhotoCrop(null)}>×</button></div><div style={{width:260,height:260,margin:'12px auto',borderRadius:'50%',overflow:'hidden',position:'relative',border:'3px solid #d7eafa',background:'#eef6ff'}}><img src={photoCrop.photo} alt="Crop preview" style={{position:'absolute',width:(100*cropZoom)+'%',height:(100*cropZoom)+'%',maxWidth:'none',objectFit:'cover',left:(50-cropZoom*50-cropX*0.35)+'%',top:(50-cropZoom*50-cropY*0.35)+'%'}}/></div><label>{text('జూమ్','Zoom')}</label><input type="range" min="1" max="3" step="0.05" value={cropZoom} onChange={e=>setCropZoom(Number(e.target.value))}/><label>{text('ఎడమ / కుడి','Left / Right')}</label><input type="range" min="-100" max="100" value={cropX} onChange={e=>setCropX(Number(e.target.value))}/><label>{text('పై / కింద','Up / Down')}</label><input type="range" min="-100" max="100" value={cropY} onChange={e=>setCropY(Number(e.target.value))}/><button className="primary" type="button" onClick={applyProfileCrop}>{text('క్రాప్ చేసి సేవ్ చేయి','Crop & Save')}</button></div></div>}
     {proofPreview&&<div className="overlay proofOverlay" onClick={()=>setProofPreview(null)}><div className="proofViewer" onClick={e=>e.stopPropagation()}><div className="proofViewerHead"><b>{proofPreview.name}</b><button onClick={()=>setProofPreview(null)}><X size={18}/></button></div>{proofPreview.mime?.startsWith('image/')?<img src={proofPreview.dataUrl} alt={proofPreview.name}/>:<iframe title={proofPreview.name} sandbox="allow-downloads" src={proofPreview.dataUrl}/>}<button className="secondary" onClick={()=>shareProof(proofPreview)}><Share2 size={17}/>{text('ప్రూఫ్ షేర్ / సేవ్','Share or save proof')}</button></div></div>}
     {notice&&<div className="toast" onClick={()=>setNotice('')}>{notice}<button><X size={16}/></button></div>}
