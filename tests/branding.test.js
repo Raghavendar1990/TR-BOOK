@@ -33,11 +33,13 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.svg');
   });
 
-  it('keeps App Mode and Home Launcher options out of Settings', () => {
+  it('exposes Regular and optional Home Launcher guidance in Settings', () => {
     const app = read('../src/App.jsx');
-    expect(app).not.toContain('UserModePanel');
-    expect(app).not.toContain('Launch Options');
-    expect(app).not.toContain('Home / Default Launcher');
+    const android = read('../.github/workflows/android.yml');
+    expect(app).toContain('UserModePanel');
+    expect(app).toContain("import { DriveBackupPanel, UserModePanel }");
+    expect(android).toContain('android.intent.category.HOME');
+    expect(android).toContain('android.intent.category.DEFAULT');
   });
 
   it('requires a passphrase at runtime instead of saving a local encryption key', () => {
@@ -47,19 +49,26 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(drive).not.toContain('trbook-drive-encryption-key');
   });
 
-  it('keeps Google Drive backup controls out of Settings', () => {
+  it('offers explicitly user-authorized encrypted Google Drive backup and restore', () => {
     const app = read('../src/App.jsx');
-    expect(app).not.toContain('DriveBackupPanel');
-    expect(app).not.toContain('Encrypted Cloud Backup');
-    expect(app).not.toContain('Connect secure backup');
+    const drive = read('../src/DriveUserMode.source.jsx');
+    expect(app).toContain('<DriveBackupPanel');
+    expect(app).toContain('profileEmail={extras.profile?.email||\'\'}');
+    expect(drive).toContain('https://www.googleapis.com/auth/drive.file');
+    expect(drive).toContain('requirePassphrase()');
+    expect(drive).toContain('encryptDriveBackup');
+    expect(drive).toContain('decryptDriveBackup');
+    expect(drive).toContain('onRestore(payload)');
   });
 
   it('stores one AES-GCM encrypted backup in the same hidden private path for restore', () => {
     const app = read('../src/App.jsx');
-    expect(app).toContain("path: '.tr-accountant/backup.enc'");
-    expect(app).toContain("directory: Directory.Data");
+    expect(app).toContain("const fileName = '.tr-accountant/backup.enc'");
+    expect(app).toContain("directory: Directory.Documents");
     expect(app).toContain("name: 'AES-GCM'");
-    expect(app).toContain("tr-accountant-local-backup-key");
+    expect(app).toContain('wrappedKey');
+    expect(app).toContain('encryptData(dataKey, backup)');
+    expect(app).toContain('decryptValue(passwordKey, container.wrappedKey)');
     expect(app).not.toContain("path: 'TR BOOK/' + fileName");
   });
 
@@ -74,10 +83,12 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const restoreStart = app.indexOf('async function restoreLocalFolder()');
     const restoreEnd = app.indexOf('async function restoreBackup(file)', restoreStart);
     const restoreFunction = app.slice(restoreStart, restoreEnd);
-    expect(exportFunction).toContain("path: '.tr-accountant/backup.enc'");
+    expect(exportFunction).toContain("const fileName = '.tr-accountant/backup.enc'");
     expect(restoreFunction).toContain("path: '.tr-accountant/backup.enc'");
-    expect(exportFunction).toContain('encryptData(key, backup)');
-    expect(restoreFunction).toContain('decryptValue(key, file.data)');
+    expect(exportFunction).toContain('encryptData(dataKey, backup)');
+    expect(exportFunction).toContain('wrappedKey');
+    expect(restoreFunction).toContain('decryptValue(passwordKey, container.wrappedKey)');
+    expect(restoreFunction).toContain('decryptValue(dataKey, container.payload)');
     expect(exportFunction).not.toContain('Share.share');
   });
 
