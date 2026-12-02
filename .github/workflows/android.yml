@@ -128,18 +128,35 @@ jobs:
           PY
           cp public/tr-accountant-icon.jpg /tmp/tr-book-icon.jpg
           identify /tmp/tr-book-icon.jpg
-          convert /tmp/tr-book-icon.jpg -resize 512x512 /tmp/tr-book-icon.png
-          identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'
+          # Keep the supplied TR artwork intact and fit it into square launcher canvases.
+          convert /tmp/tr-book-icon.jpg -resize 512x512 -background '#0639c8' -gravity center -extent 512x512 /tmp/tr-book-icon.png
+          identify -format '%wx%h' /tmp/tr-book-icon.png | grep -qx '512x512'
           test "$(stat -c%s /tmp/tr-book-icon.png)" -gt 5000
           RES="android/app/src/main/res"
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"; size="${spec##*:}"
             mkdir -p "$RES/mipmap-$density"
-            convert /tmp/tr-book-icon.png -resize "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
+            convert /tmp/tr-book-icon.png -resize "${size}x${size}^" -gravity center -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
-            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_foreground.png"
+            # Adaptive foreground: preserve the whole logo inside Android's safe mask area.
+            convert /tmp/tr-book-icon.png -resize 288x288 -background none -gravity center -extent 432x432 "$RES/mipmap-$density/ic_launcher_foreground.png"
           done
-          rm -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          mkdir -p "$RES/mipmap-anydpi-v26"
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/tr_accountant_icon_background"/>
+            <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          mkdir -p "$RES/values"
+          cat > "$RES/values/tr_accountant_icon.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <color name="tr_accountant_icon_background">#0639C8</color>
+          </resources>
+          XML
       - name: Upload source audit for Chitti module
         uses: actions/upload-artifact@v6
         with:
