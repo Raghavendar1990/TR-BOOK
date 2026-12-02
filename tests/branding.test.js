@@ -23,7 +23,9 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(android).toContain('librsvg2-bin');
     expect(android).toContain('rsvg-convert -w 512 -h 512 public/tr-book-icon.svg');
     expect(icon).toContain('aria-label="TR ACCOUNTANT"');
-    expect(icon).toContain('TR ACCOUNTANT</text>');
+    expect(icon).toContain('<title>TR ACCOUNTANT</title>');
+    expect(icon).not.toContain('<path');
+    expect(icon).not.toContain('linearGradient id="cyan"');
     expect(icon).toContain('data:image/jpeg;base64,');
     expect(icon.length).toBeGreaterThan(10000);
     expect(portrait).toContain('data:image/jpeg;base64,');
