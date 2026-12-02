@@ -135,13 +135,13 @@ describe('Profile DOB and gender fields', () => {
 
 
 describe('cold-start PIN and fingerprint lock behavior', () => {
-  it('locks on process restart and supports optional app-switch relock', () => {
+  it('locks after a cold launch but does not relock when switching apps', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain('const [locked, setLocked] = useState(() => Boolean(readLock()))');
     expect(app).toContain('setPeople(restored); setSessionKey(key); setLocked(false)');
     expect(app).toContain('await BiometricAuth.authenticate');
-    expect(app).toContain('visibilitychange');
-    expect(app).toContain('appStateChange');
-    expect(app).toContain('appSwitchLock');
+    expect(app).not.toContain('visibilitychange');
+    expect(app).not.toContain('appStateChange');
+    expect(app).not.toContain('appSwitchLock');
   });
 });
