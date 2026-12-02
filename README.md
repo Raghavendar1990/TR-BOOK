@@ -51,9 +51,9 @@ Ledger data is stored locally first. Optional Google Drive backups are AES-GCM e
 - Change tab: standard calculator, simple/compound interest, and EMI calculator.
 - Chitti: Local and Fixed, Auto/Manual, member serial winner schedule, payments/partial/pending, member statement, and PDF share. Auction/discount formulas are not guessed; taker revised monthly amounts require the agreed rule or a manual amount.
 - Profile fields include photo, name, mobile, address, DOB, automatically calculated age, gender and email. Profile and Chitti data are included in local JSON backup and encrypted with ledger data when PIN protection is enabled.
-- New local backups are stored in the app-private `TR ACCOUNTANT` directory. Restore also checks the previous `TR BOOK` directory for older backups. Exported JSON is plaintext and must be kept safe.
+- New encrypted local backups are stored in the app-private `TR BOOK/backup.json` path as an AES-GCM container. Restore also checks legacy `TR BOOK/backup.enc`, `.TR BOOK/backup.enc`, and `.tr-accountant/backup.enc` locations. JSON files exported for manual transfer may contain plaintext and must be kept secure.
 - Google Drive backup/restore uses versioned AES-256-GCM with PBKDF2-SHA-256 (180,000 iterations) and remains compatible with earlier encrypted backups and a user-entered passphrase of at least 12 characters. The passphrase is never saved by the app; keep it safe and use the same passphrase when restoring on another device. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. New loan-proof uploads are capped at 700 KB, matching transaction proofs; validated legacy stored attachments remain readable within the 8 MB compatibility limit.
-- Regular App Mode is enabled. Home/Default Launcher mode was removed at the user's request.
+- Regular App Mode remains the default. Android builds also expose an optional Home / Default Launcher role; the user must still select TR ACCOUNTANT in Android Settings → Apps → Default apps → Home app.
 - The approved TR ACCOUNTANT icon asset (`tr-book-icon.svg`) is used for the app header, web splash, PWA and Android launcher. The separate `tr-book-portrait.svg` asset is used as the header profile fallback.
 
 GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR-BOOK/`. The latest verified Pages workflow must pass before considering the web deployment current.
@@ -99,16 +99,21 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - [x] Member balance sheets/statements and PDF/WhatsApp sharing
 
 ### Backup and deployment
-- [x] App-private TR ACCOUNTANT backup folder; Restore also checks the legacy TR BOOK folder
+- [x] App-private TR BOOK backup folder with encrypted container and compatible legacy encrypted backup locations
 - [x] Encrypted, user-authorized Google Drive backup/restore
 - [ ] Google OAuth Client ID configured and actual Gmail/Drive authorization tested
 - [x] GitHub Pages build/deploy uses `/TR-BOOK/` base path
 - [x] Latest recorded Pages workflow succeeded
 - [ ] Direct live URL/browser verification (network access unavailable in this run)
-- [ ] Repository private visibility (currently Public; GitHub connector does not expose repository-visibility mutation)
+- [ ] Repository private visibility (currently Public; the available GitHub connection has admin permission but no repository-visibility write action)
 - [ ] Confirm private hosting plan/provider before changing visibility; Pages site is public
 
-Business-mode/invoice requirements remain a separate TR ACCOUNTS APP scope and are not marked complete yet in TR ACCOUNTANT.
+### Business mode and GST invoice
+- [x] TR BUSINESS accounts and customer records
+- [x] Company name, GST number, phone, address, optional company logo and optional digital signature
+- [x] Item-wise GST rates with intra-state CGST/SGST and inter-state IGST
+- [x] A4 GST invoice PDF generation and Android share sheet (including optional Gmail/Email app)
+- [ ] Additional office phone numbers and physical-device validation of invoice rendering/sharing
 
 **Verified build currently available:** Debug APK only; self-signed debug certificate. No release signing, OAuth, or physical-device verification yet.
 

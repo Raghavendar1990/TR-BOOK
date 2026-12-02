@@ -1,0 +1,33 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+describe('Android APK workflow reliability', () => {
+  const workflow = read('../.github/workflows/android.yml');
+
+  it('does not cancel an in-flight APK build when a newer commit is pushed', () => {
+    expect(workflow).toContain('cancel-in-progress: false');
+    expect(workflow).not.toMatch(/cancel-in-progress:\\s*true/);
+  });
+
+  it('verifies the signed APK before uploading the installable artifact', () => {
+    const verify = workflow.indexOf('- name: Verify APK signature and size');
+    const upload = workflow.indexOf('- name: Upload installable debug APK');
+    expect(verify).toBeGreaterThan(-1);
+    expect(upload).toBeGreaterThan(verify);
+    expect(workflow).toContain('apksigner verify --verbose');
+    expect(workflow).toContain('name: TR-ACCOUNTANT-debug-apk');
+    expect(workflow).toContain('android/app/build/outputs/apk/debug/app-debug.apk');
+  });
+});
+
+describe('Chitti taker serial history', () => {
+  const patch = read('../scripts/patch-chitti.py');
+
+  it('uses the original schedule serial when a taker is promoted to current serial one', () => {
+    expect(patch).toContain('target.originalMemberSerial??currentRow?.serial??members.findIndex(m=>m.id===targetId)+1');
+    expect(patch).toContain('takenMemberSerial:1');
+    expect(patch).toContain('members=[taker,...members.filter(m=>m.id!==targetId)]');
+  });
+});
