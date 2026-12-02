@@ -24,7 +24,8 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(android).toContain('librsvg2-bin');
     expect(android).toContain('rsvg-convert -w 512 -h 512 -o /tmp/tr-book-icon.png /tmp/tr-book-icon.svg');
     expect(android).toContain('ic_launcher_foreground.png');
-    expect(android).toContain("identify -format '%[opaque]' /tmp/tr-book-icon.png | grep -qx 'True'");
+    expect(android).toContain("identify -format '%m %wx%h' /tmp/tr-book-icon.png | grep -qx 'PNG 512x512'");
+    expect(android).toContain('stat -c%s /tmp/tr-book-icon.png');
     expect(android).toContain('android.intent.category.HOME');
     expect(android).toContain('android.intent.category.DEFAULT');
     const icon = read('../public/tr-accountant-icon.svg');
