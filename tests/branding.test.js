@@ -43,18 +43,12 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.jpg');
   });
 
-  it('exposes user-authorized encrypted Drive backup and selectable launch mode in Settings', () => {
+  it('keeps encrypted Google Drive backup and launch mode out of Settings', () => {
     const app = read('../src/App.jsx');
-    const panels = read('../src/DriveUserMode.source.jsx');
-    expect(app).toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
-    expect(app).toContain('<DriveBackupPanel');
-    expect(app).toContain('<UserModePanel');
-    expect(app).toContain('onChange={mode=>saveExtras({...extras,appMode:mode})}');
-    expect(panels).toContain("scope: 'openid email https://www.googleapis.com/auth/drive.file'");
-    expect(panels).toContain('encryptDriveBackup');
-    expect(panels).toContain('decryptDriveBackup');
-    expect(panels).toContain('passphrase.trim().length < 12');
-    expect(panels).not.toContain('localStorage');
+    expect(app).not.toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
+    expect(app).not.toContain('<DriveBackupPanel');
+    expect(app).not.toContain('<UserModePanel');
+    expect(app).not.toContain('Encrypted Google Drive Backup');
   });
 
 });
