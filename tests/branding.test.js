@@ -199,3 +199,15 @@ describe('calculator history persistence', () => {
     expect(patch).not.toContain('historyReady=useRef(false)');
   });
 });
+
+
+describe('calculator history display', () => {
+  it('limits each saved calculator entry to three readable text lines', () => {
+    const styles = read('../src/style.css');
+    expect(styles).toContain('.history .txdetail b');
+    expect(styles).toContain('-webkit-line-clamp: 1');
+    expect(styles).toContain('.history .txdetail small');
+    expect(styles).toContain('-webkit-line-clamp: 2');
+    expect(styles).toContain('.history .tx > b');
+  });
+});

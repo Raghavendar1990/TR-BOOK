@@ -358,3 +358,15 @@
 .app:has(.featureTop[class*="feature-"]) .sheetHead{
   background:var(--ui-soft) !important;border-bottom:1px solid var(--ui-border) !important;color:var(--ui-accent) !important;
 }
+
+
+/* Calculator history: keep each entry readable within three text lines. */
+.history .txdetail b,
+.history .txdetail small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.history .txdetail b { -webkit-line-clamp: 1; }
+.history .txdetail small { -webkit-line-clamp: 2; }
+.history .tx > b { white-space: nowrap; flex-shrink: 0; }
