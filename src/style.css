@@ -244,3 +244,15 @@
 .gmailInfoPhoto{width:76px;height:76px;border-radius:50%;object-fit:cover;margin:12px auto}
 .gmailInfoName{display:block;font-size:17px;margin-top:4px}
 .gmailInfoEmail{font-size:14px;color:var(--muted,#77818c);margin:6px 0 20px;overflow-wrap:anywhere}
+
+
+/* Chitti and member modify/delete menus */
+.chitCardActions{position:relative;display:flex;align-items:center;gap:6px}
+.chitCardActions .chitCard{flex:1;min-width:0}
+.chittiActionMenuButton{width:42px;height:42px;flex:0 0 42px;border:1px solid #d9e6f3;border-radius:13px;background:#f1f7fd;color:#236bb9;display:grid;place-items:center}
+.chittiActionMenu{position:absolute;z-index:20;right:5px;top:48px;min-width:142px;padding:6px;background:#fff;border:1px solid #dce7f2;border-radius:13px;box-shadow:0 8px 24px rgba(25,55,90,.16);display:grid;gap:4px}
+.chittiActionMenu button{border:0;border-radius:9px;background:#f3f8fd;color:#245f9f;text-align:left;padding:11px 13px;font-weight:650}
+.chittiActionMenu button.dangerAction{color:#c73535;background:#fff2f2}
+.chittiMemberRow{position:relative}
+.memberActionButton{width:34px;height:38px;flex-basis:34px;background:transparent;border:0}
+.chittiActionMenu.memberActionMenu{top:auto;bottom:-86px;right:8px}
