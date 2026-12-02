@@ -219,9 +219,9 @@ export default function App() {
 
   async function completeFirstRegistration() {
     const nameValue = registrationName.trim();
-    const mobileValue = registrationMobile.replace(/\\D/g, '');
+    const mobileValue = registrationMobile.replace(/\D/g, '');
     const emailValue = registrationEmail.trim().toLowerCase();
-    if (!nameValue || mobileValue.length < 10 || !registrationGender || !registrationDob || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailValue)) {
+    if (!nameValue || mobileValue.length < 10 || !registrationGender || !registrationDob || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
       setNotice(text('పేరు, సరైన మొబైల్, జెండర్, DOB, Gmail వివరాలన్నీ నమోదు చేయండి','Enter name, valid mobile, gender, DOB and a valid Gmail address'));
       return;
     }
