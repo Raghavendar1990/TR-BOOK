@@ -465,9 +465,9 @@ export default function App() {
   function makeLegacyBackupIdentity() {
     const profile = extras.profile || {};
     const email = (backupLoginId || profile.email || '').trim().toLowerCase();
-    const phoneNumber = (backupPhone || profile.mobile || '').replace(/\\D/g, '');
+    const phoneNumber = (backupPhone || profile.mobile || '').replace(/\D/g, '');
     const dob = (backupDob || profile.dob || '').trim();
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || phoneNumber.length < 10 || !dob) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phoneNumber.length < 10 || !dob) {
       throw new Error('Legacy backup identity details are incomplete');
     }
     return JSON.stringify(['TR ACCOUNTANT BACKUP KEY V1', email, phoneNumber, dob]);
