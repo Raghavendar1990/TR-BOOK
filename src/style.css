@@ -235,3 +235,5 @@
 
 /* Keep first-registration fields compact; reserve PIN spacing for PIN entry only. */
 .lockCard .field{font-size:16px;letter-spacing:normal;text-align:left}
+
+.userModePanel .settingrow{width:100%;border:0;text-align:left;font:inherit}.userModePanel .settingrow.selected{outline:1px solid #1769e0;background:#f5faff}.userModePanel .settingrow:disabled{opacity:.5;cursor:not-allowed}
