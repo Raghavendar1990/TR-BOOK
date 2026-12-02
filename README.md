@@ -12,6 +12,8 @@ A mobile-first personal ledger with a Khatabook-inspired flow (original implemen
 - PIN lock using PBKDF2-derived AES-GCM encryption for ledger data
 - Optional Android fingerprint authentication for cold-start unlock when enabled
 - Android debug APK build via GitHub Actions
+- Android launcher role: remains a normal app-drawer app and can also be selected manually as the Android Home app
+- Android local JSON backups are stored in the app-private `TR BOOK` folder; restore also checks the legacy `TR ACCOUNTANT` folder
 
 
 ## Web deployment (GitHub Pages)
