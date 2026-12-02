@@ -22,6 +22,8 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
     expect(android).toContain('librsvg2-bin');
     expect(android).toContain('rsvg-convert -w 512 -h 512 public/tr-book-icon.svg');
+    expect(android).toContain('android.intent.category.HOME');
+    expect(android).toContain('android.intent.category.DEFAULT');
     expect(icon).toContain('aria-label="TR ACCOUNTANT"');
     expect(icon).toContain('<title>TR ACCOUNTANT</title>');
     expect(icon).not.toContain('<path');
@@ -66,7 +68,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const exportFunction = app.slice(start, end);
     expect(exportFunction).toContain("path: 'TR BOOK/' + fileName");
     expect(exportFunction).not.toContain('Share.share');
-    expect(app).toContain("for (const folder of ['TR ACCOUNTANT', 'TR BOOK'])");
+    expect(app).toContain("for (const folder of ['TR BOOK', 'TR ACCOUNTANT'])");
   });
 
   it('requires strong enrolled fingerprint for the fingerprint-only unlock action', () => {
