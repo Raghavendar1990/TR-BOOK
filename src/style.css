@@ -223,3 +223,7 @@
 .drawerBrand .drawerProfilePhoto{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #d8eaff;background:#edf5fc}
 .gmailAvatarButton{overflow:hidden;padding:0}
 .gmailAvatar{width:100%;height:100%;border-radius:12px;object-fit:cover}
+
+.gmailAvatarButton{background:#fff!important}
+.gmailLogo{display:block;width:23px;height:23px;object-fit:contain}
+.drawerProfilePhoto{width:58px;height:58px;border-radius:15px;object-fit:cover;border:1.5px solid #d8eaff;background:#edf5fc}
