@@ -178,9 +178,16 @@ export default function App() {
         const maxY = (img.naturalHeight - side) / 2;
         const sx = Math.max(0, Math.min(img.naturalWidth-side, maxX + cropX/100*maxX));
         const sy = Math.max(0, Math.min(img.naturalHeight-side, maxY + cropY/100*maxY));
-        const canvas = document.createElement('canvas'); canvas.width=512; canvas.height=512;
-        canvas.getContext('2d').drawImage(img,sx,sy,side,side,0,0,512,512);
-        const photo = canvas.toDataURL('image/jpeg',0.88);
+        // Normalize every cropped profile image to a crisp 1024 × 1024 square.
+        // High-quality resampling keeps the profile sharp while standardizing storage size.
+        const outputSize = 1024;
+        const canvas = document.createElement('canvas');
+        canvas.width = outputSize; canvas.height = outputSize;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, outputSize, outputSize);
+        const photo = canvas.toDataURL('image/jpeg',0.94);
         const saved = await saveExtras({...extras,profile:{...photoCrop,photo}});
         if(saved) setNotice(text('ప్రొఫైల్ ఫోటో సేవ్ అయింది','Profile photo saved'));
         setPhotoCrop(null);
