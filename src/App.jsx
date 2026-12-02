@@ -23,8 +23,8 @@ const LEGACY_KEY = 'trbook-data';
 const EXTRA_KEY = 'trbook-extra-data';
 const ENCRYPTED_EXTRA_KEY = 'trbook-secure-extra';
 const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', age: '', gender: '', email: '' }, chitties: [], loans: [], appMode: 'regular' };
-const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile: { ...defaultExtras.profile, ...((value || {}).profile || {}) }, chitties: Array.isArray((value || {}).chitties) ? value.chitties : [], loans: Array.isArray((value || {}).loans) ? value.loans : [], appMode: value?.appMode === 'home' ? 'home' : 'regular' });
-const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: value.appMode === 'home' ? 'home' : 'regular' }; } catch { return defaultExtras; } };
+const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile: { ...defaultExtras.profile, ...((value || {}).profile || {}) }, chitties: Array.isArray((value || {}).chitties) ? value.chitties : [], loans: Array.isArray((value || {}).loans) ? value.loans : [], appMode: 'regular' });
+const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: 'regular' }; } catch { return defaultExtras; } };
 const native = Capacitor.isNativePlatform();
 const t = (lang, te, en) => lang === 'te' ? te : en;
 const readLock = () => { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch { return null; } };
@@ -508,7 +508,7 @@ export default function App() {
       if (!encrypted) throw new Error('missing');
       const restored = await decryptData(key, encrypted);
       const extraEncrypted = localStorage.getItem(ENCRYPTED_EXTRA_KEY);
-      if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); setExtras({ ...defaultExtras, ...decoded, profile: { ...defaultExtras.profile, ...(decoded.profile || {}) }, chitties: Array.isArray(decoded.chitties) ? decoded.chitties : [], appMode: decoded.appMode === 'home' ? 'home' : 'regular' }); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
+      if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); setExtras({ ...defaultExtras, ...decoded, profile: { ...defaultExtras.profile, ...(decoded.profile || {}) }, chitties: Array.isArray(decoded.chitties) ? decoded.chitties : [], appMode: 'regular' }); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
       setPeople(restored); setSessionKey(key); setLocked(false); setPinInput('');
     } catch { setPinError(text('PIN తప్పు. మళ్లీ ప్రయత్నించండి','Incorrect PIN. Try again')); }
   }
