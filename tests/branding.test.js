@@ -63,8 +63,10 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
 
   it('stores one AES-GCM encrypted backup in the same hidden private path for restore', () => {
     const app = read('../src/App.jsx');
-    expect(app).toContain("const fileName = '.tr-accountant/backup.enc'");
-    expect(app).toContain("directory: Directory.Documents");
+    expect(app).toContain("const LOCAL_BACKUP_DIR = '.TR BOOK'");
+    expect(app).toContain('const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.enc`');
+    expect(app).toContain('directory: Directory.Documents');
+    expect(app).toContain("path: '.tr-accountant/backup.enc', directory: Directory.Data");
     expect(app).toContain("name: 'AES-GCM'");
     expect(app).toContain('wrappedKey');
     expect(app).toContain('encryptData(dataKey, backup)');
@@ -83,8 +85,8 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const restoreStart = app.indexOf('async function restoreLocalFolder()');
     const restoreEnd = app.indexOf('async function restoreBackup(file)', restoreStart);
     const restoreFunction = app.slice(restoreStart, restoreEnd);
-    expect(exportFunction).toContain("const fileName = '.tr-accountant/backup.enc'");
-    expect(restoreFunction).toContain("path: '.tr-accountant/backup.enc'");
+    expect(exportFunction).toContain('const fileName = LOCAL_BACKUP_FILE');
+    expect(restoreFunction).toContain('readLocalBackupFile()');
     expect(exportFunction).toContain('encryptData(dataKey, backup)');
     expect(exportFunction).toContain('wrappedKey');
     expect(restoreFunction).toContain('decryptValue(passwordKey, container.wrappedKey)');
