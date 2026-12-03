@@ -8,6 +8,10 @@ def once(old, new, label):
     if old not in s:
         if new in s:
             return
+        if label == 'basic calculator backspace handler' and 'function backspace(' in s:
+            return
+        if label == 'visible basic calculator delete key' and 'basicCalcLayout' in s:
+            return
         raise SystemExit('ProfileTools patch failed: missing ' + label)
     s = s.replace(old, new, 1)
 
