@@ -43,7 +43,7 @@ recall_pattern = r"const recall\s*=\s*\(item\)\s*=>\s*\{.*?\};"
 recall_match = re.search(recall_pattern, s, re.S)
 if not recall_match:
     raise SystemExit('ProfileTools patch failed: missing calculation history recall handler')
-recall_replacement = "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='interest')setInterest(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};"
+recall_replacement = "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);setExpression('');if(item.tool==='calc')setCalc(item.value);if(item.tool==='interest')setInterest(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};"
 s = s[:recall_match.start()] + recall_replacement + s[recall_match.end():]
 
 interest_calc_anchor = "const emiAmount=(()=>{"
