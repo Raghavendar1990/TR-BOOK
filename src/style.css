@@ -406,3 +406,25 @@
 /* Split calculator layouts bypass the legacy four-column keypad grid. */
 .calcKeys:has(.basicCalcLayout),.calcKeys:has(.scientificCalcLayout){display:block!important;width:100%;}
 .calcKeys:has(.basicCalcLayout) .basicCalcLayout,.calcKeys:has(.scientificCalcLayout) .scientificCalcLayout{width:100%;min-width:0;}
+/* Calculator sizing: slightly larger touch targets and display while preserving the approved layout and colors. */
+.calcCard{padding:16px}
+.calcDisplay{min-height:120px;padding:13px 14px}
+.calcDisplay small{font-size:14px}
+.calcDisplay strong{font-size:34px}
+.calcKeys{gap:9px}
+.calcKeys button{min-height:56px;font-size:19px}
+.basicCalcNumbers,.basicCalcOperators{gap:8px}
+.basicCalcNumbers button,.basicCalcOperators button{min-height:54px;font-size:18px}
+.scientificCalcNumbers,.scientificCalcFormulas{gap:8px}
+.scientificCalcNumbers button,.scientificCalcFormulas button{min-height:52px;font-size:16px}
+@media(max-width:420px){
+ .calcCard{padding:14px}
+ .calcDisplay{min-height:112px;padding:12px}
+ .calcDisplay strong{font-size:32px}
+ .calcKeys{gap:8px}
+ .calcKeys button{min-height:52px;font-size:18px}
+ .basicCalcNumbers,.basicCalcOperators{gap:7px;grid-template-rows:repeat(4,minmax(50px,1fr))}
+ .basicCalcNumbers button,.basicCalcOperators button{min-height:50px;font-size:17px}
+ .scientificCalcNumbers,.scientificCalcFormulas{gap:7px;grid-auto-rows:minmax(48px,1fr)}
+ .scientificCalcNumbers button,.scientificCalcFormulas button{min-height:48px;font-size:14px}
+}
