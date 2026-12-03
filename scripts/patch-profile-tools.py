@@ -83,7 +83,7 @@ scientific_end = s.find('</div>', scientific_start)
 if scientific_end < 0:
     raise SystemExit('ProfileTools patch failed: incomplete original scientific keypad')
 scientific_end += len('</div>')
-scientific_layout = """<div className="scientificCalcLayout"><div className="scientificCalcNumbers">{['7','8','9','4','5','6','1','2','3','0','.','(',')'].map(k=><button key={k} onClick={()=>setScientific(v=>v==='0'?k:v+k)}>{k}</button>)}</div><div className="scientificCalcFormulas">{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','÷','×','−','+','C','⌫','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':k==='⌫'?'calcBackspace':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):k==='⌫'?setScientific(v=>v.length<=1?'0':v.slice(0,-1)):setScientific(v=>v==='0'?(k==='π'?'pi':k):v+(k==='π'?'pi':k))}>{k}</button>)}</div></div></div>"""
+scientific_layout = """<div className="scientificCalcLayout"><div className="scientificCalcNumbers">{['7','8','9','4','5','6','1','2','3','0','.','(',')'].map(k=><button key={k} onClick={()=>setScientific(v=>v==='0'?k:v+k)}>{k}</button>)}</div><div className="scientificCalcFormulas">{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','÷','×','−','+','C','⌫','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':k==='⌫'?'calcBackspace':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):k==='⌫'?setScientific(v=>v.length<=1?'0':v.slice(0,-1)):setScientific(v=>v==='0'?(k==='π'?'pi':k):v+(k==='π'?'pi':k))}>{k}</button>)}</div></div>"""
 s = s[:scientific_start] + scientific_layout + s[scientific_end:]
 
 
