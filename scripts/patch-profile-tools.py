@@ -37,21 +37,14 @@ once(
     "const [interest,setInterest]=useState({p:'10000',r:'12',y:'1',d:'0',periodUnit:'year',rateUnit:'year',n:'4',mode:'simple'}); const [showInterestDays,setShowInterestDays]=useState(false); const [emi,setEmi]=useState({p:'100000',r:'12',m:'12'});",
     'simple and compound interest state'
 )
-once(
-    "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};",
-    "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='scientific')setScientific(item.value);if(item.tool==='interest')setInterest(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};",
-    'recall saved interest calculation'
-)
-once(
-    "const emiAmount=(()=>{",
-    "const interestResult=(()=>{const p=Math.max(0,Number(interest.p)||0),rate=Math.max(0,Number(interest.r)||0)/100,duration=Math.max(0,Number(interest.y)||0),days=Math.max(0,Math.min(30,Number(interest.d)||0)),months=(interest.periodUnit==='month'?duration:duration*12)+(days/30.4375),years=months/12,annualRate=interest.rateUnit==='month'?rate*12:rate,n=Math.max(1,Math.floor(Number(interest.n)||1));const periods=interest.rateUnit==='month'?months:years;const total=interest.mode==='compound'?p*Math.pow(1+annualRate/n,n*years):p+p*rate*periods;return {principal:p,interest:Math.max(0,total-p),total,months,years,periods,annualRate};})();\n   const emiAmount=(()=>{",
-    'simple and compound interest calculation'
-)
-once(
-    "function saveEmi(){",
-    "function saveInterest(){addHistory({tool:'interest',title:t('వడ్డీ లెక్క','Interest calculation'),detail:'₹'+money(interest.p)+' • '+interest.r+'%/'+(interest.rateUnit==='month'?t('నెల','month'):t('సంవత్సరం','year'))+' • '+interest.y+' '+(interest.periodUnit==='month'?t('నెలలు','months'):t('సంవత్సరాలు','years'))+' • '+(interest.mode==='simple'?t('సాధారణ వడ్డీ','Simple interest'):t('చక్రవడ్డీ','Compound interest')),result:'₹'+money(interestResult.interest),value:{...interest}});}\n   function saveEmi(){",
-    'save interest history on demand'
-)
+import re
+recall_pattern = r"const recall\s*=\s*\(item\)\s*=>\s*\{.*?\};"
+recall_match = re.search(recall_pattern, s, re.S)
+if not recall_match:
+    raise SystemExit('ProfileTools patch failed: missing calculation history recall handler')
+recall_replacement = "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='interest')setInterest(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};"
+s = s[:recall_match.start()] + recall_replacement + s[recall_match.end():]
+
 once(
     "const tabs=[['calc',t('Basic','Basic')],['scientific',t('Scientific','Scientific')],['emi','EMI'],['gst','GST']];",
     "const tabs=[['calc',t('Basic','Basic')],['interest',t('వడ్డీ','Interest')],['emi','EMI'],['gst','GST']];",
