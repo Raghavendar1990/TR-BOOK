@@ -84,7 +84,7 @@ once(
 # Add a month-by-month amortization schedule to the EMI tab without changing the approved page layout.
 if "monthly EMI amortization schedule" not in s:
     import re
-    emi_pattern = r"(\\{tool==='emi'&&<>[\\s\\S]*?)(\\{historyButtons\\(\\)\\})"
+    emi_pattern = r"(\{tool==='emi'&&<>[\s\S]*?)(\{historyButtons\(\)\})"
     def add_emi_schedule(match):
         block = match.group(1)
         block = re.sub(r'className="emiResult"', 'className="emiResult" style={{background:"#071B49",color:"#FFFFFF",borderColor:"#0B2E6F"}}', block, count=1)
