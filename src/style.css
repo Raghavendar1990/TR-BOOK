@@ -436,3 +436,10 @@
 .basicCalcNumbers button.calcClear,.basicCalcNumbers button.calcBackspace{font-weight:800!important}
 .basicCalcNumbers button.calcOp{font-weight:700!important}
 @media(max-width:600px){.app .extraPanel.calculatorFullscreen .basicCalcNumbers{grid-template-rows:repeat(5,minmax(0,1fr))!important;gap:7px!important}.app .extraPanel.calculatorFullscreen .basicCalcNumbers button{min-height:clamp(54px,8vh,76px)!important}}
+
+/* Final Basic keypad geometry: Samsung-style 4 columns × 5 equal round keys.
+   Keep the approved TR ACCOUNTANT colors and typography untouched. */
+.basicCalcLayout{display:block!important;width:100%!important}
+.basicCalcLayout .basicCalcNumbers{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(5,auto)!important;gap:8px!important;width:100%!important}
+.basicCalcLayout .basicCalcNumbers button{width:100%!important;aspect-ratio:1/1!important;min-height:0!important;height:auto!important;border-radius:50%!important;padding:0!important}
+@media(max-width:420px){.basicCalcLayout .basicCalcNumbers{gap:7px!important}.basicCalcLayout .basicCalcNumbers button{font-size:clamp(16px,4.4vw,21px)!important}}
