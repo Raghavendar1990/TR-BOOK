@@ -33,9 +33,12 @@ once("<span>₹{money(h.monthlyDue)}</span><span>₹{money(h.paid)}</span><em cl
 once("import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X } from 'lucide-react';",
      "import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet, CheckCircle2, AlertCircle, X, MoreVertical } from 'lucide-react';",
      'member row menu icon')
-once("const [draft,setDraft]=useState({value:'',count:0,startDate:today(),duration:0,durationAuto:true,mode:'auto',type:'local',names:[]});",
-     "const [draft,setDraft]=useState({value:'',count:0,startDate:today(),duration:0,durationAuto:true,mode:'auto',type:'local',names:[]}); const [draftMenu,setDraftMenu]=useState(-1);",
-     'member row menu state')
+# Add the draft row overflow-menu state only when it is not already present.
+if "const [draftMenu,setDraftMenu]" not in s:
+    draft_state = re.search(r"const (\\[draft,setDraft\\]=useState\\(\\{[^;]+\\}\\);)", s)
+    if not draft_state:
+        raise SystemExit('Chitti patch failed: draft state declaration not found')
+    s = s[:draft_state.end()] + " const [draftMenu,setDraftMenu]=useState(-1);" + s[draft_state.end():]
 once("function updateDraftMember(index,field,value){setDraft(prev=>({...prev,names:prev.names.map((m,i)=>i===index?{...m,[field]:value}:m)}));}",
      "function updateDraftMember(index,field,value){setDraft(prev=>({...prev,names:prev.names.map((m,i)=>i===index?{...m,[field]:value}:m)}));} function chooseDraftPerson(index,id){const person=people.find(p=>p.id===id);setDraft(prev=>({...prev,names:prev.names.map((m,i)=>i===index?{...m,personId:id,name:person?.name||'',phone:person?.phone||''}:m)}));setDraftMenu(-1);}",
      'existing person chooser')
