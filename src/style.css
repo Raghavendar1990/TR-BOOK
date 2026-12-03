@@ -480,3 +480,18 @@
 @media(max-width:420px){
   .calcDisplay small{font-size:clamp(20px,5.6vw,24px)!important}
 }
+
+/* TR BUSINESS: align business workspace accents with the approved blue/cyan brand */
+.businessPanel .textbtn{color:#1769e0}
+.businessPanel .person .avatar{background:#e4efff;color:#1769e0}
+.businessPanel .personMenu{background:#edf5ff;color:#3568a8}
+.businessPanel .ledgerHead .back{background:#eaf2ff;color:#1769e0}
+.businessPanel .ledgerBalance{background:#edf5ff}
+.businessPanel .ledgerBalance span{color:#1769e0}
+.businessPanel .ledgerActions button,.businessPanel .shareActions button{color:#1769e0}
+.businessPanel .txicon.received{background:#e5f9ff;color:#06b6d4}
+.businessPanel .txicon.given{background:#e4efff;color:#1769e0}
+.businessPanel .typeSwitch button.on{color:#1769e0}
+.businessPanel .primary{background:linear-gradient(135deg,#1769e0,#06b6d4)}
+.businessPanel .extraTabs button.on{color:#1769e0}
+.businessPanel .sectionTitle .textbtn{color:#1769e0}
