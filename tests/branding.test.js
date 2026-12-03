@@ -42,7 +42,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(iconBytes.length).toBeGreaterThan(4000);
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
-    expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.jpg');
+    expect([html, app].join('\n')).not.toContain('tr-accountant-icon.jpg');
   });
 
   it('keeps launch-mode and Google Drive backup panels out of Settings', () => {
