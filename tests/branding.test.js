@@ -45,49 +45,31 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app, android].join('\n')).not.toContain('tr-accountant-icon.jpg');
   });
 
-  it('mounts encrypted Google Drive backup and launch-mode controls in Settings', () => {
+  it('keeps launch-mode and Google Drive backup panels out of Settings', () => {
     const app = read('../src/App.jsx');
-    const drive = read('../src/DriveUserMode.source.jsx');
-    expect(app).toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
-    expect(app).toContain('<DriveBackupPanel');
-    expect(app).toContain('<UserModePanel');
-    expect(app).toContain("expectedEmail={extras.profile?.email||''}");
-    expect(app).toContain("clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID||''}");
-    expect(drive).toContain('https://www.googleapis.com/auth/drive.file');
-    expect(drive).toContain('encryptDriveBackup(backupData, passphrase)');
-    expect(drive).toContain('decryptDriveBackup(envelope, passphrase)');
-    expect(drive).toContain('setToken(accessToken)');
-    expect(drive).toContain("setToken('')");
+    expect(app).not.toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
+    expect(app).not.toContain('<DriveBackupPanel');
+    expect(app).not.toContain('<UserModePanel');
+    expect(app).not.toContain('App launch mode');
+    expect(app).not.toContain('Encrypted Google Drive Backup');
+    expect(app).not.toContain('Connect Google Drive');
   });
 
 });
 
 
-  it('uses a user passphrase for encrypted local backup and keeps legacy restore support', () => {
+  it('uses automatic DOB and mobile encryption for local backup', () => {
     const app = read('../src/App.jsx');
     const crypto = read('../src/localBackupCrypto.js');
-    const saveStart = app.indexOf('async function saveEncryptedBackup()');
-    const saveEnd = app.indexOf('async function readLocalBackupFile()', saveStart);
-    const saveFunction = app.slice(saveStart, saveEnd);
-    const restoreStart = app.indexOf('async function runEncryptedRestore()');
-    const restoreEnd = app.indexOf('async function restoreDriveBackup(value)', restoreStart);
-    const restoreFunction = app.slice(restoreStart, restoreEnd);
     expect(app).toContain("const LOCAL_BACKUP_DIR = 'TR BOOK'");
-    expect(app).toContain('const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.json`');
-    expect(app).toContain("import { encryptLocalBackup, decryptLocalBackup } from './localBackupCrypto.js'");
-    expect(saveFunction).toContain('encryptLocalBackup(backup, backupPassphrase)');
-    expect(saveFunction).toContain('backupPassphraseConfirm');
-    expect(app).toContain('path: LOCAL_BACKUP_FILE,');
-    expect(restoreFunction).toContain('container?.version === 7');
-    expect(restoreFunction).toContain('decryptLocalBackup(container, backupPassphrase)');
-    expect(restoreFunction).toContain('container?.version === 6');
-    expect(restoreFunction).toContain('makeLegacyBackupIdentity()');
-    expect(restoreFunction).toContain('encryptLocalBackup(');
-    expect(app).not.toContain('makeBackupIdentity()');
-    expect(crypto).toContain('iterations: ITERATIONS');
-    expect(crypto).toContain("name: 'PBKDF2'");
+    expect(app).toContain('encryptLocalBackupWithIdentity(backup, dob, mobile)');
+    expect(app).toContain('decryptLocalBackupWithIdentity(container, dob, mobile)');
+    expect(app).toContain('async function saveAutomaticLocalBackup(source)');
+    expect(app).toContain('async function exportBackup()');
+    expect(app).toContain('async function restoreLocalFolder()');
+    expect(crypto).toContain("keySource: 'PROFILE-DOB-MOBILE'");
+    expect(crypto).toContain('normalizeIdentity(dob, mobile)');
     expect(crypto).toContain("name: 'AES-GCM'");
-    expect(crypto).toContain('at least 12 characters');
   });
 
   it('shows saved Gmail profile details instead of reopening sign-in', () => {
@@ -161,11 +143,12 @@ describe('Profile DOB and gender fields', () => {
 
 
 describe('PIN strength requirements', () => {
-  it('requires six to eight digits for a new PIN while preserving existing cold-start unlock', () => {
+  it('allows four to six digits for a new PIN while preserving existing cold-start unlock', () => {
     const app = read('../src/App.jsx');
-    expect(app).toContain('d{6,8}$/.test(pinNew)');
-    expect(app).toContain("PIN must be 6–8 digits");
-    expect(app).not.toContain('d{4,8}$/.test(pinNew)');
+    expect(app).toContain('d{4,6}$/.test(pinNew)');
+    expect(app).toContain("PIN must be 4–6 digits");
+    expect(app).toContain('maxLength={6} value={pinNew}');
+    expect(app).toContain('maxLength={6} value={pinConfirm}');
     expect(app).toContain('async function unlockWithPin(pinValue = pinInput)');
   });
 });
