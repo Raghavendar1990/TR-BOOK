@@ -26,9 +26,9 @@ const ENCRYPTED_KEY = 'trbook-secure-ledger';
 const LEGACY_KEY = 'trbook-data';
 const EXTRA_KEY = 'trbook-extra-data';
 const ENCRYPTED_EXTRA_KEY = 'trbook-secure-extra';
-const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', age: '', gender: '', email: '' }, chitties: [], loans: [], appMode: 'regular' };
-const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile: { ...defaultExtras.profile, ...((value || {}).profile || {}) }, chitties: Array.isArray((value || {}).chitties) ? value.chitties : [], loans: Array.isArray((value || {}).loans) ? value.loans : [], appMode: (value || {}).appMode === 'home' ? 'home' : 'regular' });
-const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: value.appMode === 'home' ? 'home' : 'regular' }; } catch { return defaultExtras; } };
+const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', age: '', gender: '', email: '' }, chitties: [], loans: [], appMode: 'regular', recycleBins: {} };
+const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile: { ...defaultExtras.profile, ...((value || {}).profile || {}) }, chitties: Array.isArray((value || {}).chitties) ? value.chitties : [], loans: Array.isArray((value || {}).loans) ? value.loans : [], appMode: (value || {}).appMode === 'home' ? 'home' : 'regular', recycleBins: (value || {}).recycleBins && typeof (value || {}).recycleBins === 'object' ? (value || {}).recycleBins : {} });
+const readExtras = () => { if (readLock()) return defaultExtras; try { const value = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}'); return { ...defaultExtras, ...value, profile: { ...defaultExtras.profile, ...(value.profile || {}) }, chitties: Array.isArray(value.chitties) ? value.chitties : [], appMode: value.appMode === 'home' ? 'home' : 'regular', recycleBins: value.recycleBins && typeof value.recycleBins === 'object' ? value.recycleBins : {} }; } catch { return defaultExtras; } };
 const native = Capacitor.isNativePlatform();
 const LOCAL_BACKUP_DIR = 'TR BOOK';
 const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.json`;
@@ -153,6 +153,27 @@ export default function App() {
   }, [tab, active]);
 
   useEffect(() => { localStorage.removeItem('tr-accountant-app-switch-lock'); }, []);
+
+  // Expire soft-deleted records on startup and periodically while the app remains open.
+  useEffect(() => {
+    const prune = () => {
+      setExtras(current => {
+        const bins = current.recycleBins || {};
+        const now = Date.now();
+        const nextBins = Object.fromEntries(Object.entries(bins).map(([key,items]) => [key, Array.isArray(items) ? items.filter(item => !item.expiresAt || new Date(item.expiresAt).getTime() > now) : []]));
+        if (JSON.stringify(nextBins) === JSON.stringify(bins)) return current;
+        const next = { ...current, recycleBins: nextBins };
+        try {
+          if (readLock()) return current;
+          localStorage.setItem(EXTRA_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    };
+    prune();
+    const timer = setInterval(prune, 60*60*1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -431,9 +452,24 @@ export default function App() {
   }
 
   async function deletePerson(p) {
-    if (!confirm(text('ఈ ఖాతా మరియు లావాదేవీలు తొలగించాలా?','Delete this account and all its transactions?'))) return;
+    if (!confirm(text('ఈ ఖాతాను Recycle Bin‌కు పంపాలా? 30 రోజుల తర్వాత శాశ్వతంగా తొలగించబడుతుంది.','Move this account to Recycle Bin? It will be permanently deleted after 30 days.'))) return;
+    const deletedAt = new Date().toISOString();
+    const bins = extras.recycleBins || {};
+    const peopleBin = Array.isArray(bins.people) ? bins.people : [];
+    const nextExtras = { ...extras, recycleBins: { ...bins, people: [{ id: crypto.randomUUID(), originalId: p.id, deletedAt, expiresAt: new Date(Date.now()+30*86400000).toISOString(), payload: p }, ...peopleBin] } };
     if (!await persist(people.filter(item => item.id !== p.id))) return;
+    if (!await saveExtras(nextExtras)) { setNotice(text('Recycle Bin సేవ్ కాలేదు','Recycle Bin could not be saved')); return; }
     setActive(null); setTab('home');
+  }
+
+  async function restoreDeletedPerson(item) {
+    if (people.some(p => p.id === item.payload?.id)) { setNotice(text('ఈ ఖాతా ఇప్పటికే ఉంది','This account already exists')); return; }
+    if (!await persist([item.payload, ...people])) return;
+    await saveExtras({ ...extras, recycleBins: { ...(extras.recycleBins||{}), people: (extras.recycleBins?.people||[]).filter(x=>x.id!==item.id) } });
+  }
+  async function permanentlyDeletePerson(item) {
+    if (!confirm(text('ఈ ఖాతాను శాశ్వతంగా తొలగించాలా? తిరిగి పొందలేరు.','Permanently delete this account? This cannot be undone.'))) return;
+    await saveExtras({ ...extras, recycleBins: { ...(extras.recycleBins||{}), people: (extras.recycleBins?.people||[]).filter(x=>x.id!==item.id) } });
   }
 
   function startTransaction(txType, target = current?.id || '') {
@@ -852,7 +888,8 @@ export default function App() {
     {tab==='business'&&<BusinessPanel data={extras.business||{}} lang={lang} onSave={business=>saveExtras({...extras,business})}/>}{tab==='home'&&<>
       <section className="hero"><div className="heroTop"><span>{text('మొత్తం బాకీ','Total outstanding')}</span><Wallet size={20}/></div><h1>₹{formatMoney(people.reduce((sum,p)=>sum+Math.max(balance(p),0),0))}</h1><div className="heroStats"><div><small>{text('మొత్తం ఇచ్చినవి','Gross given')}</small><b>₹{formatMoney(totals.given)}</b></div><div><small>{text('మొత్తం తిరిగి వచ్చినవి','Gross received')}</small><b>₹{formatMoney(totals.received)}</b></div></div></section>
       <div className="quick"><button onClick={()=>startTransaction('given','')}><span className="qicon green"><ArrowUpRight/></span><b>{text('ఇచ్చాను','You gave')}</b></button><button onClick={()=>startTransaction('received','')}><span className="qicon blue"><ArrowDownLeft/></span><b>{text('వచ్చాయి','You received')}</b></button><button onClick={()=>showPersonModal()}><span className="qicon orange"><Plus/></span><b>{text('కొత్త ఖాతా','New account')}</b></button></div>
-      <div className="sectionTitle"><h2>{text('ఖాతాలు','Accounts')} <span>{people.length}</span></h2><button className="textbtn" onClick={()=>showPersonModal()}>{text('జోడించు +','Add +')}</button></div><div className="search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={text('పేరు లేదా నంబర్ వెతకండి','Search name or number')}/></div>
+      <div className="sectionTitle"><h2>{text('ఖాతాలు','Accounts')} <span>{people.length}</span></h2><button className="textbtn" onClick={()=>showPersonModal()}>{text('జోడించు +','Add +')}</button></div>
+      {!!(extras.recycleBins?.people||[]).length&&<section className="extraPanel"><div className="sectionTitle"><h3>{text('Recycle Bin','Recycle Bin')} ({extras.recycleBins.people.length})</h3></div>{extras.recycleBins.people.map(item=><div className="person" key={item.id}><div className="personText"><b>{item.payload?.name||text('ఖాతా','Account')}</b><small>{text('తొలగించిన తేదీ: ','Deleted: ')}{new Date(item.deletedAt).toLocaleString()} · {text('గడువు: ','Expires: ')}{new Date(item.expiresAt).toLocaleDateString()}</small></div><button className="personMenu" onClick={()=>restoreDeletedPerson(item)}>{text('Restore','Restore')}</button><button className="personMenu" onClick={()=>permanentlyDeletePerson(item)}><Trash2 size={16}/></button></div>)}</section>}<div className="search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={text('పేరు లేదా నంబర్ వెతకండి','Search name or number')}/></div>
       <div className="people">{filtered.map(p=><div className="person" key={p.id}><button className="personMain" onClick={()=>openPerson(p)}><div className="avatar">{p.name.slice(0,1).toUpperCase()}</div><div className="personText"><b>{p.name}</b><small>{p.phone||text('లావాదేవీలు చూడండి','View ledger')}</small></div><div className="personBal"><b className={balance(p)>=0?'due':'credit'}>₹{formatMoney(Math.abs(balance(p)))}</b><small>{balance(p)>=0?text('బాకీ ఉంది','Due'):text('అడ్వాన్స్','Advance')}</small></div><ChevronRight size={18} className="chev"/></button><button className="personMenu" title={text('సవరించు','Edit')} onClick={()=>showPersonModal(p)}><Pencil size={16}/></button></div>)}{filtered.length===0&&<div className="empty">{text('ఖాతాలు లేవు','No accounts yet')}</div>}</div>
     </>}
     {tab==='ledger'&&current&&<><div className="ledgerHead"><button className="back" onClick={()=>{setActive(null);setTab('home')}}>‹</button><div className="avatar large">{current.name.slice(0,1)}</div><h2>{current.name}</h2>{current.phone&&<p>{current.phone}</p>}<div className="ledgerBalance"><small>{text('ప్రస్తుత బ్యాలెన్స్','Current balance')}</small><strong>₹{formatMoney(Math.abs(balance(current)))}</strong><span>{balance(current)>=0?text('మీరు ఇవ్వాలి','Due from person'):text('మీకు రావాలి','Advance')}</span></div><div className="editPersonLine"><button onClick={()=>showPersonModal(current)}><Pencil size={15}/>{text('ఖాతా వివరాలు సవరించు','Edit account')}</button><button onClick={()=>deletePerson(current)}><Trash2 size={15}/>{text('ఖాతా తొలగించు','Delete account')}</button></div></div><div className="ledgerActions"><button onClick={()=>startTransaction('given',current.id)}><ArrowUpRight/>{text('ఇచ్చాను','Gave')}</button><button onClick={()=>startTransaction('received',current.id)}><ArrowDownLeft/>{text('వచ్చాయి','Received')}</button><button onClick={()=>makePdf(current)}><FileText/>{text('PDF','PDF')}</button></div><div className="shareActions"><button onClick={()=>shareWhatsApp(current)}><MessageCircle size={18}/>{text('WhatsApp','WhatsApp')}</button><button onClick={()=>shareEmail(current)}><Mail size={18}/>{text('Email','Email')}</button><button onClick={()=>makePdf(current,true)}><Share2 size={18}/>{text('PDF Share','Share PDF')}</button></div><div className="sectionTitle"><h2>{text('లావాదేవీలు','Transactions')} <span>{current.history.length}</span></h2></div><div className="history">{current.history.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(tx=><div className="tx" key={tx.id}><div className={'txicon '+tx.type}>{tx.type==='given'?<ArrowUpRight/>:<ArrowDownLeft/>}</div><div className="txdetail"><b>{tx.note||(tx.type==='given'?text('ఇచ్చారు','Given'):text('తిరిగి ఇచ్చారు','Received'))}</b><small>{dateText(tx.date)}{tx.proof?' • 📎 '+tx.proof.name:''}</small>{tx.proof&&<button className="proofLink" onClick={()=>setProofPreview(tx.proof)}><Paperclip size={13}/>{text('ప్రూఫ్ చూడండి','View proof')}</button>}</div><b className={tx.type==='given'?'due':'credit'}>{tx.type==='given'?'+':'−'}₹{formatMoney(tx.amount)}</b><button className="deleteTx" title={text('తొలగించు','Delete')} onClick={()=>removeTransaction(current,tx)}><Trash2 size={15}/></button></div>)}{current.history.length===0&&<div className="empty">{text('లావాదేవీలు ఇంకా లేవు','No transactions yet')}</div>}</div></>}
