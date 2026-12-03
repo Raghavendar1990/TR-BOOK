@@ -16,7 +16,7 @@ import { ProfilePanel, ToolsPanel } from './ProfileTools.jsx';
 import { ChittiPanel } from './Chitti.jsx';
 import { LoanAccountsPanel } from './LoanAccounts.jsx';
 import { BusinessPanel } from './Business.jsx';
-import { encryptLocalBackup, decryptLocalBackup } from './localBackupCrypto.js';
+import { encryptLocalBackup, decryptLocalBackup, encryptLocalBackupWithIdentity, decryptLocalBackupWithIdentity } from './localBackupCrypto.js';
 import { calculateGst, getGstRateSelection } from './gstCalculator.js';
 
 const DATA_KEY = 'trbook-data-v2';
@@ -511,13 +511,41 @@ export default function App() {
     setBackupDialog(mode);
   }
 
+  function localBackupIdentity() {
+    const profile = extras.profile || {};
+    return { dob: (profile.dob || '').trim(), mobile: (profile.mobile || '').replace(/\\D/g, '') };
+  }
+
+  async function saveAutomaticLocalBackup(source) {
+    const { dob, mobile } = localBackupIdentity();
+    if (!dob || mobile.length < 10) {
+      throw new Error('Profile DOB and mobile number are required for automatic local backup');
+    }
+    if (!isValidBackup(source)) throw new Error('Backup data validation failed');
+    const backup = { ...source, app: 'TR ACCOUNTANT', version: 6, exportedAt: new Date().toISOString() };
+    const container = await encryptLocalBackupWithIdentity(backup, dob, mobile);
+    await writeLocalBackupContainer(container);
+  }
+
   async function exportBackup() {
     if (!native) {
       setNotice(text('ఎన్‌క్రిప్ట్ చేసిన మొబైల్ బ్యాకప్ Android యాప్‌లో మాత్రమే అందుబాటులో ఉంటుంది','Encrypted mobile backup is available in the Android app only'));
       return;
     }
-    setPendingLocalImport(null);
-    openLocalBackupDialog('backup');
+    try {
+      await saveAutomaticLocalBackup({
+        app: 'TR ACCOUNTANT',
+        version: 6,
+        exportedAt: new Date().toISOString(),
+        people,
+        extras
+      });
+      setNotice(text('DOB, మొబైల్ నంబర్‌తో ఆటోమేటిక్ కీ తయారుచేసి TR BOOK ఫోల్డర్‌లో బ్యాకప్ సేవ్ అయింది','Backup saved in the TR BOOK folder using an automatic key from your DOB and mobile number'));
+    } catch (error) {
+      setNotice(error.message?.includes('DOB')
+        ? text('ముందుగా ప్రొఫైల్‌లో DOB, మొబైల్ నంబర్ నమోదు చేయండి','Add your DOB and mobile number to Profile first')
+        : text('స్థానిక బ్యాకప్ సేవ్ కాలేదు','Could not save local backup'));
+    }
   }
 
   function makeLegacyBackupIdentity() {
@@ -614,15 +642,25 @@ export default function App() {
     try {
       const file = await readLocalBackupFile();
       const container = JSON.parse(file.data);
-      if (isValidBackup(container)) {
-        setPendingLocalImport(container);
-        openLocalBackupDialog('import');
+      if (container?.version === 8) {
+        const { dob, mobile } = localBackupIdentity();
+        const value = await decryptLocalBackupWithIdentity(container, dob, mobile);
+        if (!isValidBackup(value)) throw new Error('Backup validation failed');
+        const restored = await restorePayload(value, {
+          saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
+          saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
+          previousExtras: extras
+        });
+        if (!restored) throw new Error('Backup restore failed');
+        setNotice(text('DOB, మొబైల్ నంబర్‌తో ఆటోమేటిక్‌గా బ్యాకప్ Restore అయింది','Backup restored automatically using your DOB and mobile number'));
         return;
       }
       setPendingLocalImport(null);
       openLocalBackupDialog(container?.version === 6 ? 'legacy' : 'restore');
-    } catch {
-      setNotice(text('TR BOOK ఫోల్డర్‌లో బ్యాకప్ దొరకలేదు','No backup was found in the TR BOOK folder'));
+    } catch (error) {
+      setNotice(error.message?.includes('DOB')
+        ? text('ప్రొఫైల్‌లోని DOB, మొబైల్ నంబర్ సరిపోలడం లేదు లేదా నమోదు కాలేదు','Profile DOB and mobile number are missing or do not match this backup')
+        : text('TR BOOK బ్యాకప్ తెరవలేకపోయాం. వివరాలు సరిపోల్చండి','Could not open the TR BOOK backup. Check your profile details'));
     }
   }
 
@@ -679,8 +717,14 @@ export default function App() {
       const value = JSON.parse(await file.text());
       if (!isValidBackup(value)) throw new Error('backup validation');
       if (native) {
-        setPendingLocalImport(value);
-        openLocalBackupDialog('import');
+        await saveAutomaticLocalBackup(value);
+        const restored = await restorePayload(value, {
+          saveLedger: savedPeople => persist(normalizePeople(savedPeople)),
+          saveExtras: savedExtras => saveExtras(normalizeExtras(savedExtras)),
+          previousExtras: extras
+        });
+        if (!restored) throw new Error('Restore could not be saved');
+        setNotice(text('JSON బ్యాకప్ Restore అయింది; DOB, మొబైల్ నంబర్‌తో ఆటోమేటిక్‌గా ఎన్‌క్రిప్ట్ చేసి సేవ్ చేశాం','JSON backup restored and automatically encrypted using your DOB and mobile number'));
         return;
       }
       const restored = await restorePayload(value, {
