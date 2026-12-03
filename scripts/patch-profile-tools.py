@@ -38,7 +38,7 @@ once(
     'simple and compound interest state'
 )
 once(
-    "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='scientific')setScientific(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};",
+    "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};",
     "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='scientific')setScientific(item.value);if(item.tool==='interest')setInterest(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};",
     'recall saved interest calculation'
 )
@@ -54,7 +54,7 @@ once(
 )
 once(
     "const tabs=[['calc',t('Basic','Basic')],['scientific',t('Scientific','Scientific')],['emi','EMI'],['gst','GST']];",
-    "const tabs=[['calc',t('Basic','Basic')],['scientific',t('Scientific','Scientific')],['interest',t('వడ్డీ','Interest')],['emi','EMI'],['gst','GST']];",
+    "const tabs=[['calc',t('Basic','Basic')],['interest',t('వడ్డీ','Interest')],['emi','EMI'],['gst','GST']];",
     'interest calculator tab'
 )
 once(
