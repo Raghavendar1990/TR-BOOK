@@ -542,3 +542,7 @@
 }
 
 /* Business sky-blue palette deployment verification */
+
+/* Calculator result cards (Interest, EMI and GST) must use the full available width. */
+.financeForm .emiResult,.financeForm .financeResult,.emiResult{display:block;width:100%;max-width:none;min-width:0;align-self:stretch;box-sizing:border-box;margin-left:0;margin-right:0}
+.financeForm .emiResult .extraPrimary,.financeForm .financeResult .extraPrimary,.emiResult .extraPrimary{display:block;width:100%;box-sizing:border-box}
