@@ -70,6 +70,39 @@ once(
 )
 
 once(
+    """import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';""",
+    """import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';
+import { applyBasicOperation } from './calculator.js';""",
+    'calculator operation helper import'
+)
+once(
+    """const [fresh,setFresh]=useState(false);""",
+    """const [fresh,setFresh]=useState(false);
+  const [expression,setExpression]=useState('');""",
+    'running calculator expression state'
+)
+once(
+    """function operate(op){setStored(num());setOperator(op);setFresh(true);}""",
+    """function operate(op){const current=num();const base=stored!==null&&operator&&!fresh?applyBasicOperation(stored,operator,current):current;setExpression(old=>old+calc+op);setStored(base);setOperator(op);setCalc(String(base));setFresh(true);}""",
+    'chained calculator operator behavior'
+)
+once(
+    """function equals(){if(stored===null||!operator)return;const b=num(),a=stored;const result=operator==='+'?a+b:operator==='−'?a-b:operator==='×'?a*b:operator==='÷'?(b===0?NaN:a/b):b;const out=Number.isFinite(result)?String(Number(result.toFixed(10))):'Error';if(out!=='Error')addHistory({tool:'calc',title:t('సాధారణ లెక్క','Basic calculation'),detail:`${a} ${operator} ${b}`,result:out,value:out});setCalc(out);setStored(null);setOperator(null);setFresh(true);}""",
+    """function equals(){if(stored===null||!operator)return;const b=num(),a=stored;const result=applyBasicOperation(a,operator,b);const out=Number.isFinite(result)?String(Number(result.toFixed(10))):'Error';if(out!=='Error')addHistory({tool:'calc',title:t('సాధారణ లెక్క','Basic calculation'),detail:expression+calc+' =',result:out,value:out});setCalc(out);setStored(null);setOperator(null);setExpression('');setFresh(true);}""",
+    'running expression equals behavior'
+)
+once(
+    """function clear(){setCalc('0');setStored(null);setOperator(null);setFresh(false);}""",
+    """function clear(){setCalc('0');setStored(null);setOperator(null);setExpression('');setFresh(false);}""",
+    'clear expression state'
+)
+once(
+    """<small>{stored!==null?stored+' '+operator:''}</small><strong>{calc}</strong>""",
+    """<small>{expression?expression+(fresh?'':calc):(stored!==null?stored+' '+operator:'')}</small><strong>{fresh&&stored!==null?stored:calc}</strong>""",
+    'full running expression display'
+)
+
+once(
     """function clear(){setCalc('0');setStored(null);setOperator(null);setFresh(false);}""",
     """function clear(){setCalc('0');setStored(null);setOperator(null);setFresh(false);}
   function backspace(){setCalc(old=>{if(fresh)return '0';const next=old.length>1?old.slice(0,-1):'0';return next==='-'?'0':next;});setFresh(false);}""",
