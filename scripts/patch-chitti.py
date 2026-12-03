@@ -146,11 +146,10 @@ if not draft_state:
 state = draft_state.group(0)
 state = re.sub(r"count:(?:'[^']*'|\\d+)", "count:0", state)
 state = re.sub(r"duration:(?:'[^']*'|\\d+)", "duration:0", state)
-if "const [draftMenu,setDraftMenu]" not in state:
-    state += " const [draftMenu,setDraftMenu]=useState(-1);"
-if "const [chitMenu,setChitMenu]" not in s:
+# draftMenu is already added by the member-row patch above; do not declare it twice.
+if "const [chitMenu,setChitMenu]" not in state:
     state += " const [chitMenu,setChitMenu]=useState('');"
-if "const [memberMenu,setMemberMenu]" not in s:
+if "const [memberMenu,setMemberMenu]" not in state:
     state += " const [memberMenu,setMemberMenu]=useState('');"
 s = s[:draft_state.start()] + state + s[draft_state.end():]
 once("async function updateMember(field,value){const next=chitties.map(c=>c.id===chit.id?{...c,members:c.members.map(m=>m.id===member.id?{...m,[field]:value}:m)}:c);if(!await updateChit(next)){setNotice(t('సభ్యుడి వివరాలు సేవ్ కాలేదు','Could not save member details'));return false;}return true;}",
