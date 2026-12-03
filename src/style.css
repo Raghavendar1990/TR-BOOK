@@ -429,12 +429,10 @@
  .scientificCalcNumbers button,.scientificCalcFormulas button{min-height:48px;font-size:14px}
 }
 
-/* Compact calculator proportions: larger, readable controls without a tall scrolling panel. */
-.calcCard{min-height:0!important;padding:12px!important}
-.calcDisplay{min-height:clamp(112px,18vh,170px)!important;height:auto!important;padding:12px 10px!important;gap:8px!important;margin-bottom:10px!important}
-.calcDisplay small{font-size:clamp(25px,6vw,40px)!important;line-height:1.2!important}
-.calcDisplay strong{font-size:clamp(20px,4.8vw,30px)!important;line-height:1.2!important}
-.basicCalcLayout{grid-template-columns:minmax(0,3fr) minmax(72px,1.05fr)!important;gap:7px!important}
-.basicCalcNumbers,.basicCalcOperators{grid-template-rows:repeat(4,minmax(48px,1fr))!important;gap:7px!important}
-.basicCalcNumbers button,.basicCalcOperators button{min-height:48px!important;font-size:clamp(17px,4vw,22px)!important}
-@media(max-width:600px){.app .extraPanel.calculatorFullscreen{overflow-y:auto!important}.app .extraPanel.calculatorFullscreen .calcDisplay{min-height:clamp(105px,16vh,150px)!important}.app .extraPanel.calculatorFullscreen .basicCalcNumbers,.app .extraPanel.calculatorFullscreen .basicCalcOperators{grid-template-rows:repeat(4,minmax(48px,1fr))!important}}
+/* Four-column Samsung-style key arrangement; preserve all existing TR theme tokens. */
+.basicCalcLayout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;gap:0!important}
+.basicCalcNumbers{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;gap:9px!important;width:100%!important}
+.basicCalcNumbers button{width:100%!important;min-width:0!important;min-height:clamp(54px,8.5vh,82px)!important;aspect-ratio:1/1!important;border-radius:999px!important;font-size:clamp(19px,5vw,28px)!important}
+.basicCalcNumbers button.calcClear,.basicCalcNumbers button.calcBackspace{font-weight:800!important}
+.basicCalcNumbers button.calcOp{font-weight:700!important}
+@media(max-width:600px){.app .extraPanel.calculatorFullscreen .basicCalcNumbers{grid-template-rows:repeat(5,minmax(0,1fr))!important;gap:7px!important}.app .extraPanel.calculatorFullscreen .basicCalcNumbers button{min-height:clamp(54px,8vh,76px)!important}}
