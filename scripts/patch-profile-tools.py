@@ -15,7 +15,7 @@ def once(old, new, label):
             if clear_start >= 0:
                 clear_end = s.find('}', clear_start)
                 if clear_end >= 0:
-                    backspace_code = "\n  function backspace(){setCalc(old=>{if(fresh)return '0';const next=old.length>1?old.slice(0,-1):'0';return next==='-'?'0':next;});setFresh(false);}"
+                    backspace_code = chr(10) + """  function backspace(){setCalc(old=>{if(fresh)return '0';const next=old.length>1?old.slice(0,-1):'0';return next==='-'?'0':next;});setFresh(false);}"""
                     s = s[:clear_end + 1] + backspace_code + s[clear_end + 1:]
                     return
         if label == 'visible basic calculator delete key' and 'basicCalcLayout' in s:
