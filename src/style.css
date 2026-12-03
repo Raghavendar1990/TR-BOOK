@@ -443,3 +443,28 @@
 .basicCalcLayout .basicCalcNumbers{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(5,auto)!important;gap:8px!important;width:100%!important}
 .basicCalcLayout .basicCalcNumbers button{width:100%!important;aspect-ratio:1/1!important;min-height:0!important;height:auto!important;border-radius:50%!important;padding:0!important}
 @media(max-width:420px){.basicCalcLayout .basicCalcNumbers{gap:7px!important}.basicCalcLayout .basicCalcNumbers button{font-size:clamp(16px,4.4vw,21px)!important}}
+
+/* Mobile-fit sizing: keep the 4×5 Basic keypad compact and centered on phone screens. */
+.basicCalcLayout .basicCalcNumbers{
+  grid-template-rows:repeat(5,auto)!important;
+  justify-items:center!important;
+  align-items:center!important;
+  gap:clamp(5px,1.8vw,8px)!important;
+}
+.basicCalcLayout .basicCalcNumbers button{
+  width:min(100%,clamp(54px,17vw,72px))!important;
+  max-width:72px!important;
+  min-height:0!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+  padding:0!important;
+  font-size:clamp(17px,4.8vw,22px)!important;
+}
+@media(max-height:740px){
+  .calcDisplay{min-height:88px!important;padding:9px 11px!important;margin-bottom:8px!important}
+  .basicCalcLayout .basicCalcNumbers{gap:5px!important}
+  .basicCalcLayout .basicCalcNumbers button{width:min(100%,clamp(50px,15vw,64px))!important;max-width:64px!important}
+}
+@media(min-width:600px){
+  .basicCalcLayout .basicCalcNumbers button{width:min(100%,78px)!important;max-width:78px!important}
+}
