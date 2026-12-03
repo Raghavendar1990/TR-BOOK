@@ -468,3 +468,15 @@
 @media(min-width:600px){
   .basicCalcLayout .basicCalcNumbers button{width:min(100%,78px)!important;max-width:78px!important}
 }
+
+/* Make the running expression (e.g. 63+36+) clearly readable on mobile. */
+.calcDisplay small{
+  font-size:clamp(21px,5.8vw,27px)!important;
+  line-height:1.35!important;
+  font-weight:600!important;
+  min-height:30px!important;
+  letter-spacing:.2px;
+}
+@media(max-width:420px){
+  .calcDisplay small{font-size:clamp(20px,5.6vw,24px)!important}
+}
