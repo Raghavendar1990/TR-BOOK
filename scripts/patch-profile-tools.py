@@ -93,7 +93,7 @@ if "monthly EMI amortization schedule" not in s:
     s, count = re.subn(emi_pattern, add_emi_schedule, s, count=1)
     if count != 1:
         raise SystemExit("Could not safely locate EMI panel for monthly schedule")
-    s += "\\n# monthly EMI amortization schedule"
+    s += "\n// monthly EMI amortization schedule"
 
 p.write_text(s, encoding='utf-8')
 
