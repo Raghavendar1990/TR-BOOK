@@ -32,9 +32,9 @@
 .extraTabs button{flex:1;min-height:38px;border:0;background:transparent;border-radius:9px;color:#6f86a0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
 .extraTabs button.on{background:#fff;color:#1769e0;box-shadow:0 1px 5px #145aa21a}
 .calcCard{background:linear-gradient(145deg,#153b78,#1769e0 70%,#06b6d4);border-radius:18px;padding:13px;color:#fff}
-.calcDisplay{min-height:84px;border-radius:12px;background:#061d4730;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;overflow:hidden}
-.calcDisplay small{font-size:12px;opacity:.7;min-height:16px}
-.calcDisplay strong{font-size:30px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.calcDisplay{min-height:104px;border-radius:12px;background:#061d4730;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px;overflow:visible}
+.calcDisplay small{font-size:13px;line-height:1.4;opacity:.82;min-height:16px;width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+.calcDisplay strong{font-size:30px;line-height:1.2;font-weight:800;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right}
 .calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .calcKeys button{min-height:47px;border:0;border-radius:12px;background:#ffffffed;color:#183c6d;font-weight:800;font-size:17px}
 .calcKeys button.calcOp{background:#d7f7ff;color:#087d9e}
