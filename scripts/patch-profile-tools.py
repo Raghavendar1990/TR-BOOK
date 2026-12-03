@@ -8,8 +8,16 @@ def once(old, new, label):
     if old not in s:
         if new in s:
             return
-        if label == 'basic calculator backspace handler' and 'function backspace(' in s:
-            return
+        if label == 'basic calculator backspace handler':
+            if 'function backspace(' in s:
+                return
+            clear_start = s.find('function clear(')
+            if clear_start >= 0:
+                clear_end = s.find('}', clear_start)
+                if clear_end >= 0:
+                    backspace_code = "\\n  function backspace(){setCalc(old=>{if(fresh)return '0';const next=old.length>1?old.slice(0,-1):'0';return next==='-'?'0':next;});setFresh(false);}"
+                    s = s[:clear_end + 1] + backspace_code + s[clear_end + 1:]
+                    return
         if label == 'visible basic calculator delete key' and 'basicCalcLayout' in s:
             return
         raise SystemExit('ProfileTools patch failed: missing ' + label)
