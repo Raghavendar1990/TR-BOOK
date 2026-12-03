@@ -35,7 +35,7 @@ once("import { FileText, Plus, ChevronLeft, ChevronRight, MessageCircle, Wallet,
      'member row menu icon')
 # Add the draft row overflow-menu state only when it is not already present.
 if "const [draftMenu,setDraftMenu]" not in s:
-    draft_state = re.search(r"const (\\[draft,setDraft\\]=useState\\(\\{[^;]+\\}\\);)", s)
+    draft_state = re.search(r"const (\[draft,setDraft\]=useState\(\{[^;]+\}\);)", s)
     if not draft_state:
         raise SystemExit('Chitti patch failed: draft state declaration not found')
     s = s[:draft_state.end()] + " const [draftMenu,setDraftMenu]=useState(-1);" + s[draft_state.end():]
