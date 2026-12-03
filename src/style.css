@@ -124,7 +124,7 @@
 .biometricToggle{display:flex!important;align-items:center;gap:10px;background:#f7fbff;border:1px solid #dce8f5;border-radius:12px;padding:12px;margin:12px 0!important}.biometricToggle input{width:20px!important;height:20px!important;flex:0 0 20px;text-align:left!important;letter-spacing:normal!important}.biometricToggle span{display:flex;flex-direction:column;gap:3px}.biometricToggle b{color:#20364e;font-size:13px}.biometricToggle small{color:#8296ad;font-size:11px;line-height:1.45}
 
 /* Left navigation drawer: replaces the bottom tab bar while preserving approved theme */
-.app{padding-bottom:env(safe-area-inset-bottom)}
+.app{padding-bottom:calc(88px + env(safe-area-inset-bottom));padding-bottom:calc(88px + constant(safe-area-inset-bottom))}
 .menuTrigger{flex:0 0 40px;margin-right:8px}
 .top{justify-content:flex-start}
 .top .brand{flex:1;min-width:0}
