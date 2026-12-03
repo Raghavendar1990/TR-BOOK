@@ -152,4 +152,25 @@ once("<span className=\"chittiMemberMeta\">{ms?.takenSerial?t('తీసుక�
      "<span className=\"chittiMemberMeta\">{ms?.takenSerial?t('తీసుకున్నారు','Taken'):t('తీసుకోలేదు','Not taken')}</span><button type=\"button\" className=\"chittiActionMenuButton memberActionButton\" aria-label=\"Member actions\" onClick={()=>setMemberMenu(memberMenu===m.id?'':m.id)}><MoreVertical size={19}/></button>{memberMenu===m.id&&<div className=\"chittiActionMenu memberActionMenu\"><button onClick={()=>modifyMember(m)}>{t('Modify','Modify')}</button><button className=\"dangerAction\" onClick={()=>deleteMember(m)}>{t('Delete','Delete')}</button></div>}</div>})}</div>",
      'Member list action menu')
 
+
+# Chitti name: persist it and show it in the create form.
+if "name:'',value:''" not in s and "name:'',value:" not in s:
+    s = s.replace("useState({value:'',count:'',startDate:today(),duration:'',durationAuto:true,mode:'auto',type:'local',names:[]})",
+                  "useState({name:'',value:'',count:'',startDate:today(),duration:'',durationAuto:true,mode:'auto',type:'local',names:[]})", 1)
+if "draft.name" not in s:
+    form_input = re.search(r"(<input[^>]*value=\\{draft\\.value\\}[^>]*/?>)", s)
+    if not form_input:
+        raise SystemExit('Chitti patch failed: value input for adding Chitti name not found')
+    name_input = '<input className="extraField" value={draft.name||\'\'} onChange={e=>setDraft(prev=>({...prev,name:e.target.value}))} placeholder={t(\'చిట్టీ పేరు\',\'Chitti name\')} aria-label={t(\'చిట్టీ పేరు\',\'Chitti name\')}/>'
+    s = s[:form_input.start()] + name_input + s[form_input.start():]
+    create_start = s.find("async function createChit()")
+    if create_start < 0:
+        raise SystemExit('Chitti patch failed: create function not found for name validation')
+    object_match = re.search(r"(const next=\\[\\{id:crypto\\.randomUUID\\(\\),)", s[create_start:])
+    if not object_match:
+        raise SystemExit('Chitti patch failed: new Chitti object not found for name persistence')
+    pos = create_start + object_match.end()
+    s = s[:pos] + "name:draft.name.trim()," + s[pos:]
+    s = s.replace("function createChit(){", "function createChit(){", 1)
+
 p.write_text(s)
