@@ -71,7 +71,7 @@ once(
 )
 once(
     """{['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','=',''].map((key,i)=>key?<button key={i} className={['÷','×','−','+','='].includes(key)?'calcOp':key==='C'?'calcClear':''} onClick={()=>key==='C'?clear():key==='±'?setCalc(String(-num())):key==='%'?setCalc(String(num()/100)):key==='.'?decimal():key==='='?equals():['+','−','×','÷'].includes(key)?operate(key):digit(key)}>{key}</button>:<span key={i}/>)}</div>""",
-    """{['C','⌫','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map((key,i)=><button key={i} className={['÷','×','−','+','='].includes(key)?'calcOp':key==='C'?'calcClear':key==='⌫'?'calcBackspace':''} onClick={()=>key==='C'?clear():key==='⌫'?backspace():key==='±'?setCalc(String(-num())):key==='%'?setCalc(String(num()/100)):key==='.'?decimal():key==='='?equals():['+','−','×','÷'].includes(key)?operate(key):digit(key)}>{key}</button>)}</div>""",
+    """<div className="basicCalcLayout"><div className="basicCalcNumbers">{['7','8','9','4','5','6','1','2','3','0','.','='].map((key,i)=><button key={i} className={key==='='?'calcOp':''} onClick={()=>key==='.'?decimal():key==='='?equals():digit(key)}>{key}</button>)}</div><div className="basicCalcOperators">{['C','⌫','±','%','÷','×','−','+'].map((key,i)=><button key={i} className={['÷','×','−','+'].includes(key)?'calcOp':key==='C'?'calcClear':key==='⌫'?'calcBackspace':''} onClick={()=>key==='C'?clear():key==='⌫'?backspace():key==='±'?setCalc(String(-num())):key==='%'?setCalc(String(num()/100)):operate(key)}>{key}</button>)}</div></div>""",
     'visible basic calculator delete key'
 )
 once(
