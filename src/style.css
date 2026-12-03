@@ -429,18 +429,13 @@
  .scientificCalcNumbers button,.scientificCalcFormulas button{min-height:48px;font-size:14px}
 }
 
-/* Samsung-style calculator presentation requested for Basic and Scientific modes. */
-.calcCard{background:#171719!important;color:#f5f5f7!important;border-radius:0!important;padding:14px 12px!important;min-height:calc(100dvh - 150px)}
-.calcDisplay{background:transparent!important;border:0!important;min-height:clamp(230px,36vh,420px)!important;padding:18px 8px!important;justify-content:flex-end!important;gap:12px!important}
-.calcDisplay small{font-size:clamp(30px,8vw,54px)!important;line-height:1.22!important;color:#f5f5f7!important;opacity:1!important;text-align:right!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
-.calcDisplay strong{font-size:clamp(22px,5.5vw,34px)!important;line-height:1.25!important;color:#aeb0b5!important;text-align:right!important}
-.calcKeys{gap:10px!important}
-.calcKeys button{min-height:clamp(62px,11vh,92px)!important;border-radius:999px!important;background:linear-gradient(145deg,#414246,#28292c)!important;color:#f5f5f7!important;border:1px solid #505155!important;box-shadow:inset 0 1px 2px #ffffff20,0 2px 5px #0005!important;font-size:clamp(20px,5vw,29px)!important;font-weight:500!important}
-.calcKeys button.calcOp{background:linear-gradient(145deg,#414246,#28292c)!important;color:#f5f5f7!important}
-.calcKeys button.calcClear{background:linear-gradient(145deg,#414246,#28292c)!important;color:#f5f5f7!important}
-.calcKeys button:last-child{background:linear-gradient(145deg,#ffb35b,#f28a27)!important;color:#fff!important;border-color:#f59b3d!important}
-.scientificKeys{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
-.scientificKeys button{min-height:clamp(54px,9vh,78px)!important;border-radius:999px!important;background:linear-gradient(145deg,#414246,#28292c)!important;color:#ededf0!important;border:1px solid #505155!important;box-shadow:inset 0 1px 2px #ffffff20,0 2px 5px #0005!important;font-size:clamp(15px,4vw,23px)!important;font-weight:500!important}
-.scientificKeys button.calcOp{background:linear-gradient(145deg,#414246,#28292c)!important;color:#f5f5f7!important}
-.scientificKeys button.calcClear{background:linear-gradient(145deg,#414246,#28292c)!important;color:#f5f5f7!important}
-@media(max-width:420px){.calcCard{padding:10px 8px!important}.calcKeys{gap:7px!important}.scientificKeys{gap:6px!important}}
+/* Samsung-inspired calculator layout only; preserve TR ACCOUNTANT blue/cyan palette. */
+.calcCard{border-radius:18px;padding:14px 12px;min-height:calc(100dvh - 150px)}
+.calcDisplay{min-height:clamp(230px,36vh,420px);padding:18px 8px;justify-content:flex-end;gap:12px}
+.calcDisplay small{font-size:clamp(30px,8vw,54px);line-height:1.22;white-space:pre-wrap;overflow-wrap:anywhere}
+.calcDisplay strong{font-size:clamp(22px,5.5vw,34px);line-height:1.25}
+.calcKeys{gap:10px}
+.calcKeys button{min-height:clamp(62px,11vh,92px);border-radius:999px;font-size:clamp(20px,5vw,29px)}
+.scientificKeys{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scientificKeys button{min-height:clamp(54px,9vh,78px);border-radius:999px;font-size:clamp(15px,4vw,23px)}
+@media(max-width:420px){.calcCard{padding:10px 8px}.calcKeys{gap:7px}.scientificKeys{gap:6px}}
