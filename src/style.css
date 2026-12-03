@@ -48,6 +48,9 @@
 .financeResult b{display:block;color:#0284C7;font-size:18px;margin:6px 0}
 .financeResult span,.emiResult span{display:block;color:#4f7297;font-size:12px;margin-top:4px}
 .emiResult{background:linear-gradient(135deg,#e9f3ff,#e3fbff);border:1px solid #cde7fb;border-radius:15px;padding:14px}
+/* Keep the Interest/EMI result panel full-width on mobile and fullscreen layouts. */
+.financeForm>.emiResult{display:block;width:100%;max-width:none;min-width:0;align-self:stretch;box-sizing:border-box;margin:0}
+.financeForm>.emiResult .extraPrimary{display:block;width:100%;box-sizing:border-box}
 .emiResult strong{display:block;font-size:28px;color:#0284C7;margin:7px 0}
 .chitList{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .chitCard{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#f6fbff;border:1px solid #dceaf7;border-radius:14px;padding:12px;color:#0284C7}
