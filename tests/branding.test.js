@@ -206,7 +206,11 @@ describe('calculator history persistence', () => {
     const patch = read('../scripts/patch-profile-tools.py');
     const profileTools = readGzip('../src/ProfileTools.jsx.gz');
     expect(patch).toContain('function saveInterest()');
-    expect(patch).toContain("interest.mode==='compound'?p*Math.pow(1+rate/n,n*years):p+p*rate*years");
+    expect(patch).toContain("interest.periodUnit==='month'?duration:duration*12");
+    expect(patch).toContain("interest.rateUnit==='month'?rate*12:rate");
+    expect(patch).toContain("interest.mode==='compound'?p*Math.pow(1+annualRate/n,n*years):p+p*rate*periods");
+    expect(patch).toContain("value={interest.rateUnit||'year'}");
+    expect(patch).toContain("value={interest.periodUnit||'year'}");
     expect(patch).toContain("['interest',t('వడ్డీ','Interest')]");
     expect(patch).toContain('Compounding frequency per year');
     expect(patch).toContain('onClick={saveInterest}');
