@@ -142,11 +142,11 @@ s = s[:scientific_start] + scientific_layout + s[scientific_end:]
 # Calculation history is stored separately and is intentionally untouched.
 if "Reset GST inputs on tab open" not in s:
     import re
-    gst_state = re.search(r"const\\s+\\[gst\\s*,\\s*setGst\\]\\s*=\\s*useState\\(", s)
+    gst_state = re.search(r"const\s+\[gst\s*,\s*setGst\]\s*=\s*useState\(", s)
     if not gst_state:
         raise SystemExit("ProfileTools patch failed: GST state declaration not found")
     if "useEffect" not in s:
-        s = "import { useEffect } from 'react';\\n" + s
+        s = "import { useEffect } from 'react';\n" + s
     # Insert after the complete GST useState declaration, not after the first
     # semicolon-like token inside its object initializer.
     history_decl = s.find("const [history", gst_state.end())
