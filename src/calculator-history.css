@@ -7,3 +7,8 @@
 .calcHistoryItem strong{white-space:nowrap;color:#344b72}
 .scientificDisplay{font-size:1.35rem!important;text-align:right;margin-bottom:10px}
 .scientificKeys{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* Keep entered calculator expressions readable line by line without enlarging the display. */
+.calcDisplay{align-items:stretch;justify-content:flex-start}
+.calcDisplay small{display:block;width:100%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.5}
+.scientificDisplay{display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;text-align:left!important;line-height:1.5}
