@@ -146,7 +146,7 @@ if "Reset GST inputs on tab open" not in s:
     if not gst_state:
         raise SystemExit("ProfileTools patch failed: GST state declaration not found")
     if "useEffect" not in s[:s.find("function ") if "function " in s else len(s)]:
-        s = re.sub(r"import\\s+\\{([^}]*?)\\buseState\\b([^}]*)\\}\\s+from\\s+['\\\"]react['\\\"];",
+        s = re.sub(r"import\s+\{([^}]*?)\buseState\b([^}]*)\}\s+from\s+['\"]react['\"];",
                    lambda m: "import {"+m.group(1)+"useState, useEffect"+m.group(2)+"} from 'react';", s, count=1)
     effect = """
   // Reset only the GST form values when the GST tab is opened; keep saved history intact.
