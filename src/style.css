@@ -429,13 +429,12 @@
  .scientificCalcNumbers button,.scientificCalcFormulas button{min-height:48px;font-size:14px}
 }
 
-/* Samsung-inspired calculator layout only; preserve TR ACCOUNTANT blue/cyan palette. */
-.calcCard{border-radius:18px;padding:14px 12px;min-height:calc(100dvh - 150px)}
-.calcDisplay{min-height:clamp(230px,36vh,420px);padding:18px 8px;justify-content:flex-end;gap:12px}
-.calcDisplay small{font-size:clamp(30px,8vw,54px);line-height:1.22;white-space:pre-wrap;overflow-wrap:anywhere}
-.calcDisplay strong{font-size:clamp(22px,5.5vw,34px);line-height:1.25}
-.calcKeys{gap:10px}
-.calcKeys button{min-height:clamp(62px,11vh,92px);border-radius:999px;font-size:clamp(20px,5vw,29px)}
-.scientificKeys{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.scientificKeys button{min-height:clamp(54px,9vh,78px);border-radius:999px;font-size:clamp(15px,4vw,23px)}
-@media(max-width:420px){.calcCard{padding:10px 8px}.calcKeys{gap:7px}.scientificKeys{gap:6px}}
+/* Compact calculator proportions: larger, readable controls without a tall scrolling panel. */
+.calcCard{min-height:0!important;padding:12px!important}
+.calcDisplay{min-height:clamp(112px,18vh,170px)!important;height:auto!important;padding:12px 10px!important;gap:8px!important;margin-bottom:10px!important}
+.calcDisplay small{font-size:clamp(25px,6vw,40px)!important;line-height:1.2!important}
+.calcDisplay strong{font-size:clamp(20px,4.8vw,30px)!important;line-height:1.2!important}
+.basicCalcLayout{grid-template-columns:minmax(0,3fr) minmax(72px,1.05fr)!important;gap:7px!important}
+.basicCalcNumbers,.basicCalcOperators{grid-template-rows:repeat(4,minmax(48px,1fr))!important;gap:7px!important}
+.basicCalcNumbers button,.basicCalcOperators button{min-height:48px!important;font-size:clamp(17px,4vw,22px)!important}
+@media(max-width:600px){.app .extraPanel.calculatorFullscreen{overflow-y:auto!important}.app .extraPanel.calculatorFullscreen .calcDisplay{min-height:clamp(105px,16vh,150px)!important}.app .extraPanel.calculatorFullscreen .basicCalcNumbers,.app .extraPanel.calculatorFullscreen .basicCalcOperators{grid-template-rows:repeat(4,minmax(48px,1fr))!important}}
