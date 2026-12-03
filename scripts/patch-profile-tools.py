@@ -74,11 +74,18 @@ once(
     """<div className="basicCalcLayout"><div className="basicCalcNumbers">{['7','8','9','4','5','6','1','2','3','0','.','='].map((key,i)=><button key={i} className={key==='='?'calcOp':''} onClick={()=>key==='.'?decimal():key==='='?equals():digit(key)}>{key}</button>)}</div><div className="basicCalcOperators">{['C','⌫','±','%','÷','×','−','+'].map((key,i)=><button key={i} className={['÷','×','−','+'].includes(key)?'calcOp':key==='C'?'calcClear':key==='⌫'?'calcBackspace':''} onClick={()=>key==='C'?clear():key==='⌫'?backspace():key==='±'?setCalc(String(-num())):key==='%'?setCalc(String(num()/100)):operate(key)}>{key}</button>)}</div></div>""",
     'visible basic calculator delete key'
 )
-once(
-    """{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','+','C','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):setScientific(v=>v==='0'?(k==='π'?'pi':k):v+(k==='π'?'pi':k))}>{k}</button>)}</div>""",
-    """<div className="scientificCalcLayout"><div className="scientificCalcNumbers">{['7','8','9','4','5','6','1','2','3','0','.','(',')'].map(k=><button key={k} onClick={()=>setScientific(v=>v==='0'?k:v+k)}>{k}</button>)}</div><div className="scientificCalcFormulas">{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','÷','×','−','+','C','⌫','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':k==='⌫'?'calcBackspace':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):k==='⌫'?setScientific(v=>v.length<=1?'0':v.slice(0,-1)):setScientific(v=>v==='0'?(k==='π'?'pi':k):v+(k==='π'?'pi':k))}>{k}</button>)}</div></div>""",
-    'scientific keypad split layout'
-)
+# Split the original scientific keypad into a left digit pad and right function/operator pad.
+import re
+scientific_start = s.find("{['sin(")
+if scientific_start < 0:
+    raise SystemExit('ProfileTools patch failed: missing original scientific keypad')
+scientific_end = s.find('</div>', scientific_start)
+if scientific_end < 0:
+    raise SystemExit('ProfileTools patch failed: incomplete original scientific keypad')
+scientific_end += len('</div>')
+scientific_layout = """<div className="scientificCalcLayout"><div className="scientificCalcNumbers">{['7','8','9','4','5','6','1','2','3','0','.','(',')'].map(k=><button key={k} onClick={()=>setScientific(v=>v==='0'?k:v+k)}>{k}</button>)}</div><div className="scientificCalcFormulas">{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','÷','×','−','+','C','⌫','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':k==='⌫'?'calcBackspace':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):k==='⌫'?setScientific(v=>v.length<=1?'0':v.slice(0,-1)):setScientific(v=>v==='0'?(k==='π'?'pi':k):v+(k==='π'?'pi':k))}>{k}</button>)}</div></div>"""
+s = s[:scientific_start] + scientific_layout + s[scientific_end:]
+
 
 
 # Add a month-by-month amortization schedule to the EMI tab without changing the approved page layout.
