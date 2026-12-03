@@ -400,3 +400,7 @@
 .scientificCalcFormulas button{background:#d7f7ff;color:#087d9e}
 .scientificCalcFormulas button.calcClear,.scientificCalcFormulas button.calcBackspace{background:#dbeafe;color:#1554b4}
 @media(max-width:420px){.scientificCalcLayout{grid-template-columns:minmax(0,3fr) minmax(100px,1.25fr);gap:6px}.scientificCalcNumbers,.scientificCalcFormulas{gap:6px;grid-auto-rows:minmax(40px,1fr)}.scientificCalcNumbers button,.scientificCalcFormulas button{min-height:40px;font-size:13px}}
+
+/* Split calculator layouts bypass the legacy four-column keypad grid. */
+.calcKeys:has(.basicCalcLayout),.calcKeys:has(.scientificCalcLayout){display:block!important;width:100%;}
+.calcKeys:has(.basicCalcLayout) .basicCalcLayout,.calcKeys:has(.scientificCalcLayout) .scientificCalcLayout{width:100%;min-width:0;}
