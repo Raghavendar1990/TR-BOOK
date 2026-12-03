@@ -156,24 +156,16 @@ export default function App() {
 
   // Expire soft-deleted records on startup and periodically while the app remains open.
   useEffect(() => {
-    const prune = () => {
-      setExtras(current => {
-        const bins = current.recycleBins || {};
-        const now = Date.now();
-        const nextBins = Object.fromEntries(Object.entries(bins).map(([key,items]) => [key, Array.isArray(items) ? items.filter(item => !item.expiresAt || new Date(item.expiresAt).getTime() > now) : []]));
-        if (JSON.stringify(nextBins) === JSON.stringify(bins)) return current;
-        const next = { ...current, recycleBins: nextBins };
-        try {
-          if (readLock()) return current;
-          localStorage.setItem(EXTRA_KEY, JSON.stringify(next));
-        } catch {}
-        return next;
-      });
+    const prune = async () => {
+      const bins = extras.recycleBins || {};
+      const now = Date.now();
+      const nextBins = Object.fromEntries(Object.entries(bins).map(([key,items]) => [key, Array.isArray(items) ? items.filter(item => !item.expiresAt || new Date(item.expiresAt).getTime() > now) : []]));
+      if (JSON.stringify(nextBins) !== JSON.stringify(bins)) await saveExtras({ ...extras, recycleBins: nextBins });
     };
     prune();
     const timer = setInterval(prune, 60*60*1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [extras]);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
