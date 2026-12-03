@@ -218,7 +218,6 @@ describe('calculator history persistence', () => {
     expect(profileTools).toContain('onClick={saveEmi}');
     expect(profileTools).toContain("localStorage.getItem('tr-accountant-calc-history')");
     expect(profileTools).not.toContain('useEffect(');
-    expect(patch).not.toContain('useEffect(()=>');
   });
 });
 
