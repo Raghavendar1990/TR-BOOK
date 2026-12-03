@@ -184,4 +184,42 @@ if "draft.name" not in s:
     s = s[:pos] + "name:draft.name.trim()," + s[pos:]
     s = s.replace("function createChit(){", "function createChit(){", 1)
 
+
+# Manual Chitti: user-authored month-by-month plan. No automatic installment/profit/interest calculation.
+if "manualPlan:[]" not in s:
+    s = s.replace("duration:'',durationAuto:true,mode:'auto'", "duration:'',durationAuto:true,manualPlan:[],mode:'auto'", 1)
+if "function updateDraftDuration(value)" not in s:
+    anchor = "function updateDraftCount(value){"
+    if anchor not in s:
+        raise SystemExit('Chitti patch failed: duration handler insertion point missing')
+    fn = "function updateDraftDuration(value){if(value===''){setDraft(prev=>({...prev,duration:'',manualPlan:[]}));return;}const duration=Math.max(0,Math.min(120,Number(value)||0));setDraft(prev=>({...prev,duration,manualPlan:Array.from({length:duration},(_,i)=>prev.manualPlan?.[i]||{date:'',payable:'',profit:'',interest:'',total:''})}));}"
+    s = s.replace(anchor, fn+anchor, 1)
+# Bind the duration field to the manual-plan row count.
+duration_input = re.search(r"<input([^>]*value=\{draft\.duration\}[^>]*)onChange=\{e=>setDraft\(prev=>\(\{\.\.\.prev,duration:[^}]+\}\)\)\}([^>]*)/>", s)
+if duration_input and "updateDraftDuration(e.target.value)" not in duration_input.group(0):
+    s = s[:duration_input.start()] + duration_input.group(0).replace("onChange={e=>setDraft(prev=>({...prev,duration:e.target.value}))}", "onChange={e=>updateDraftDuration(e.target.value)}") + s[duration_input.end():]
+elif "value={draft.duration}" not in s:
+    raise SystemExit('Chitti patch failed: duration input not found')
+# Render editable plan rows in Manual mode, immediately before member rows.
+if "manualChittiPlan" not in s:
+    anchor = '<div className="draftMembers">'
+    if anchor not in s:
+        raise SystemExit('Chitti patch failed: member rows anchor for manual plan not found')
+    block = r'''{draft.mode==='manual'&&<section className="manualChittiPlan"><h3>{t('మాన్యువల్ నెలవారీ ప్లాన్','Manual monthly plan')}</h3><p>{t('ప్రతి నెల మొత్తాలను మీరే నమోదు చేయండి. యాప్ లెక్కలు మార్చదు.','Enter each month yourself. The app will not calculate or change these amounts.')}</p><div className="manualPlanHeader"><span>{t('నెల / తేదీ','Month / date')}</span><span>{t('కట్టవలసినది','Payable')}</span><span>{t('Profit','Profit')}</span><span>{t('Interest','Interest')}</span><span>{t('మొత్తం','Total')}</span></div>{(draft.manualPlan||[]).map((row,i)=><div className="manualPlanRow" key={i}><b>{i+1}</b><input className="extraField" type="date" value={row.date||''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,date:e.target.value}:x)}))} aria-label={'Month '+(i+1)+' date'}/><input className="extraField" inputMode="decimal" placeholder={t('కట్టవలసినది','Payable')} value={row.payable??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,payable:e.target.value}:x)}))}/><input className="extraField" inputMode="decimal" placeholder="Profit" value={row.profit??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,profit:e.target.value}:x)}))}/><input className="extraField" inputMode="decimal" placeholder="Interest" value={row.interest??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,interest:e.target.value}:x)}))}/><input className="extraField" inputMode="decimal" placeholder={t('మొత్తం','Total')} value={row.total??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,total:e.target.value}:x)}))}/></div>)}</section>}<div className="draftMembers">'''
+    s = s.replace(anchor, block, 1)
+# Persist the exact manual plan with each Chitti.
+if "manualPlan:draft.mode==='manual'" not in s:
+    create_start = s.find("async function createChit()")
+    object_match = re.search(r"(const next=\[\{id:crypto\.randomUUID\(\),)", s[create_start:])
+    if create_start < 0 or not object_match:
+        raise SystemExit('Chitti patch failed: create object for manual plan persistence not found')
+    pos = create_start + object_match.end()
+    s = s[:pos] + "manualPlan:draft.mode==='manual'?(draft.manualPlan||[]).map(row=>({...row})):[]," + s[pos:]
+# Manual member statements use the explicitly entered month amount; do not apply auto rules.
+if "manualPlan?.[selectedSerial-1]" not in s:
+    old = "const selectedSerial=Math.max(1,Number(payment.month)||1); const displayMonthly=takenSerial&&selectedSerial>takenSerial&&member?.takerMonthly!=null&&member.takerMonthly!==''?Number(member.takerMonthly):monthly;"
+    new = "const selectedSerial=Math.max(1,Number(payment.month)||1); const manualDue=chit?.mode==='manual'?Number(chit.manualPlan?.[selectedSerial-1]?.payable??NaN):NaN; const displayMonthly=chit?.mode==='manual'?(Number.isFinite(manualDue)?manualDue:null):(takenSerial&&selectedSerial>takenSerial&&member?.takerMonthly!=null&&member.takerMonthly!==''?Number(member.takerMonthly):monthly);"
+    if old in s: s=s.replace(old,new,1)
+# Add styling for compact horizontally scrollable month plan rows.
+
 p.write_text(s)
