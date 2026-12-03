@@ -546,3 +546,10 @@
 /* Calculator result cards (Interest, EMI and GST) must use the full available width. */
 .financeForm .emiResult,.financeForm .financeResult,.emiResult{display:block;width:100%;max-width:none;min-width:0;align-self:stretch;box-sizing:border-box;margin-left:0;margin-right:0}
 .financeForm .emiResult .extraPrimary,.financeForm .financeResult .extraPrimary,.emiResult .extraPrimary{display:block;width:100%;box-sizing:border-box}
+
+
+/* Readability: raise small UI copy to a comfortable mobile size without changing the layout. */
+.app :where(small,label,p,button,input,select,textarea,.textbtn,.extraMini,.extraSaved,.personText,.personBal){
+  font-size:max(14px,1em)!important;
+  line-height:1.4;
+}
