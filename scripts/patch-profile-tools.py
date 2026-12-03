@@ -142,17 +142,21 @@ s = s[:scientific_start] + scientific_layout + s[scientific_end:]
 # Calculation history is stored separately and is intentionally untouched.
 if "Reset GST inputs on tab open" not in s:
     import re
-    gst_state = re.search(r"const\s+\[gst\s*,\s*setGst\]\s*=\s*useState\([^;]+;?", s)
+    gst_state = re.search(r"const\\s+\\[gst\\s*,\\s*setGst\\]\\s*=\\s*useState\\(", s)
     if not gst_state:
         raise SystemExit("ProfileTools patch failed: GST state declaration not found")
     if "useEffect" not in s:
-        s = "import { useEffect } from 'react';\n" + s
+        s = "import { useEffect } from 'react';\\n" + s
+    # Insert after the complete GST useState declaration, not after the first
+    # semicolon-like token inside its object initializer.
+    history_decl = s.find("const [history", gst_state.end())
+    if history_decl < 0:
+        raise SystemExit("ProfileTools patch failed: history declaration not found after GST state")
     effect = """
   // Reset only the GST form values when the GST tab is opened; keep saved history intact.
   useEffect(()=>{if(tool==='gst'){setGst(prev=>Object.fromEntries(Object.entries(prev||{}).map(([key,value])=>[key,(typeof value==='number'||(typeof value==='string'&&value.trim()!==''&&Number.isFinite(Number(value))))?'0':value])));}},[tool]);
 """
-    insert_at = gst_state.end()
-    s = s[:insert_at] + effect + s[insert_at:]
+    s = s[:history_decl] + effect + s[history_decl:]
 
 # Add a month-by-month amortization schedule to the EMI tab without changing the approved page layout.
 if "monthly EMI amortization schedule" not in s:
