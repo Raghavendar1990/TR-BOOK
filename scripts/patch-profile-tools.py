@@ -6,6 +6,8 @@ s = p.read_text(encoding='utf-8')
 def once(old, new, label):
     global s
     if old not in s:
+        if new in s:
+            return
         raise SystemExit('ProfileTools patch failed: missing ' + label)
     s = s.replace(old, new, 1)
 
