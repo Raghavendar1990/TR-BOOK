@@ -49,7 +49,7 @@ once(
 
 once(
     "const [emi,setEmi]=useState({p:'100000',r:'12',m:'12'});",
-    "const [interest,setInterest]=useState({p:'',r:'',y:'',d:'',periodUnit:'year',rateUnit:'year',n:'4',mode:'simple'}); const [interest,setInterest]=useState({p:'',r:'',y:'',d:'',periodUnit:'year',rateUnit:'year',n:'4',mode:'simple'}); const [showInterestDays,setShowInterestDays]=useState(false); const [emi,setEmi]=useState({p:'0',r:'0',m:'0'});",
+    "const [interest,setInterest]=useState({p:'',r:'',y:'',d:'',periodUnit:'year',rateUnit:'year',n:'4',mode:'simple'}); const [showInterestDays,setShowInterestDays]=useState(false); const [emi,setEmi]=useState({p:'0',r:'0',m:'0'});",
     'simple and compound interest state'
 )
 import re
