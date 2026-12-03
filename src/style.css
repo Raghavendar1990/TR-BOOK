@@ -374,6 +374,8 @@
 
 /* Optional full-screen calculator workspace; retain the existing Blue/Cyan calculator styling. */
 .calculatorFullToggle{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 10px auto;min-height:42px}
+/* The Tools calculator toggle sits outside the fullscreen panel; lift it above the fixed panel so Exit remains reachable. */
+.app .calculatorFullToggleActive{position:fixed!important;top:calc(env(safe-area-inset-top) + 8px)!important;right:14px!important;z-index:10020!important;margin:0!important;padding:6px 12px!important;border-radius:12px!important;background:#E5F7FF!important;color:#0756B5!important;box-shadow:0 3px 14px #001b4433!important;min-height:42px!important}
 .app .extraPanel.calculatorFullscreen{position:fixed!important;inset:0!important;z-index:10000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;max-width:none!important;margin:0!important;border-radius:0!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))!important;background:#F5F8FF!important;overscroll-behavior:contain}
 .app .extraPanel.calculatorFullscreen .extraHeading{position:sticky;top:0;z-index:2;background:#F5F8FF;padding:4px 0 10px}
 /* Keep the fullscreen toggle reachable even after scrolling through long EMI/interest results. */
