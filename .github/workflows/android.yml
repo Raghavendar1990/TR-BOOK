@@ -126,9 +126,9 @@ jobs:
           ET.indent(tree, space='  ')
           tree.write(path, encoding='utf-8', xml_declaration=False)
           PY
-          cp public/tr-accountant-icon.svg /tmp/tr-book-icon.svg
-          # Render the approved, corrected SVG artwork at full launcher resolution.
-          rsvg-convert -w 512 -h 512 -o /tmp/tr-book-icon.png /tmp/tr-book-icon.svg
+          # Use the original approved photo artwork directly; avoid SVG embedded-image rendering
+          # that can produce a blank adaptive foreground on Android launchers.
+          convert public/tr-accountant-icon.jpg -auto-orient -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png
           identify -format 'Launcher icon: %m %wx%h %b\n' /tmp/tr-book-icon.png
           identify -format '%m %wx%h' /tmp/tr-book-icon.png | grep -qx 'PNG 512x512'
           test "$(stat -c%s /tmp/tr-book-icon.png)" -gt 1000
