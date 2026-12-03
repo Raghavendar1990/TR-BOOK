@@ -118,6 +118,7 @@ export default function App() {
     } catch { return 'home'; }
   });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [calculatorFullscreen, setCalculatorFullscreen] = useState(false);
   const [modal, setModal] = useState('');
   const [editPerson, setEditPerson] = useState(null);
   const [name, setName] = useState('');
@@ -226,6 +227,11 @@ export default function App() {
   const balance = p => balanceFor(p?.history || []);
 
   useEffect(() => { localStorage.setItem('trbook-language', lang); }, [lang]);
+  useEffect(() => {
+    const panels = document.querySelectorAll('.app .extraPanel');
+    panels.forEach(panel => panel.classList.toggle('calculatorFullscreen', calculatorFullscreen && (tab === 'tools' || tab === 'gst')));
+    return () => panels.forEach(panel => panel.classList.remove('calculatorFullscreen'));
+  }, [calculatorFullscreen, tab]);
   useEffect(() => { document.querySelectorAll('input[type="file"][capture]').forEach(input => input.removeAttribute('capture')); });
   useEffect(() => { const splash = document.getElementById('tr-book-splash'); if (splash) splash.remove(); }, []);
 
@@ -851,9 +857,9 @@ export default function App() {
     </>}
     {tab==='ledger'&&current&&<><div className="ledgerHead"><button className="back" onClick={()=>{setActive(null);setTab('home')}}>‹</button><div className="avatar large">{current.name.slice(0,1)}</div><h2>{current.name}</h2>{current.phone&&<p>{current.phone}</p>}<div className="ledgerBalance"><small>{text('ప్రస్తుత బ్యాలెన్స్','Current balance')}</small><strong>₹{formatMoney(Math.abs(balance(current)))}</strong><span>{balance(current)>=0?text('మీరు ఇవ్వాలి','Due from person'):text('మీకు రావాలి','Advance')}</span></div><div className="editPersonLine"><button onClick={()=>showPersonModal(current)}><Pencil size={15}/>{text('ఖాతా వివరాలు సవరించు','Edit account')}</button><button onClick={()=>deletePerson(current)}><Trash2 size={15}/>{text('ఖాతా తొలగించు','Delete account')}</button></div></div><div className="ledgerActions"><button onClick={()=>startTransaction('given',current.id)}><ArrowUpRight/>{text('ఇచ్చాను','Gave')}</button><button onClick={()=>startTransaction('received',current.id)}><ArrowDownLeft/>{text('వచ్చాయి','Received')}</button><button onClick={()=>makePdf(current)}><FileText/>{text('PDF','PDF')}</button></div><div className="shareActions"><button onClick={()=>shareWhatsApp(current)}><MessageCircle size={18}/>{text('WhatsApp','WhatsApp')}</button><button onClick={()=>shareEmail(current)}><Mail size={18}/>{text('Email','Email')}</button><button onClick={()=>makePdf(current,true)}><Share2 size={18}/>{text('PDF Share','Share PDF')}</button></div><div className="sectionTitle"><h2>{text('లావాదేవీలు','Transactions')} <span>{current.history.length}</span></h2></div><div className="history">{current.history.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(tx=><div className="tx" key={tx.id}><div className={'txicon '+tx.type}>{tx.type==='given'?<ArrowUpRight/>:<ArrowDownLeft/>}</div><div className="txdetail"><b>{tx.note||(tx.type==='given'?text('ఇచ్చారు','Given'):text('తిరిగి ఇచ్చారు','Received'))}</b><small>{dateText(tx.date)}{tx.proof?' • 📎 '+tx.proof.name:''}</small>{tx.proof&&<button className="proofLink" onClick={()=>setProofPreview(tx.proof)}><Paperclip size={13}/>{text('ప్రూఫ్ చూడండి','View proof')}</button>}</div><b className={tx.type==='given'?'due':'credit'}>{tx.type==='given'?'+':'−'}₹{formatMoney(tx.amount)}</b><button className="deleteTx" title={text('తొలగించు','Delete')} onClick={()=>removeTransaction(current,tx)}><Trash2 size={15}/></button></div>)}{current.history.length===0&&<div className="empty">{text('లావాదేవీలు ఇంకా లేవు','No transactions yet')}</div>}</div></>}
     {tab==='profile'&&<><ProfilePanel profile={extras.profile} lang={lang} onSave={handleProfileSave}/><div className="driveStatus">{gmailStatus || (extras.profile?.email ? 'Gmail: '+extras.profile.email : text('Gmail ద్వారా సైన్-ఇన్ చేయండి','Sign in with Gmail'))}</div><button className="extraSecondary" onClick={signInWithGmail} disabled={gmailBusy}><Mail size={17}/>{gmailBusy?text('కనెక్ట్ అవుతోంది...','Connecting...'):text('Gmail Login','Sign in with Gmail')}</button></>}
-    {tab==='tools'&&<ToolsPanel lang={lang}/>}
+    {tab==='tools'&&<><button type="button" className="extraSecondary calculatorFullToggle" onClick={()=>setCalculatorFullscreen(v=>!v)} aria-pressed={calculatorFullscreen}>{calculatorFullscreen?text('పూర్తి స్క్రీన్ నుంచి బయటకు','Exit full screen'):text('పూర్తి స్క్రీన్','Full screen')} ⛶</button><ToolsPanel lang={lang}/></>}
     {tab==='gst'&&<section className="extraPanel">
-      <div className="extraHeading"><div><h2>{text('GST Calculator','GST Calculator')}</h2><p>{text('GST కలపండి లేదా తీసివేయండి','Add GST or remove GST')}</p></div><Calculator size={25}/></div>
+      <div className="extraHeading"><div><h2>{text('GST Calculator','GST Calculator')}</h2><p>{text('GST కలపండి లేదా తీసివేయండి','Add GST or remove GST')}</p></div><button type="button" className="extraSecondary calculatorFullToggle" onClick={()=>setCalculatorFullscreen(v=>!v)} aria-pressed={calculatorFullscreen}>{calculatorFullscreen?text('బయటకు','Exit'):text('పూర్తి స్క్రీన్','Full screen')} ⛶</button><Calculator size={25}/></div>
       <div className="extraTabs"><button className={gstMode==='add'?'on':''} onClick={()=>setGstMode('add')}>{text('GST కలపండి','Add GST')}</button><button className={gstMode==='remove'?'on':''} onClick={()=>setGstMode('remove')}>{text('GST తీసివేయండి','Remove GST')}</button></div>
       <label>{text(gstMode==='add'?'మూల మొత్తం (GST ముందు)':'GSTతో కలిపిన మొత్తం','Amount '+(gstMode==='add'?'before GST':'including GST'))}</label>
       <input className="extraField" inputMode="decimal" type="number" min="0" value={gstAmount} onChange={e=>setGstAmount(e.target.value)} placeholder="Enter amount"/>
