@@ -140,12 +140,12 @@ s = s.replace("TR BOOK", "TR ACCOUNTANT").replace("TR-BOOK-", "TR-ACCOUNTANT-")
 
 # Add visible modify/delete actions for each Chitti and member.
 # Normalize new-Chitti defaults and add action-menu state against the actual source declaration.
-draft_state = re.search(r"const \\[draft,setDraft\\]=useState\\(\\{[^;]+\\}\\);", s)
+draft_state = re.search(r"const \[draft,setDraft\]=useState\(\{[^;]+\}\);", s)
 if not draft_state:
     raise SystemExit('Chitti patch failed: draft state declaration not found')
 state = draft_state.group(0)
-state = re.sub(r"count:\\d+", "count:''", state)
-state = re.sub(r"duration:\\d+", "duration:''", state)
+state = re.sub(r"count:(?:'[^']*'|\\d+)", "count:0", state)
+state = re.sub(r"duration:(?:'[^']*'|\\d+)", "duration:0", state)
 if "const [draftMenu,setDraftMenu]" not in state:
     state += " const [draftMenu,setDraftMenu]=useState(-1);"
 if "const [chitMenu,setChitMenu]" not in s:
