@@ -382,3 +382,12 @@
 .app .extraPanel.calculatorFullscreen .financeForm{max-width:900px;margin-left:auto;margin-right:auto}
 .app .extraPanel.calculatorFullscreen .emiResult{max-width:900px;margin-left:auto;margin-right:auto}
 @media(max-width:600px){.app .extraPanel.calculatorFullscreen{padding-left:12px!important;padding-right:12px!important}.app .extraPanel.calculatorFullscreen .calcKeys button{min-height:clamp(48px,9vh,76px)}}
+
+/* Basic calculator: number pad on the left, operations/formulas grouped on the right. */
+.basicCalcLayout{display:grid;grid-template-columns:minmax(0,3fr) minmax(76px,1fr);gap:8px;align-items:stretch;width:100%}
+.basicCalcNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(47px,1fr));gap:7px;min-width:0}
+.basicCalcOperators{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(47px,1fr));gap:7px;min-width:0}
+.basicCalcNumbers button,.basicCalcOperators button{min-width:0;min-height:47px;border:0;border-radius:12px;background:#ffffffed;color:#183c6d;font-weight:800;font-size:17px}
+.basicCalcOperators button{background:#d7f7ff;color:#087d9e}
+.basicCalcOperators button.calcClear,.basicCalcOperators button.calcBackspace{background:#dbeafe;color:#1554b4}
+@media(max-width:420px){.basicCalcLayout{grid-template-columns:minmax(0,3fr) minmax(68px,1.05fr);gap:6px}.basicCalcNumbers,.basicCalcOperators{gap:6px;grid-template-rows:repeat(4,minmax(42px,1fr))}.basicCalcNumbers button,.basicCalcOperators button{min-height:42px;font-size:15px}}
