@@ -63,5 +63,22 @@ once(
     'simple and compound interest UI'
 )
 
+once(
+    """function clear(){setCalc('0');setStored(null);setOperator(null);setFresh(false);}""",
+    """function clear(){setCalc('0');setStored(null);setOperator(null);setFresh(false);}
+  function backspace(){setCalc(old=>{if(fresh)return '0';const next=old.length>1?old.slice(0,-1):'0';return next==='-'?'0':next;});setFresh(false);}""",
+    'basic calculator backspace handler'
+)
+once(
+    """{['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','=',''].map((key,i)=>key?<button key={i} className={['÷','×','−','+','='].includes(key)?'calcOp':key==='C'?'calcClear':''} onClick={()=>key==='C'?clear():key==='±'?setCalc(String(-num())):key==='%'?setCalc(String(num()/100)):key==='.'?decimal():key==='='?equals():['+','−','×','÷'].includes(key)?operate(key):digit(key)}>{key}</button>:<span key={i}/>)}</div>""",
+    """{['C','⌫','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map((key,i)=><button key={i} className={['÷','×','−','+','='].includes(key)?'calcOp':key==='C'?'calcClear':key==='⌫'?'calcBackspace':''} onClick={()=>key==='C'?clear():key==='⌫'?backspace():key==='±'?setCalc(String(-num())):key==='%'?setCalc(String(num()/100)):key==='.'?decimal():key==='='?equals():['+','−','×','÷'].includes(key)?operate(key):digit(key)}>{key}</button>)}</div>""",
+    'visible basic calculator delete key'
+)
+once(
+    """{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','+','C','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):setScientific(v=>v==='0'?({'π':'pi'}[k]||k):v+({'π':'pi'}[k]||k))}>{k}</button>)}</div>""",
+    """{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','+','C','⌫','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':k==='⌫'?'calcBackspace':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):k==='⌫'?setScientific(v=>v.length<=1?'0':v.slice(0,-1)):setScientific(v=>v==='0'?({'π':'pi'}[k]||k):v+({'π':'pi'}[k]||k))}>{k}</button>)}</div>""",
+    'visible scientific calculator delete key'
+)
+
 p.write_text(s, encoding='utf-8')
 
