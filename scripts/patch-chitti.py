@@ -158,7 +158,7 @@ if "name:'',value:''" not in s and "name:'',value:" not in s:
     s = s.replace("useState({value:'',count:'',startDate:today(),duration:'',durationAuto:true,mode:'auto',type:'local',names:[]})",
                   "useState({name:'',value:'',count:'',startDate:today(),duration:'',durationAuto:true,mode:'auto',type:'local',names:[]})", 1)
 if "draft.name" not in s:
-    form_input = re.search(r"(<input[^>]*value=\\{draft\\.value\\}[^>]*/?>)", s)
+    form_input = re.search(r"(<input[^>]*value=\{draft\.value\}[^>]*/?>)", s)
     if not form_input:
         raise SystemExit('Chitti patch failed: value input for adding Chitti name not found')
     name_input = '<input className="extraField" value={draft.name||\'\'} onChange={e=>setDraft(prev=>({...prev,name:e.target.value}))} placeholder={t(\'చిట్టీ పేరు\',\'Chitti name\')} aria-label={t(\'చిట్టీ పేరు\',\'Chitti name\')}/>'
@@ -166,7 +166,7 @@ if "draft.name" not in s:
     create_start = s.find("async function createChit()")
     if create_start < 0:
         raise SystemExit('Chitti patch failed: create function not found for name validation')
-    object_match = re.search(r"(const next=\\[\\{id:crypto\\.randomUUID\\(\\),)", s[create_start:])
+    object_match = re.search(r"(const next=\[\{id:crypto\.randomUUID\(\),)", s[create_start:])
     if not object_match:
         raise SystemExit('Chitti patch failed: new Chitti object not found for name persistence')
     pos = create_start + object_match.end()
