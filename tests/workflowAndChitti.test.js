@@ -33,6 +33,8 @@ describe('Chitti taker serial history', () => {
 
   it('provides Taking and Non Taking controls in each Chitti member profile', () => {
     expect(patch).toContain('async function setMemberTaking(taking)');
+    expect(patch).toContain('const cycleTaker=(chit.schedule||[]).find(row=>row.takenDate&&row.memberId&&row.memberId!==member.id)');
+    expect(patch).toContain('A member has already taken this chit in the current cycle');
     expect(patch).toContain('memberTakingActions');
     expect(patch).toContain('onClick={()=>setMemberTaking(true)}');
     expect(patch).toContain('onClick={()=>setMemberTaking(false)}');
