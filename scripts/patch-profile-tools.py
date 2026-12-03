@@ -12,7 +12,8 @@ def once(old, new, label):
 once(
     """import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';""",
     """import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';
-import { calculateAgeFromDob } from './extras.js';""",
+import { calculateAgeFromDob } from './extras.js';
+import { applyBasicOperation } from './calculator.js';""",
     'DOB age helper import'
 )
 once(
@@ -69,12 +70,6 @@ once(
     'simple and compound interest UI'
 )
 
-once(
-    """import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';""",
-    """import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';
-import { applyBasicOperation } from './calculator.js';""",
-    'calculator operation helper import'
-)
 once(
     """const [fresh,setFresh]=useState(false);""",
     """const [fresh,setFresh]=useState(false);
