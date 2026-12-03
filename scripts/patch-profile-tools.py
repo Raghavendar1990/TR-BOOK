@@ -45,6 +45,19 @@ if not recall_match:
 recall_replacement = "const recall=(item)=>{setTool(item.tool);setHistoryOpen(false);if(item.tool==='calc')setCalc(item.value);if(item.tool==='interest')setInterest(item.value);if(item.tool==='emi')setEmi(item.value);if(item.tool==='gst')setGst(item.value);};"
 s = s[:recall_match.start()] + recall_replacement + s[recall_match.end():]
 
+interest_calc_anchor = "const emiAmount=(()=>{"
+if interest_calc_anchor not in s:
+    raise SystemExit('ProfileTools patch failed: missing EMI calculation anchor')
+interest_calc = """const interestResult=(()=>{const p=Math.max(0,Number(interest.p)||0),rate=Math.max(0,Number(interest.r)||0)/100,duration=Math.max(0,Number(interest.y)||0),days=Math.max(0,Math.min(30,Number(interest.d)||0)),months=(interest.periodUnit==='month'?duration:duration*12)+(days/30.4375),years=months/12,annualRate=interest.rateUnit==='month'?rate*12:rate,n=Math.max(1,Math.floor(Number(interest.n)||1));const periods=interest.rateUnit==='month'?months:years;const total=interest.mode==='compound'?p*Math.pow(1+annualRate/n,n*years):p+p*rate*periods;return {principal:p,interest:Math.max(0,total-p),total,months,years,periods,annualRate};})(); """
+if "const interestResult=(()=>{" not in s:
+    s = s.replace(interest_calc_anchor, interest_calc + interest_calc_anchor, 1)
+save_anchor = "function saveEmi(){"
+if save_anchor not in s:
+    raise SystemExit('ProfileTools patch failed: missing EMI save handler')
+save_fn = "function saveInterest(){addHistory({tool:'interest',title:t('వడ్డీ లెక్క','Interest calculation'),detail:'₹'+money(interest.p)+' • '+interest.r+'% • '+interest.y+' • '+(interest.mode==='simple'?t('సాధారణ వడ్డీ','Simple interest'):t('చక్రవడ్డీ','Compound interest')),result:'₹'+money(interestResult.interest),value:{...interest}}); } "
+if "function saveInterest(){" not in s:
+    s = s.replace(save_anchor, save_fn + save_anchor, 1)
+
 once(
     "const tabs=[['calc',t('Basic','Basic')],['scientific',t('Scientific','Scientific')],['emi','EMI'],['gst','GST']];",
     "const tabs=[['calc',t('Basic','Basic')],['interest',t('వడ్డీ','Interest')],['emi','EMI'],['gst','GST']];",
