@@ -30,4 +30,13 @@ describe('Chitti taker serial history', () => {
     expect(patch).toContain('takenMemberSerial:1');
     expect(patch).toContain('members=[taker,...members.filter(m=>m.id!==targetId)]');
   });
+
+  it('provides Taking and Non Taking controls in each Chitti member profile', () => {
+    expect(patch).toContain('async function setMemberTaking(taking)');
+    expect(patch).toContain('memberTakingActions');
+    expect(patch).toContain('onClick={()=>setMemberTaking(true)}');
+    expect(patch).toContain('onClick={()=>setMemberTaking(false)}');
+    expect(patch).toContain("t('చిట్టి తీసుకున్నట్లు నమోదు అయింది','Member marked as Taken')");
+    expect(patch).toContain("t('చిట్టి తీసుకోలేదని నమోదు అయింది','Member marked as Non Taking')");
+  });
 });
