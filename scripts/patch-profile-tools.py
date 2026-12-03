@@ -75,7 +75,7 @@ once(
     'visible basic calculator delete key'
 )
 once(
-    """{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','+','C','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):setScientific(v=>v==='0'?({'π':'pi'}[k]||k):v+({'π':'pi'}[k]||k))}>{k}</button>)}</div>""",
+    """<div className="scientificCalcLayout"><div className="scientificCalcNumbers">{['7','8','9','4','5','6','1','2','3','0','.','(',')'].map(k=><button key={k} onClick={()=>setScientific(v=>v==='0'?k:v+k)}>{k}</button>)}</div><div className="scientificCalcFormulas">{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','÷','×','−','+','C','⌫','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':k==='⌫'?'calcBackspace':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):k==='⌫'?setScientific(v=>v.length<=1?'0':v.slice(0,-1)):setScientific(v=>v==='0'?({'π':'pi'}[k]||k):v+({'π':'pi'}[k]||k))}>{k}</button>)}</div></div>""",
     """{['sin(','cos(','tan(','sqrt(','log(','ln(','π','e','^','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','+','C','⌫','='].map(k=><button key={k} className={['=','+','−','×','÷'].includes(k)?'calcOp':k==='C'?'calcClear':k==='⌫'?'calcBackspace':''} onClick={()=>k==='='?scientificResult():k==='C'?setScientific('0'):k==='⌫'?setScientific(v=>v.length<=1?'0':v.slice(0,-1)):setScientific(v=>v==='0'?({'π':'pi'}[k]||k):v+({'π':'pi'}[k]||k))}>{k}</button>)}</div>""",
     'visible scientific calculator delete key'
 )
