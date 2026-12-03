@@ -303,7 +303,7 @@
 .app:has(.featureTop.feature-tools){--ui-accent:#344B72;--ui-soft:#EEF2F8;--ui-border:#D5DEEA;--ui-wash:#F7F9FC}
 .app:has(.featureTop.feature-gst){--ui-accent:#D45C91;--ui-soft:#FFF0F6;--ui-border:#F0C9DB;--ui-wash:#FFF8FB}
 .app:has(.featureTop.feature-loans){--ui-accent:#398B58;--ui-soft:#EDF8F0;--ui-border:#CBE7D2;--ui-wash:#F6FBF7}
-.app:has(.featureTop.feature-profile){--ui-accent:#65758B;--ui-soft:#F0F3F6;--ui-border:#D9E0E8;--ui-wash:#F8F9FB}
+.app:has(.featureTop.feature-profile){--ui-accent:#1769e0;--ui-soft:#e8f7ff;--ui-border:#bfe8fb;--ui-wash:#f0f8ff}
 
 /* Main panels and full-screen forms */
 .app:has(.featureTop[class*="feature-"]) .extraPanel,
@@ -495,3 +495,45 @@
 .businessPanel .primary{background:linear-gradient(135deg,#1769e0,#06b6d4)}
 .businessPanel .extraTabs button.on{color:#1769e0}
 .businessPanel .sectionTitle .textbtn{color:#1769e0}
+
+
+/* TR ACCOUNTANT Profile: lively Blue/Cyan finish, consistent with the approved brand. */
+.app:has(.featureTop.feature-profile) .featureTop{
+  background:linear-gradient(115deg,#1558c8 0%,#1688df 52%,#06b6d4 100%)!important;
+  color:#fff!important;border:0!important;box-shadow:0 5px 16px #1769e025;
+}
+.app:has(.featureTop.feature-profile) .featureTop small{color:#d9f6ff!important}
+.app:has(.featureTop.feature-profile) .featureTop .featureBack,
+.app:has(.featureTop.feature-profile) .featureTop .iconbtn{
+  color:#fff!important;background:#ffffff24!important;border:1px solid #ffffff35!important;
+}
+.app:has(.featureTop.feature-profile) .extraPanel{
+  background:linear-gradient(160deg,#ffffff 0%,#f2f9ff 58%,#edfbff 100%)!important;
+  border:1px solid #c8e8fb!important;box-shadow:0 6px 20px #1769e018!important;
+}
+.app:has(.featureTop.feature-profile) .profilePhoto{
+  background:linear-gradient(135deg,#dceaff,#d9faff)!important;
+  color:#1769e0!important;border:4px solid #fff!important;
+  box-shadow:0 0 0 3px #65c9ed,0 7px 18px #1769e02a!important;
+}
+.app:has(.featureTop.feature-profile) .photoPick{
+  color:#075dbd!important;background:linear-gradient(100deg,#e5efff,#e1faff)!important;
+  border-color:#b9e4f8!important;font-weight:700;
+}
+.app:has(.featureTop.feature-profile) .extraPanel label{color:#286b9d!important}
+.app:has(.featureTop.feature-profile) .extraField{
+  background:#fff!important;border-color:#c9e3f5!important;
+}
+.app:has(.featureTop.feature-profile) .extraField:focus{
+  border-color:#06a9d5!important;box-shadow:0 0 0 3px #06b6d420!important;
+}
+.app:has(.featureTop.feature-profile) .driveStatus{
+  margin:12px 14px 8px;padding:12px 14px;border-radius:13px;
+  color:#145c9f;background:linear-gradient(100deg,#e7f0ff,#e2faff);
+  border:1px solid #c4e6f7;font-size:12px;overflow-wrap:anywhere;
+}
+.app:has(.featureTop.feature-profile)>.extraSecondary{
+  margin-left:14px!important;width:calc(100% - 28px)!important;
+  background:linear-gradient(110deg,#1769e0,#06b6d4)!important;
+  color:#fff!important;border:0!important;box-shadow:0 5px 14px #1769e02a;
+}
