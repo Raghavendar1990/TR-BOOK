@@ -574,6 +574,15 @@
 .calculatorToolsWrap .extraHeading h3{font-size:0!important;line-height:0!important;color:transparent!important}
 .calculatorToolsWrap .extraHeading p{display:none!important}
 
+
+/* Calculator history popup: controls and saved rows live in one overlay, never below the keypad. */
+.calculatorToolsWrap .calcHistoryControls{display:none}
+.calculatorToolsWrap .calcHistoryList{display:none}
+.calculatorToolsWrap.calculatorHistoryPopupOpen::before{content:"";position:fixed;inset:0;background:rgba(7,20,43,.48);z-index:1200}
+.calculatorToolsWrap.calculatorHistoryPopupOpen .calcHistoryControls{display:flex!important;position:fixed!important;z-index:1202!important;left:6vw!important;right:6vw!important;top:24vh!important;margin:0!important;padding:12px!important;background:#fff!important;border:1px solid #d5deea!important;border-radius:16px 16px 0 0!important;box-shadow:0 12px 34px rgba(0,0,0,.2)!important}
+.calculatorToolsWrap.calculatorHistoryPopupOpen .calcHistoryList{display:flex!important;position:fixed!important;z-index:1201!important;left:6vw!important;right:6vw!important;top:calc(24vh + 66px)!important;max-height:48vh!important;margin:0!important;padding:12px!important;background:#fff!important;border:1px solid #d5deea!important;border-top:0!important;border-radius:0 0 16px 16px!important;overflow:auto!important;box-shadow:0 12px 34px rgba(0,0,0,.2)!important}
+.calculatorToolsWrap.calculatorHistoryPopupOpen .calcHistoryControls>.extraSecondary{min-width:0!important}
+
 /* Compact History and Full Screen controls; keep clear of the calculator tabs below. */
 .calculatorToolsWrap>.calculatorHistoryToggle{position:absolute!important;top:8px!important;right:112px!important;z-index:6!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border-radius:11px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:20px!important}
 .calculatorToolsWrap>.calculatorHistoryToggle svg{width:22px!important;height:22px!important;flex-shrink:0!important}
