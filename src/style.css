@@ -558,3 +558,7 @@
 .financeGrid select{min-width:0;max-width:100%;font-size:14px;padding-left:9px;padding-right:9px}
 .financeGrid select.fullWidth{width:100%}
 @media(max-width:420px){.financeGrid select{font-size:13px;padding-left:7px;padding-right:7px}}
+
+/* Icon-only fullscreen controls, aligned to the right. */
+.calculatorFullToggle{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;margin-left:auto!important;justify-content:center!important;font-size:22px!important;line-height:1!important}
+.app .calculatorFullToggleActive,.app .extraPanel.calculatorFullscreen .calculatorFullToggle{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;right:14px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:22px!important}
