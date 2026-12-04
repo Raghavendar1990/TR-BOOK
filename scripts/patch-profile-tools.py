@@ -174,3 +174,25 @@ if "monthly EMI amortization schedule" not in s:
 
 p.write_text(s, encoding='utf-8')
 
+
+
+# Centralize calculator formulas to keep visible results and EMI schedule consistent.
+finance_import = "import { calculateInterestResult, calculateEmi } from './financeCalculations.js';"
+if finance_import not in s:
+    anchor = "import { applyBasicOperation } from './calculator.js';"
+    if anchor not in s:
+        raise SystemExit('Finance formula patch failed: calculator import anchor missing')
+    s = s.replace(anchor, anchor + chr(10) + finance_import, 1)
+
+import re
+pattern = r"const interestResult=\(\(\)=>\{.*?\}\)\(\); const emiAmount=\(\(\)=>\{.*?\}\)\(\);"
+replacement = "const interestResult=calculateInterestResult({principal:interest.p,rate:interest.r,duration:interest.y,durationUnit:interest.periodUnit,rateUnit:interest.rateUnit,days:interest.d,mode:interest.mode,frequency:interest.n}); const emiResult=calculateEmi({principal:emi.p,annualRate:emi.r,months:emi.m}); const emiAmount=emiResult.monthly;"
+s, count = re.subn(pattern, replacement, s, count=1, flags=re.S)
+if count != 1 and 'const interestResult=calculateInterestResult(' not in s:
+    raise SystemExit('Finance formula patch failed: calculation block not found')
+s = s.replace('type="number" value={emi.p}', 'type="number" min="0" value={emi.p}')
+s = s.replace('type="number" value={emi.r}', 'type="number" min="0" value={emi.r}')
+s = s.replace('type="number" value={emi.m}', 'type="number" min="0" step="1" max="600" value={emi.m}')
+s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0))}', '₹{money(emiResult.totalPayment)}')
+s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0)-Math.max(0,Number(emi.p)||0))}', '₹{money(emiResult.totalInterest)}')
+p.write_text(s, encoding='utf-8')
