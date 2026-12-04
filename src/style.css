@@ -573,3 +573,8 @@
 .calculatorToolsWrap .extraHeading h2,
 .calculatorToolsWrap .extraHeading h3{font-size:0!important;line-height:0!important;color:transparent!important}
 .calculatorToolsWrap .extraHeading p{display:none!important}
+
+/* Calculator History icon: same 48px touch target as Full Screen, beside the existing calculator glyph. */
+.calculatorToolsWrap>.calculatorHistoryToggle{position:absolute!important;top:14px!important;right:116px!important;z-index:6!important;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;margin:0!important;padding:0!important;border-radius:13px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:22px!important}
+.calculatorToolsWrap>.calculatorHistoryToggle svg{width:26px!important;height:26px!important;flex-shrink:0!important}
+.calculatorToolsWrap>.calculatorFullToggle{right:58px!important}
