@@ -221,4 +221,30 @@ if "manualPlan?.[selectedSerial-1]" not in s:
     if old in s: s=s.replace(old,new,1)
 # Add styling for compact horizontally scrollable month plan rows.
 
+
+# Start every new Chitti with no members prefilled. The user enters the
+# member count first; updateDraftCount then creates only blank member rows.
+def replace_required(old, new, label):
+    global s
+    if old in s:
+        s = s.replace(old, new)
+    elif new not in s:
+        raise SystemExit('Chitti empty-member default patch failed: ' + label)
+
+replace_required(
+    "useState({value:'',count:2,startDate:today(),duration:2,durationAuto:true,mode:'auto',type:'local',names:[]})",
+    "useState({value:'',count:0,startDate:today(),duration:0,durationAuto:true,mode:'auto',type:'local',names:[]})",
+    'initial draft defaults'
+)
+replace_required(
+    "setDraft({value:'',count:2,startDate:today(),duration:2,durationAuto:true,mode:'auto',type:'local',names:[]})",
+    "setDraft({value:'',count:0,startDate:today(),duration:0,durationAuto:true,mode:'auto',type:'local',names:[]})",
+    'post-create draft reset'
+)
+replace_required(
+    "setDraft({value:'',count:2,startDate:today(),duration:2,durationAuto:true,mode:'auto',type,names:Array.from({length:2},()=>({name:'',phone:'',personId:''}))})",
+    "setDraft({value:'',count:0,startDate:today(),duration:0,durationAuto:true,mode:'auto',type,names:[]})",
+    'New Chitti open handler'
+)
+
 p.write_text(s)
