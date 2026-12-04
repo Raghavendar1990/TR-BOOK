@@ -667,3 +667,102 @@
   right:14px!important;
   z-index:10021!important;
 }
+
+
+/* Chitti mobile card repair: reserve full width for member identity so names and phone numbers never collapse into a vertical strip. */
+@media(max-width:700px){
+  .chittiMemberRowDetailed{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:10px!important;
+    width:100%!important;
+    min-width:0!important;
+    padding:12px!important;
+    box-sizing:border-box!important;
+  }
+  .chittiMemberRowDetailed .chittiMemberIdentity{
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    gap:9px!important;
+  }
+  .chittiMemberRowDetailed .chittiMemberInfo{
+    display:flex!important;
+    flex:1 1 0!important;
+    flex-direction:column!important;
+    width:auto!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  .chittiMemberRowDetailed .chittiNameActions{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:7px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  .chittiMemberRowDetailed .chittiMemberName{
+    display:block!important;
+    flex:1 1 100%!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    text-align:left!important;
+  }
+  .chittiMemberRowDetailed .chittiQuickActions{
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    gap:7px!important;
+    max-width:100%!important;
+  }
+  .chittiMemberRowDetailed .chittiPhoneLine{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    align-items:flex-start!important;
+    gap:5px 10px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+  }
+  .chittiMemberRowDetailed .chittiPhoneLine small,
+  .chittiMemberRowDetailed .chittiDueLine{
+    display:block!important;
+    flex:1 1 100%!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.4!important;
+  }
+  .chittiMemberRowDetailed .chittiAmountCell,
+  .chittiMemberRowDetailed .chittiLockedPair{
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:40px!important;
+    grid-column:auto!important;
+    grid-row:auto!important;
+    box-sizing:border-box!important;
+    overflow-wrap:normal!important;
+  }
+  .chittiMemberRowDetailed .memberActionButton{
+    align-self:flex-end!important;
+    flex:0 0 34px!important;
+  }
+}
