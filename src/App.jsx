@@ -772,11 +772,11 @@ export default function App() {
     const {jsPDF}=await import('jspdf'),doc=new jsPDF({unit:'mm',format:'a4'}),te=lang==='te';
     const rows=(person.history||[]).slice().sort((a,b)=>new Date(a.date)-new Date(b.date)),due=balance(person),totals=totalsFor([{history:rows}]);
     // Light TR ACCOUNTANT watermark behind every statement page.
-    let watermark='';
+    let watermark='',watermarkBitmap=null;
     try {
       const response=await fetch(import.meta.env.BASE_URL+'tr-accountant-icon.jpg');
       if(response.ok){
-        const source=await createImageBitmap(await response.blob());
+        const source=await createImageBitmap(await response.blob());watermarkBitmap=source;
         const wm=document.createElement('canvas');wm.width=900;wm.height=900;
         const wctx=wm.getContext('2d');wctx.fillStyle='#fff';wctx.fillRect(0,0,900,900);
         wctx.globalAlpha=.075;wctx.drawImage(source,0,0,900,900);wctx.globalAlpha=1;
@@ -786,7 +786,7 @@ export default function App() {
     if(te){
       // Canvas text is shaped by the Android/Web browser, preserving Telugu glyphs and conjuncts.
       const W=1240,H=1754,M=76,L=48,pages=[];let canvas,ctx,y;
-      const newPage=()=>{canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);if(watermark){const mark=new Image();mark.src=watermark;ctx.globalAlpha=1;ctx.drawImage(mark,W*.18,H*.27,W*.64,W*.64);}ctx.fillStyle='#26384a';ctx.font='bold 36px "Noto Sans Telugu","Nirmala UI",sans-serif';ctx.fillText('TR ACCOUNTANT',M,88);y=150;};
+      const newPage=()=>{canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);if(watermarkBitmap){ctx.save();ctx.globalAlpha=.075;ctx.drawImage(watermarkBitmap,W*.18,H*.27,W*.64,W*.64);ctx.restore();}ctx.fillStyle='#26384a';ctx.font='bold 36px "Noto Sans Telugu","Nirmala UI",sans-serif';ctx.fillText('TR ACCOUNTANT',M,88);y=150;};
       const add=(value,bold=false)=>{ctx.font=bold?'bold 27px "Noto Sans Telugu","Nirmala UI",sans-serif':'24px "Noto Sans Telugu","Nirmala UI",sans-serif';let lineText='';for(const word of String(value??'').split(' ')){const test=lineText?lineText+' '+word:word;if(lineText&&ctx.measureText(test).width>W-M*2){if(y>H-90){pages.push(canvas.toDataURL('image/jpeg',.93));newPage();}ctx.fillText(lineText,M,y);y+=L;lineText=word;}else lineText=test;}if(lineText){if(y>H-90){pages.push(canvas.toDataURL('image/jpeg',.93));newPage();}ctx.fillText(lineText,M,y);y+=L;}};
       newPage();add('ఖాతా స్టేట్‌మెంట్',true);add('పేరు: '+person.name,true);if(person.phone)add('ఫోన్: '+person.phone);add('స్టేట్‌మెంట్ తేదీ: '+dateText(new Date()));add('మొత్తం ఇచ్చినది: ₹'+formatMoney(totals.given),true);add('మొత్తం తీసుకున్నది: ₹'+formatMoney(totals.received),true);add('ప్రస్తుత బాకీ: ₹'+formatMoney(Math.abs(due))+' ('+(due>=0?'తిరిగి రావాల్సినది':'అడ్వాన్స్')+')',true);y+=14;add('తేదీ | వివరాలు | ఇచ్చినది | తీసుకున్నది | బాకీ',true);
       let running=0;for(const tx of rows){running+=tx.type==='given'?Number(tx.amount):-Number(tx.amount);add(dateText(tx.date)+' | '+(tx.note||(tx.type==='given'?'ఇచ్చినది':'తీసుకున్నది'))+' | '+(tx.type==='given'?'₹'+formatMoney(tx.amount):'-')+' | '+(tx.type==='received'?'₹'+formatMoney(tx.amount):'-')+' | '+balanceSignFor(running)+formatMoney(Math.abs(running)));}
