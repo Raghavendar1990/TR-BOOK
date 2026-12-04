@@ -334,4 +334,107 @@ s = s.replace(const_old, const_new)
 css += "\n/* TR BOOK Chitti member ledger rows */\n.chittiMemberColumns{display:grid;grid-template-columns:minmax(135px,1.35fr) minmax(118px,1fr) repeat(3,minmax(66px,.62fr));gap:7px;align-items:center;padding:8px 10px;font-size:11px;font-weight:750;color:var(--muted,#718096);text-align:center}\n.chittiMemberColumns span:first-child,.chittiMemberColumns span:nth-child(2){text-align:left}\n.chittiMemberRowDetailed{display:grid;grid-template-columns:minmax(135px,1.35fr) minmax(118px,1fr) repeat(3,minmax(66px,.62fr));gap:7px;align-items:center;padding:10px;border:1px solid var(--border,#dbe4ef);border-radius:13px;margin:7px 0;background:var(--surface,#fff)}\n.chittiMemberIdentity{display:flex;align-items:center;gap:8px;min-width:0}\n.chittiMemberIdentity .chittiSerial{flex:0 0 22px}\n.chittiMemberInfo{min-width:0}\n.chittiMemberName{max-width:100%;overflow-wrap:anywhere;text-align:left}\n.chittiPhoneLine{display:flex;align-items:center;gap:7px;min-width:0}\n.chittiPhoneLine small{overflow-wrap:anywhere;font-size:11px}\n.chittiPaidPending{display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.35}\n.chittiPaidPending span{display:flex;justify-content:space-between;gap:4px}\n.chittiAmountCell{padding:9px 4px;border:1px solid var(--border,#dbe4ef);border-radius:9px;text-align:center;font-size:12px;font-weight:700;min-width:0;overflow-wrap:anywhere;background:var(--surface-soft,#f4f8ff)}\n.chittiAmountTotal{background:var(--accent-soft,#e9f8ff)}\n.chittiLockedPair{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border:1px solid var(--border,#dbe4ef);border-radius:9px;background:var(--surface-soft,#f4f8ff);color:var(--muted,#718096);font-size:12px;font-weight:750}\n@media(max-width:560px){.chittiMemberColumns{display:none}.chittiMemberRowDetailed{grid-template-columns:minmax(120px,1.2fr) minmax(105px,1fr) repeat(3,minmax(54px,.58fr));gap:5px;padding:8px 6px}.chittiMemberIdentity{gap:5px}.chittiMemberIdentity .chittiSerial{flex-basis:18px}.chittiMemberName{font-size:13px}.chittiPaidPending{font-size:10px}.chittiAmountCell{padding:8px 2px;font-size:11px}.chittiLockedPair{font-size:11px;gap:4px}}\n"
 css_path.write_text(css)
 
+
+# Ensure Chitti name exists in draft state, form, and persisted record.
+if "name:'',value:''" not in s:
+    s = s.replace("useState({value:'',count:0", "useState({name:'',value:'',count:0", 1)
+if "name:draft.name.trim()" not in s:
+    s = s.replace("const next=[{id:crypto.randomUUID(),manualPlan:", "const next=[{id:crypto.randomUUID(),name:(draft.name||'').trim(),manualPlan:", 1)
+if "value={draft.name||''}" not in s:
+    form_pos = s.rfind('<div className="financeGrid">')
+    if form_pos < 0:
+        raise SystemExit('Chitti name input insertion point missing')
+    name_field = '<div><label>{t(\'చిట్టీ పేరు\',\'Chitti name\')}</label><input className="extraField" value={draft.name||\'\'} onChange={e=>setDraft(prev=>({...prev,name:e.target.value}))} placeholder={t(\'చిట్టీ పేరు నమోదు చేయండి\',\'Enter Chitti name\')}/></div>'
+    s = s[:form_pos] + name_field + s[form_pos:]
+s = s.replace("setDraft({value:'',count:0,startDate:today()", "setDraft({name:'',value:'',count:0,startDate:today()")
+# Replace the statement generator with a centered-logo, named, bordered monthly statement.
+pdf = r'''  async function shareStatement(){
+    if(!chit||!member||!sheet)return;
+    const {jsPDF}=await import('jspdf');
+    const doc=new jsPDF({unit:'mm',format:'a4'});
+    const pageW=doc.internal.pageSize.getWidth(), left=14, right=pageW-14, tableW=right-left;
+    const drawWatermark=()=>{
+      doc.setTextColor(239,242,247);doc.setFont('helvetica','bold');doc.setFontSize(34);
+      doc.text('TR ACCOUNTANT',pageW/2,155,{align:'center',angle:45});
+      doc.setTextColor(25,35,50);
+    };
+    drawWatermark();
+    let y=14;
+    try{
+      const base=(import.meta.env.BASE_URL||'/');
+      const response=await fetch(base+'tr-accountant-icon.jpg');
+      if(response.ok){
+        const blob=await response.blob();
+        const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+        doc.addImage(data,'JPEG',(pageW-24)/2,y,24,24);
+        y+=27;
+      }
+    }catch(_error){}
+    doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(25,99,210);
+    const chitTitle=String(chit.name||'CHITTI').trim().toUpperCase();
+    doc.text(chitTitle,pageW/2,y,{align:'center',maxWidth:tableW});y+=5;
+    doc.setDrawColor(45,65,90);doc.setLineWidth(0.45);doc.line(left,y,right,y);y+=7;
+    doc.setFontSize(10);doc.setTextColor(25,35,50);doc.setFont('helvetica','bold');
+    doc.text(member.name,left,y);y+=5;
+    doc.setFont('helvetica','normal');doc.setFontSize(9);
+    if(member.phone){doc.text('Phone: '+member.phone,left,y);y+=5;}
+    doc.text((chit.type==='local'?'Local Chitti':'Fixed Chitti')+' | '+(chit.mode==='auto'?'Auto':'Manual')+' | Chit value: Rs. '+money(chit.value),left,y);y+=5;
+    doc.text('Members: '+chit.count+' | Duration: '+chit.duration+' months | Paid: Rs. '+money(sheet.totalPaid)+' | Balance: '+(sheet.totalOutstanding==null?'Rule required':'Rs. '+money(sheet.totalOutstanding)),left,y);y+=8;
+    const cols=[left,left+16,left+51,left+83,left+111,left+143,right];
+    const cell=(x,yy,w,h,txt,opts={})=>{
+      doc.setDrawColor(105,120,140);doc.setLineWidth(0.25);doc.rect(x,yy,w,h);
+      doc.setFont('helvetica',opts.bold?'bold':'normal');doc.setFontSize(opts.size||8);doc.setTextColor(25,35,50);
+      doc.text(String(txt??''),x+w/2,yy+h/2+1.1,{align:'center',maxWidth:w-2});
+    };
+    const drawTableHeader=()=>{
+      const h1=6,h2=7;
+      cell(cols[0],y,cols[1]-cols[0],h1,'MONTHS',{bold:true,size:7});
+      for(let i=1;i<6;i++)cell(cols[i],y,cols[i+1]-cols[i],h1,'',{bold:true});
+      y+=h1;
+      const heads=['Sr No','Date','Due (Rs.)','Paid (Rs.)','Status',''];
+      for(let i=0;i<6;i++)cell(cols[i],y,cols[i+1]-cols[i],h2,heads[i],{bold:true,size:7});
+      y+=h2;
+    };
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('MONTH-WISE STATEMENT',left,y);y+=4;
+    drawTableHeader();
+    const rows=sheet.history||[];
+    for(const h of rows){
+      if(y>270){doc.addPage();drawWatermark();y=18;drawTableHeader();}
+      const values=[h.serial,h.date,h.monthlyDue==null?'—':money(h.monthlyDue),money(h.paid),h.status,''];
+      for(let i=0;i<6;i++)cell(cols[i],y,cols[i+1]-cols[i],7,values[i],{size:7});
+      y+=7;
+    }
+    if(y>255){doc.addPage();drawWatermark();y=18;}
+    y+=6;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('PAYMENT RECORDS',left,y);y+=5;
+    const payCols=[left,left+18,left+54,left+91,left+126,right];
+    const payHeads=['Sr No','Paid Date','Amount (Rs.)','Status','Note'];
+    for(let i=0;i<5;i++)cell(payCols[i],y,payCols[i+1]-payCols[i],7,payHeads[i],{bold:true,size:7});
+    y+=7;
+    for(const p of (member.payments||[]).slice().sort((a,b)=>a.monthSerial-b.monthSerial||String(a.date).localeCompare(String(b.date)))){
+      if(y>270){doc.addPage();drawWatermark();y=18;for(let i=0;i<5;i++)cell(payCols[i],y,payCols[i+1]-payCols[i],7,payHeads[i],{bold:true,size:7});y+=7;}
+      const vals=[p.monthSerial,p.date,money(p.amount),p.status,p.note||''];
+      for(let i=0;i<5;i++)cell(payCols[i],y,payCols[i+1]-payCols[i],7,vals[i],{size:7});
+      y+=7;
+    }
+    const fileName='TR-ACCOUNTANT-'+String(chit.name||'CHITTI').replace(/[^a-z0-9-_]/gi,'_')+'-'+member.name.replace(/[^a-z0-9-_]/gi,'_')+'.pdf';
+    const blob=doc.output('blob');
+    const message='TR ACCOUNTANT Chitti statement for '+(chit.name||'Chitti')+' - '+member.name+'. Paid: Rs. '+money(sheet.totalPaid)+'. Balance: '+(sheet.totalOutstanding==null?'Rule required':'Rs. '+money(sheet.totalOutstanding))+'.';
+    if(Capacitor.isNativePlatform()){
+      const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(blob);});
+      const file=await Filesystem.writeFile({path:fileName,data,directory:Directory.Cache});
+      await Share.share({title:fileName,text:message,files:[file.uri],dialogTitle:'Share Chitti PDF'});
+    }else{
+      const shareFile=new File([blob],fileName,{type:'application/pdf'});
+      if(navigator.share&&navigator.canShare?.({files:[shareFile]}))await navigator.share({title:fileName,text:message,files:[shareFile]});
+      else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+    }
+  }
+'''
+import re
+pattern=r"  async function shareStatement\(\)\{.*?\n  \}\n  const filtered="
+s2,n=re.subn(pattern,lambda m:pdf+"\n  const filtered=",s,count=1,flags=re.S)
+if n!=1:
+    raise SystemExit('Chitti PDF function replacement did not match')
+s=s2
+
 p.write_text(s)
