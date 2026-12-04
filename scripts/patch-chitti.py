@@ -281,4 +281,24 @@ s = s.replace(
     "||{regularAmount:'',afterTakingAmount:'',total:''}"
 )
 
+
+# Keep all three monthly amount inputs visible side-by-side on phones.
+css_path = Path('src/style.css')
+css = css_path.read_text()
+if '/* TR BOOK Manual Chitti installment grid */' not in css:
+    css += """
+\n/* TR BOOK Manual Chitti installment grid */
+.manualChittiPlan{margin:18px 0;padding:14px;border-radius:16px;background:var(--surface-soft,#f4f8ff);overflow-x:auto}
+.manualChittiPlan h3{margin:0 0 8px}
+.manualChittiPlan p{margin:0 0 14px;font-size:13px;line-height:1.45}
+.manualPlanHeader,.manualPlanRow{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr));gap:7px;align-items:center}
+.manualPlanHeader{margin:0 0 8px;font-size:11px;font-weight:700;line-height:1.25;text-align:center}
+.manualPlanRow{margin:0 0 8px}
+.manualPlanRow>b{font-size:13px;text-align:center}
+.manualPlanRow .extraField{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:10px 6px;font-size:13px;text-align:center}
+.manualPlanRow .manualPlanTotal{font-weight:700;background:var(--surface,#fff)}
+@media(max-width:380px){.manualChittiPlan{padding:10px}.manualPlanHeader,.manualPlanRow{gap:4px;grid-template-columns:22px repeat(3,minmax(0,1fr))}.manualPlanHeader{font-size:10px}.manualPlanRow .extraField{padding:9px 3px;font-size:12px}}
+"""
+    css_path.write_text(css)
+
 p.write_text(s)
