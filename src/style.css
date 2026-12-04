@@ -588,3 +588,13 @@
 .calculatorToolsWrap>.calculatorHistoryToggle svg{width:22px!important;height:22px!important;flex-shrink:0!important}
 .calculatorToolsWrap>.calculatorFullToggle{top:8px!important;right:60px!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:11px!important}
 .calculatorToolsWrap>.calculatorFullToggle svg{width:22px!important;height:22px!important}
+
+
+/* Remove duplicate History / Clear History action rows beneath every calculator; keep the top History icon as the entry point. */
+.calculatorToolsWrap .calcHistoryControls,
+.calculatorToolsWrap .calcHistoryActions,
+.calculatorToolsWrap .historyActions,
+.calculatorToolsWrap .calculatorHistoryActions,
+.app .extraPanel:has(.gstHistoryItem) .calcHistoryControls{display:none!important}
+/* Only show the primary calculator's controls inside its History popup. */
+.calculatorToolsWrap.calculatorHistoryPopupOpen .calcHistoryControls{display:flex!important}
