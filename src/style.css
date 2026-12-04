@@ -256,6 +256,57 @@
 .chittiActionMenu{position:absolute;z-index:20;right:5px;top:48px;min-width:142px;padding:6px;background:#fff;border:1px solid #dce7f2;border-radius:13px;box-shadow:0 8px 24px rgba(25,55,90,.16);display:grid;gap:4px}
 .chittiActionMenu button{border:0;border-radius:9px;background:#f3f8fd;color:#245f9f;text-align:left;padding:11px 13px;font-weight:650}
 .chittiActionMenu button.dangerAction{color:#c73535;background:#fff2f2}
+
+/* Mobile-safe Chitti member cards: keep identity and balances inside the viewport. */
+.chittiMemberRowDetailed{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(112px,auto);
+  grid-template-areas:
+    "identity paid"
+    "amounts amounts"
+    "action action";
+  align-items:center;
+  column-gap:10px;
+  row-gap:10px;
+  width:100%;
+  box-sizing:border-box;
+  overflow:visible;
+}
+.chittiMemberRowDetailed .chittiMemberIdentity{grid-area:identity;display:flex;align-items:center;gap:8px;min-width:0;width:100%}
+.chittiMemberRowDetailed .chittiMemberInfo{flex:1 1 0;min-width:0;max-width:100%}
+.chittiMemberRowDetailed .chittiMemberName{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.25}
+.chittiMemberRowDetailed .chittiPhoneLine{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.chittiMemberRowDetailed .chittiPhoneLine small{min-width:0;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
+.chittiMemberRowDetailed .chittiMemberAvatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover}
+.chittiMemberRowDetailed .chittiAvatarEmpty{display:grid;place-items:center;background:#eaf3ff;color:#1675E8;font-weight:800}
+.chittiMemberRowDetailed .chittiSerial{width:26px;height:30px;flex:0 0 26px}
+.chittiMemberRowDetailed .chittiPaidPending{grid-area:paid;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0;font-size:11px;white-space:normal}
+.chittiMemberRowDetailed .chittiPaidPending span{display:flex;justify-content:space-between;gap:5px;width:100%;white-space:nowrap}
+.chittiMemberRowDetailed .chittiPaidPending b{overflow-wrap:anywhere}
+.chittiMemberRowDetailed .chittiAmountCell,
+.chittiMemberRowDetailed .chittiLockedPair{grid-row:2;min-width:0;min-height:40px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 9px;border:1px solid #dceaf7;border-radius:11px;background:#f6fbff;color:#236bb9;font-size:13px;font-weight:750;text-align:center}
+.chittiMemberRowDetailed .chittiAmountCell:nth-of-type(3){grid-column:1}
+.chittiMemberRowDetailed .chittiAmountCell:nth-of-type(4){grid-column:2}
+.chittiMemberRowDetailed .chittiAmountCell:nth-of-type(5){grid-column:3}
+.chittiMemberRowDetailed .chittiLockedPair{grid-column:2;color:#687b91;background:#f4f8fc}
+.chittiMemberRowDetailed .memberActionButton{grid-area:action;justify-self:end;width:34px;height:32px;flex-basis:34px}
+.chittiMemberRowDetailed .memberActionMenu{top:auto;bottom:34px;right:4px}
+@media(max-width:420px){
+  .chittiMemberRowDetailed{grid-template-columns:minmax(0,1fr) minmax(105px,auto);gap:9px;padding:10px}
+  .chittiMemberRowDetailed .chittiMemberAvatar{width:34px;height:34px;flex-basis:34px}
+  .chittiMemberRowDetailed .chittiPaidPending{font-size:10px}
+  .chittiMemberRowDetailed .chittiAmountCell,.chittiMemberRowDetailed .chittiLockedPair{font-size:12px;padding:7px 6px}
+}
+@media(min-width:520px){
+  .chittiMemberRowDetailed{grid-template-columns:minmax(0,1fr) minmax(145px,auto) repeat(3,minmax(68px,auto)) 34px;grid-template-areas:"identity paid amount1 amount2 amount3 action";column-gap:8px}
+  .chittiMemberRowDetailed .chittiAmountCell,.chittiMemberRowDetailed .chittiLockedPair{grid-row:1}
+  .chittiMemberRowDetailed .chittiAmountCell:nth-of-type(3){grid-column:3}
+  .chittiMemberRowDetailed .chittiAmountCell:nth-of-type(4){grid-column:4}
+  .chittiMemberRowDetailed .chittiAmountCell:nth-of-type(5){grid-column:5}
+  .chittiMemberRowDetailed .chittiLockedPair{grid-column:4}
+  .chittiMemberRowDetailed .memberActionButton{grid-area:action}
+}
+
 .chittiMemberRow{position:relative}
 .memberActionButton{width:34px;height:38px;flex-basis:34px;background:transparent;border:0}
 .chittiActionMenu.memberActionMenu{top:auto;bottom:-86px;right:8px}
