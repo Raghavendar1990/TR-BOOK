@@ -45,14 +45,23 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect([html, app].join('\n')).not.toContain('tr-accountant-icon.jpg');
   });
 
-  it('keeps launch-mode and Google Drive backup panels out of Settings', () => {
+  it('connects encrypted Google Drive backup and both launch modes in Settings', () => {
     const app = read('../src/App.jsx');
-    expect(app).not.toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
-    expect(app).not.toContain('<DriveBackupPanel');
-    expect(app).not.toContain('<UserModePanel');
-    expect(app).not.toContain('App launch mode');
-    expect(app).not.toContain('Encrypted Google Drive Backup');
-    expect(app).not.toContain('Connect Google Drive');
+    const drive = read('../src/DriveUserMode.source.jsx');
+    const webWorkflow = read('../.github/workflows/web-deploy.yml');
+    const androidWorkflow = read('../.github/workflows/android.yml');
+    expect(app).toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
+    expect(app).toContain('<DriveBackupPanel backupData=');
+    expect(app).toContain('onRestore={restoreDriveBackup}');
+    expect(app).toContain("clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID||''}");
+    expect(app).toContain('<UserModePanel mode={extras.appMode||\'regular\'}');
+    expect(app).toContain("appMode:mode");
+    expect(drive).toContain("https://www.googleapis.com/auth/drive.file");
+    expect(drive).toContain('encryptDriveBackup(backupData, passphrase)');
+    expect(drive).toContain('decryptDriveBackup(envelope, passphrase)');
+    expect(drive).toContain("onChange?.('home')");
+    expect(webWorkflow).toContain('cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx');
+    expect(androidWorkflow).toContain('cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx');
   });
 
 });
