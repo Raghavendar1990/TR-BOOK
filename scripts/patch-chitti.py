@@ -457,4 +457,24 @@ if '/* Fixed Chitti touch-friendly taker schedule */' not in css:
 @media(max-width:380px){.winnerSchedule{padding:7px}.winnerRow{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:5px}.winnerRow input,.winnerRow select{height:40px;font-size:11px;padding:0 3px}}
 """
 
+# Mobile layout fix for Local Chitti member cards.
+if '/* Chitti compact mobile member cards */' not in css:
+    css += """
+\n/* Chitti compact mobile member cards */
+@media(max-width:700px){
+  .chittiMemberColumns{display:none}
+  .chittiMemberRowDetailed{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 10px;padding:12px}
+  .chittiMemberIdentity{grid-column:1 / -1;min-width:0;gap:10px}
+  .chittiMemberInfo{flex:1 1 auto;min-width:0}
+  .chittiMemberName{display:block;width:100%;max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.35}
+  .chittiPhoneLine{flex-wrap:wrap;min-width:0}
+  .chittiPhoneLine small{overflow-wrap:anywhere;word-break:normal}
+  .chittiPaidPending{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  .chittiPaidPending span{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px}
+  .chittiAmountCell{min-width:0;overflow-wrap:normal;word-break:normal}
+  .chittiLockedPair{grid-column:1 / -1}
+}
+@media(max-width:360px){.chittiMemberRowDetailed{padding:9px;gap:7px}.chittiPaidPending{grid-template-columns:1fr}}
+"""
+
 p.write_text(s)
