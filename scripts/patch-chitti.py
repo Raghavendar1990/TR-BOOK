@@ -269,7 +269,7 @@ manual_grid = manual_grid.replace(
 )
 manual_grid = manual_grid.replace(
     "t('ఎత్తుకున్న తర్వాత','After taking')",
-    "t('తీసుకున్న తర్వాత','After taking')"
+    "t('తీసుకున్న తర్వాత పెరిగిన అమౌంట్','Increase after taking')"
 )
 manual_grid = manual_grid.replace(
     "placeholder={t('సాధారణ మొత్తం','Regular amount')}",
@@ -277,7 +277,7 @@ manual_grid = manual_grid.replace(
 )
 manual_grid = manual_grid.replace(
     "placeholder={t('ఎత్తుకున్న తర్వాత','After taking amount')}",
-    "placeholder={t('పెరిగినది','Increase')} aria-label={t('చిట్టి తీసుకున్న తర్వాత వాయిదా మొత్తం','Installment amount after taking')}"
+    "placeholder={t('పెరిగినది','Increase')} aria-label={t('తీసుకున్న తర్వాత పెరిగిన మొత్తం','Increase after taking')}"
 )
 manual_grid = manual_grid.replace(
     "placeholder={t('మొత్తం','Total')}",
