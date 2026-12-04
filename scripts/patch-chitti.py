@@ -301,4 +301,11 @@ if '/* TR BOOK Manual Chitti installment grid */' not in css:
 """
     css_path.write_text(css)
 
+
+# When duration follows the member count, create one blank manual amount row
+# per installment immediately (not only after the duration field is edited).
+const_old = "function updateDraftCount(value){if(value===''){setDraft(prev=>({...prev,count:'',duration:prev.durationAuto?'':prev.duration}));return;}const count=Math.max(0,Math.min(100,Number(value)||0));setDraft(prev=>({...prev,count,duration:prev.durationAuto?count:prev.duration,names:Array.from({length:count},(_,i)=>prev.names[i]||{name:'',phone:'',personId:''})}));}"
+const_new = "function updateDraftCount(value){if(value===''){setDraft(prev=>({...prev,count:'',duration:prev.durationAuto?'':prev.duration,manualPlan:prev.durationAuto?[]:prev.manualPlan}));return;}const count=Math.max(0,Math.min(100,Number(value)||0));setDraft(prev=>({...prev,count,duration:prev.durationAuto?count:prev.duration,manualPlan:prev.durationAuto?Array.from({length:count},(_,i)=>prev.manualPlan?.[i]||{regularAmount:'',afterTakingAmount:'',total:''}):prev.manualPlan,names:Array.from({length:count},(_,i)=>prev.names[i]||{name:'',phone:'',personId:''})}));}"
+s = s.replace(const_old, const_new)
+
 p.write_text(s)
