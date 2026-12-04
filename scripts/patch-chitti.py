@@ -260,6 +260,29 @@ if manual_start < 0 or manual_end < 0:
     raise SystemExit('Chitti manual installment grid patch failed: plan section not found')
 manual_end += len('</section>}')
 manual_grid = r'''<section className="manualChittiPlan"><h3>{t('మాన్యువల్ నెలవారీ ప్లాన్','Manual monthly plan')}</h3><p>{t('ప్రతి వాయిదాకు రెండు మొత్తాలు నమోదు చేయండి. మొత్తం ఆటోమేటిక్‌గా కలుస్తుంది.','Enter both amounts for each installment. Total is added automatically.')}</p><div className="manualPlanHeader"><span>{t('సాధారణ వాయిదా','Regular amount')}</span><span>{t('ఎత్తుకున్న తర్వాత','After taking')}</span><span>{t('మొత్తం','Total')}</span></div>{(draft.manualPlan||[]).map((row,i)=>{const total=(row.regularAmount===''||row.regularAmount==null)&&(row.afterTakingAmount===''||row.afterTakingAmount==null)?'':((Number(row.regularAmount)||0)+(Number(row.afterTakingAmount)||0));return <div className="manualPlanRow" key={i}><b>{i+1}</b><input className="extraField" inputMode="decimal" placeholder={t('సాధారణ మొత్తం','Regular amount')} value={row.regularAmount??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,regularAmount:e.target.value}:x)}))}/><input className="extraField" inputMode="decimal" placeholder={t('ఎత్తుకున్న తర్వాత','After taking amount')} value={row.afterTakingAmount??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,afterTakingAmount:e.target.value}:x)}))}/><input className="extraField manualPlanTotal" inputMode="decimal" readOnly value={total} placeholder={t('మొత్తం','Total')} aria-label={'Installment '+(i+1)+' total'}/></div>})}</section>}'''
+# Align the three manual-plan headers with their actual input columns.
+# The row number occupies the first grid column, so the header needs an empty
+# leading cell too. Use short placeholders so they remain readable on phones.
+manual_grid = manual_grid.replace(
+    '<div className="manualPlanHeader"><span>{t(\'సాధారణ వాయిదా\',\'Regular amount\')}</span>',
+    '<div className="manualPlanHeader"><span aria-hidden="true"></span><span>{t(\'సాధారణ వాయిదా\',\'Regular\')}</span>'
+)
+manual_grid = manual_grid.replace(
+    "t('ఎత్తుకున్న తర్వాత','After taking')",
+    "t('తీసుకున్న తర్వాత','After taking')"
+)
+manual_grid = manual_grid.replace(
+    "placeholder={t('సాధారణ మొత్తం','Regular amount')}",
+    "placeholder={t('సాధారణం','Regular')} aria-label={t('సాధారణ వాయిదా మొత్తం','Regular installment amount')}"
+)
+manual_grid = manual_grid.replace(
+    "placeholder={t('ఎత్తుకున్న తర్వాత','After taking amount')}",
+    "placeholder={t('తర్వాత','After')} aria-label={t('చిట్టి తీసుకున్న తర్వాత వాయిదా మొత్తం','Installment amount after taking')}"
+)
+manual_grid = manual_grid.replace(
+    "placeholder={t('మొత్తం','Total')}",
+    "placeholder={t('మొత్తం','Total')}"
+)
 s = s[:manual_start] + manual_grid + s[manual_end:]
 # In Manual mode the installment grid replaces the name/phone entry rows.
 s = s.replace("{draft.names.map((m,i)=><div className=\"draftMember\"",
