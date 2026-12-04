@@ -437,4 +437,24 @@ if n!=1:
     raise SystemExit('Chitti PDF function replacement did not match')
 s=s2
 
+
+# Fixed Chitti: make the month-wise taker selector reliably editable on touch screens.
+old_schedule_select = """<select className="extraField" value={row.memberId} onChange={e=>updateSchedule(row.serial,'memberId',e.target.value)}>{chit.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>"""
+new_schedule_select = """<select className="extraField winnerMemberSelect" value={row.memberId||''} onChange={e=>{const selectedMemberId=e.currentTarget.value;updateSchedule(row.serial,'memberId',selectedMemberId);}} aria-label={t('ఈ నెల సభ్యుడిని ఎంచుకోండి','Select member for this month')}><option value="">{t('సభ్యుడిని ఎంచుకోండి','Select member')}</option>{chit.members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>"""
+if old_schedule_select in s:
+    s=s.replace(old_schedule_select,new_schedule_select,1)
+elif new_schedule_select not in s:
+    raise SystemExit('Fixed Chitti member selector markup not found')
+# Responsive layout: prevent the serial/date columns squeezing the select on narrow phones.
+if '/* Fixed Chitti touch-friendly taker schedule */' not in css:
+    css += """
+\n/* Fixed Chitti touch-friendly taker schedule */
+.winnerSchedule{margin:10px 0 4px;padding:9px;overflow:visible}
+.winnerRow{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px 0;min-width:0}
+.winnerRow>div{min-width:0}
+.winnerRow input,.winnerRow select{display:block;width:100%;min-width:0;max-width:100%;height:42px;box-sizing:border-box;padding:0 5px;font-size:12px;touch-action:manipulation;pointer-events:auto;position:relative;z-index:1}
+.winnerRow .winnerMemberSelect{appearance:auto;-webkit-appearance:menulist;background-color:#fff;color:#243b53}
+@media(max-width:380px){.winnerSchedule{padding:7px}.winnerRow{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:5px}.winnerRow input,.winnerRow select{height:40px;font-size:11px;padding:0 3px}}
+"""
+
 p.write_text(s)
