@@ -491,4 +491,16 @@ if '/* Chitti name contact due layout */' not in css:
 @media(max-width:700px){.chittiMemberIdentity{grid-column:1 / -1}.chittiMemberInfo{width:100%}.chittiNameActions{gap:6px}.chittiQuickActions{gap:5px}.chittiCallBtn,.chittiMemberWA{width:32px;height:32px;flex-basis:32px}}
 """
 
+
+# Show Chitti timing as month/year, never raw YYYY-MM-DD dates.
+once(r"""<small>{t('ప్రారంభం','Start')}: {chit.startDate}</small>""",
+     r"""<small>{t('ప్రారంభం','Start')}: {monthLabel(chit.startDate)}</small>""",
+     'chitti start month display')
+once(r"""<div><strong>{row.serial}</strong><small>{row.expectedDate}</small></div>""",
+     r"""<div><strong>{row.serial}</strong><small>{monthLabel(row.expectedDate)}</small></div>""",
+     'winner schedule month display')
+once(r"""<input type="date" value={row.takenDate||''} onChange={e=>updateSchedule(row.serial,'takenDate',e.target.value)} aria-label="Taking date"/>""",
+     r"""<input type="month" value={(row.takenDate||'').slice(0,7)} onChange={e=>updateSchedule(row.serial,'takenDate',e.target.value?e.target.value+'-01':'')} aria-label={t('తీసుకున్న నెల','Taking month')}/>""",
+     'taking month selector')
+
 p.write_text(s)
