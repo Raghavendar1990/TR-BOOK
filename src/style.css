@@ -598,3 +598,21 @@
 .app .extraPanel:has(.gstHistoryItem) .calcHistoryControls{display:none!important}
 /* Only show the primary calculator's controls inside its History popup. */
 .calculatorToolsWrap.calculatorHistoryPopupOpen .calcHistoryControls{display:flex!important}
+
+
+/* Keep the History icon visible above the calculator when its panel is in full-screen mode. */
+.calculatorToolsWrap:has(.calculatorFullscreen)>.calculatorHistoryToggle{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top) + 14px)!important;
+  right:calc(58px + 52px)!important;
+  z-index:10021!important;
+  width:40px!important;min-width:40px!important;
+  height:40px!important;min-height:40px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.calculatorToolsWrap:has(.calculatorFullscreen)>.calculatorFullToggle{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top) + 14px)!important;
+  right:14px!important;
+  z-index:10021!important;
+}
