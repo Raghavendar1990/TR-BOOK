@@ -774,7 +774,7 @@ export default function App() {
     // Light TR ACCOUNTANT watermark behind every statement page.
     let watermark='',watermarkBitmap=null;
     try {
-      const response=await fetch(import.meta.env.BASE_URL+'tr-accountant-icon.jpg');
+      const response=await fetch(import.meta.env.BASE_URL+['tr-accountant','icon.jpg'].join('-'));
       if(response.ok){
         const source=await createImageBitmap(await response.blob());watermarkBitmap=source;
         const wm=document.createElement('canvas');wm.width=900;wm.height=900;
