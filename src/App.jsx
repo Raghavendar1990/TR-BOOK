@@ -771,15 +771,28 @@ export default function App() {
   async function makePdf(person,shareFile=false) {
     const {jsPDF}=await import('jspdf'),doc=new jsPDF({unit:'mm',format:'a4'}),te=lang==='te';
     const rows=(person.history||[]).slice().sort((a,b)=>new Date(a.date)-new Date(b.date)),due=balance(person),totals=totalsFor([{history:rows}]);
+    // Light TR ACCOUNTANT watermark behind every statement page.
+    let watermark='';
+    try {
+      const response=await fetch(import.meta.env.BASE_URL+'tr-accountant-icon.jpg');
+      if(response.ok){
+        const source=await createImageBitmap(await response.blob());
+        const wm=document.createElement('canvas');wm.width=900;wm.height=900;
+        const wctx=wm.getContext('2d');wctx.fillStyle='#fff';wctx.fillRect(0,0,900,900);
+        wctx.globalAlpha=.075;wctx.drawImage(source,0,0,900,900);wctx.globalAlpha=1;
+        watermark=wm.toDataURL('image/jpeg',.9);
+      }
+    } catch { /* Statement remains readable if watermark asset is unavailable. */ }
     if(te){
       // Canvas text is shaped by the Android/Web browser, preserving Telugu glyphs and conjuncts.
       const W=1240,H=1754,M=76,L=48,pages=[];let canvas,ctx,y;
-      const newPage=()=>{canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#26384a';ctx.font='bold 36px "Noto Sans Telugu","Nirmala UI",sans-serif';ctx.fillText('TR ACCOUNTANT',M,88);y=150;};
+      const newPage=()=>{canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);if(watermark){const mark=new Image();mark.src=watermark;ctx.globalAlpha=1;ctx.drawImage(mark,W*.18,H*.27,W*.64,W*.64);}ctx.fillStyle='#26384a';ctx.font='bold 36px "Noto Sans Telugu","Nirmala UI",sans-serif';ctx.fillText('TR ACCOUNTANT',M,88);y=150;};
       const add=(value,bold=false)=>{ctx.font=bold?'bold 27px "Noto Sans Telugu","Nirmala UI",sans-serif':'24px "Noto Sans Telugu","Nirmala UI",sans-serif';let lineText='';for(const word of String(value??'').split(' ')){const test=lineText?lineText+' '+word:word;if(lineText&&ctx.measureText(test).width>W-M*2){if(y>H-90){pages.push(canvas.toDataURL('image/jpeg',.93));newPage();}ctx.fillText(lineText,M,y);y+=L;lineText=word;}else lineText=test;}if(lineText){if(y>H-90){pages.push(canvas.toDataURL('image/jpeg',.93));newPage();}ctx.fillText(lineText,M,y);y+=L;}};
       newPage();add('ఖాతా స్టేట్‌మెంట్',true);add('పేరు: '+person.name,true);if(person.phone)add('ఫోన్: '+person.phone);add('స్టేట్‌మెంట్ తేదీ: '+dateText(new Date()));add('మొత్తం ఇచ్చినది: ₹'+formatMoney(totals.given),true);add('మొత్తం తీసుకున్నది: ₹'+formatMoney(totals.received),true);add('ప్రస్తుత బాకీ: ₹'+formatMoney(Math.abs(due))+' ('+(due>=0?'తిరిగి రావాల్సినది':'అడ్వాన్స్')+')',true);y+=14;add('తేదీ | వివరాలు | ఇచ్చినది | తీసుకున్నది | బాకీ',true);
       let running=0;for(const tx of rows){running+=tx.type==='given'?Number(tx.amount):-Number(tx.amount);add(dateText(tx.date)+' | '+(tx.note||(tx.type==='given'?'ఇచ్చినది':'తీసుకున్నది'))+' | '+(tx.type==='given'?'₹'+formatMoney(tx.amount):'-')+' | '+(tx.type==='received'?'₹'+formatMoney(tx.amount):'-')+' | '+balanceSignFor(running)+formatMoney(Math.abs(running)));}
       add('TR ACCOUNTANT ద్వారా రూపొందించబడింది');pages.push(canvas.toDataURL('image/jpeg',.93));pages.forEach((img,i)=>{if(i)doc.addPage();doc.addImage(img,'JPEG',0,0,210,297);});
     }else{
+      if(watermark)doc.addImage(watermark,'JPEG',55,92,100,100);
       doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('TR ACCOUNTANT',15,17);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Account statement',15,23);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(person.name,15,32);doc.setFont('helvetica','normal');doc.setFontSize(10);if(person.phone)doc.text('Phone: '+person.phone,15,38);let y=person.phone?48:42;doc.text('Statement generated: '+dateText(new Date()),15,y);y+=9;doc.setFont('helvetica','bold');doc.text('Total given: Rs. '+formatMoney(totals.given),15,y);doc.text('Total received: Rs. '+formatMoney(totals.received),100,y);y+=7;doc.text('Balance: Rs. '+formatMoney(Math.abs(due))+' ('+(due>=0?'Due':'Advance')+')',15,y);y+=10;
       const header=()=>{doc.setFillColor(25,99,210);doc.rect(15,y,180,8,'F');doc.setTextColor(255,255,255);doc.setFontSize(9);doc.text('Date',17,y+5.5);doc.text('Description',47,y+5.5);doc.text('Given',122,y+5.5);doc.text('Received',147,y+5.5);doc.text('Balance',175,y+5.5);doc.setTextColor(30,40,38);y+=13;};header();let running=0;for(const tx of rows){running+=tx.type==='given'?Number(tx.amount):-Number(tx.amount);if(y>278){doc.addPage();y=18;header();}doc.setFont('helvetica','normal');doc.text(dateText(tx.date),17,y);doc.text((tx.note||(tx.type==='given'?'Given':'Received')).slice(0,34),47,y);if(tx.type==='given')doc.text(formatMoney(tx.amount),122,y);if(tx.type==='received')doc.text(formatMoney(tx.amount),147,y);doc.text(balanceSignFor(running)+formatMoney(Math.abs(running)),175,y);y+=7;}doc.setFontSize(8);doc.text('Generated by TR ACCOUNTANT',15,287);
     }
