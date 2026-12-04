@@ -247,4 +247,38 @@ replace_required(
     'New Chitti open handler'
 )
 
+
+# Manual Chitti installment grid: one row per duration, three side-by-side
+# amount fields. Manual mode does not ask for member names in this creation step.
+s = s.replace(
+    "manualPlan:Array.from({length:duration},(_,i)=>prev.manualPlan?.[i]||{date:'',payable:'',profit:'',interest:'',total:''})",
+    "manualPlan:Array.from({length:duration},(_,i)=>prev.manualPlan?.[i]||{regularAmount:'',afterTakingAmount:'',total:''})"
+)
+manual_start = s.find('<section className="manualChittiPlan">')
+manual_end = s.find('</section>}', manual_start)
+if manual_start < 0 or manual_end < 0:
+    raise SystemExit('Chitti manual installment grid patch failed: plan section not found')
+manual_end += len('</section>}')
+manual_grid = r'''<section className="manualChittiPlan"><h3>{t('మాన్యువల్ నెలవారీ ప్లాన్','Manual monthly plan')}</h3><p>{t('ప్రతి వాయిదాకు రెండు మొత్తాలు నమోదు చేయండి. మొత్తం ఆటోమేటిక్‌గా కలుస్తుంది.','Enter both amounts for each installment. Total is added automatically.')}</p><div className="manualPlanHeader"><span>{t('సాధారణ వాయిదా','Regular amount')}</span><span>{t('ఎత్తుకున్న తర్వాత','After taking')}</span><span>{t('మొత్తం','Total')}</span></div>{(draft.manualPlan||[]).map((row,i)=>{const total=(row.regularAmount===''||row.regularAmount==null)&&(row.afterTakingAmount===''||row.afterTakingAmount==null)?'':((Number(row.regularAmount)||0)+(Number(row.afterTakingAmount)||0));return <div className="manualPlanRow" key={i}><b>{i+1}</b><input className="extraField" inputMode="decimal" placeholder={t('సాధారణ మొత్తం','Regular amount')} value={row.regularAmount??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,regularAmount:e.target.value}:x)}))}/><input className="extraField" inputMode="decimal" placeholder={t('ఎత్తుకున్న తర్వాత','After taking amount')} value={row.afterTakingAmount??''} onChange={e=>setDraft(prev=>({...prev,manualPlan:prev.manualPlan.map((x,j)=>j===i?{...x,afterTakingAmount:e.target.value}:x)}))}/><input className="extraField manualPlanTotal" inputMode="decimal" readOnly value={total} placeholder={t('మొత్తం','Total')} aria-label={'Installment '+(i+1)+' total'}/></div>})}</section>}'''
+s = s[:manual_start] + manual_grid + s[manual_end:]
+# In Manual mode the installment grid replaces the name/phone entry rows.
+s = s.replace("{draft.names.map((m,i)=><div className=\"draftMember\"",
+              "{draft.mode!=='manual'&&draft.names.map((m,i)=><div className=\"draftMember\"")
+# A manual Chitti can be created without member-name fields; serial slots remain blank
+# and can be identified later in the member management view.
+s = s.replace(
+    "if(members.some(m=>!m.name||String(m.phone||'').replace(/\\D/g,'').length<10)){setNotice(t('ప్రతి సభ్యుడి పేరు మరియు సరైన ఫోన్ నంబర్ నమోదు చేయండి','Enter each member name and a valid phone number'));return;}",
+    "if(draft.mode==='auto'&&members.some(m=>!m.name||String(m.phone||'').replace(/\\D/g,'').length<10)){setNotice(t('ప్రతి సభ్యుడి పేరు మరియు సరైన ఫోన్ నంబర్ నమోదు చేయండి','Enter each member name and a valid phone number'));return;}"
+)
+# For a taker, use the post-taking value for later serials; otherwise regular value.
+s = s.replace(
+    "const manualDue=chit?.mode==='manual'?Number(chit.manualPlan?.[selectedSerial-1]?.payable??NaN):NaN; const displayMonthly=chit?.mode==='manual'?(Number.isFinite(manualDue)?manualDue:null):(takenSerial&&selectedSerial>takenSerial&&member?.takerMonthly!=null&&member.takerMonthly!==''?Number(member.takerMonthly):monthly);",
+    "const manualRow=chit?.manualPlan?.[selectedSerial-1]; const manualRaw=takenSerial&&selectedSerial>takenSerial?manualRow?.afterTakingAmount:manualRow?.regularAmount; const manualDue=chit?.mode==='manual'?(manualRaw===''||manualRaw==null?NaN:Number(manualRaw)):NaN; const displayMonthly=chit?.mode==='manual'?(Number.isFinite(manualDue)?manualDue:null):(takenSerial&&selectedSerial>takenSerial&&member?.takerMonthly!=null&&member.takerMonthly!==''?Number(member.takerMonthly):monthly);"
+)
+# Keep the monthly row count and values aligned when the duration changes.
+s = s.replace(
+    "||{date:'',payable:'',profit:'',interest:'',total:''}",
+    "||{regularAmount:'',afterTakingAmount:'',total:''}"
+)
+
 p.write_text(s)
