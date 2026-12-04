@@ -553,3 +553,8 @@
   font-size:max(14px,1em)!important;
   line-height:1.4;
 }
+
+/* Compact the interest-method selector on narrow calculator layouts without changing theme. */
+.financeGrid select{min-width:0;max-width:100%;font-size:14px;padding-left:9px;padding-right:9px}
+.financeGrid select.fullWidth{width:100%}
+@media(max-width:420px){.financeGrid select{font-size:13px;padding-left:7px;padding-right:7px}}
