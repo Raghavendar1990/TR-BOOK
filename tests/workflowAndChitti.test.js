@@ -13,12 +13,12 @@ describe('Android APK workflow reliability', () => {
 
   it('verifies the signed APK before uploading the installable artifact', () => {
     const verify = workflow.indexOf('- name: Verify APK signature and size');
-    const upload = workflow.indexOf('- name: Upload installable debug APK');
+    const upload = workflow.indexOf('- name: Upload installable APK');
     expect(verify).toBeGreaterThan(-1);
     expect(upload).toBeGreaterThan(verify);
     expect(workflow).toContain('verify --verbose "$APK"');
-    expect(workflow).toContain('name: TR-ACCOUNTANT-debug-apk');
-    expect(workflow).toContain('android/app/build/outputs/apk/debug/app-debug.apk');
+    expect(workflow).toContain('name: TR-ACCOUNTANT-APK');
+    expect(workflow).toContain('android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk');
   });
 });
 
