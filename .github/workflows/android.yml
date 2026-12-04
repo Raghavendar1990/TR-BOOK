@@ -178,9 +178,13 @@ jobs:
           test -n "$AAPT"
           "$AAPT" dump badging "$APK" | grep -F "application-label:'TR ACCOUNTANT'"
           ls -lh "$APK"
-      - name: Upload installable debug APK
+      - name: Rename APK for user download
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk
+          test -s android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk
+      - name: Upload installable APK
         uses: actions/upload-artifact@v6
         with:
-          name: TR-ACCOUNTANT-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: TR-ACCOUNTANT-APK
+          path: android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk
           retention-days: 30
