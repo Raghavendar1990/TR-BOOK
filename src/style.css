@@ -574,4 +574,4 @@
 .calculatorToolsWrap .extraHeading h3,
 .calculatorToolsWrap .extraHeading p{display:none!important}
 .calculatorToolsWrap .extraHeading{min-height:0!important;margin:0 0 10px!important;padding:0!important;justify-content:flex-end!important}
-.calculatorToolsWrap .extraHeading>svg{display:none!important}
+/* Keep the calculator icon visible in the compact heading. */
