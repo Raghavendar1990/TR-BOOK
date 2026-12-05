@@ -20,6 +20,19 @@ describe('Android APK workflow reliability', () => {
     expect(workflow).toContain('name: TR-ACCOUNTANT-APK');
     expect(workflow).toContain('android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk');
   });
+
+  it('builds and uploads a release APK only after all signing secrets are supplied and the APK verifies', () => {
+    expect(workflow).toContain('RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}');
+    expect(workflow).toContain('RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}');
+    expect(workflow).toContain('RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}');
+    expect(workflow).toContain('RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}');
+    expect(workflow).toContain('assembleRelease');
+    expect(workflow).toContain('verify --verbose "$APK"');
+    expect(workflow).toContain("if: steps.release.outputs.available == 'true'");
+    expect(workflow).toContain('name: TR-ACCOUNTANT-release-apk');
+    expect(workflow).toContain('trap \'rm -f "$KEYSTORE"\' EXIT');
+  });
+
 });
 
 describe('Chitti taker serial history', () => {
