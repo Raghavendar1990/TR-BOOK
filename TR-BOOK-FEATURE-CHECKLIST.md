@@ -41,6 +41,23 @@ This checklist follows the user's latest explicit requirements. Preserve the app
 - Member balance sheets and statements, PDF export and WhatsApp/Android share.
 - Never invent auction, discount or post-taking formulas; request required rule inputs and show the formula used.
 
+## Approved Chitti redesign — four plan types and common management flow
+- Rebuild the Chitti module screens and navigation around the approved common management design while preserving the approved app-wide Blue/Cyan branding and existing app shell.
+- Support all four Chitti plan types: Auto, Fixed, Manual and Local. Auto/Manual are plan calculation modes and must remain selectable where applicable; Fixed and Local remain distinct Chitti types.
+- Chitti dashboard: active plans, current installment/month, member count, total chit value, amount due to collect, collected amount, pending amount, current taker and taking status.
+- Chitti list and creation: plan name, Chitti type, Auto/Manual mode, value, member count default 0, start date, duration, member slots generated from entered count, member names, phone/contact selection and WhatsApp action.
+- Member profile: photo, name, phone, Taking/Non-Taking status, total obligation, paid amount, outstanding amount, taking month/date and full statement.
+- Payment entry: installment/month, due amount, paid amount, date, payment mode, optional note/proof, and Paid / Not Paid / Partial status. Not Paid records zero paid; Partial requires an amount below the due; Paid must satisfy the plan's entered rule.
+- Before Pay: preserve each pre-taking installment, amount due, actual amount paid, date, status and balance.
+- Taking entry: member, serial/month, date, gross amount paid out, optional auction/discount fields only when configured, and Pending / Given status. Enforce at most one Taking per member per Chitti cycle.
+- After Pay: capture the member's post-taking rule explicitly (revised installment, additional amount/profit/interest if applicable, number of remaining installments, dates and total obligation). Never invent a formula; show the entered rule and calculated balance.
+- Keep Before Pay and After Pay ledgers separate while combining them in the member's complete statement.
+- Member statement: chronological installment history, due, paid, partial, pending, before-taking and after-taking totals, taking details, remaining balance, PDF, WhatsApp/Android share and optional email.
+- Chitti summary: expected collection, actual collection, unpaid/partial members, payout due, plan obligations and balances.
+- Keep an auditable payment/taking edit history. Soft-delete Chitti/member records through recycle bin where supported; do not permanently delete transaction history as a side effect of editing the redesign.
+- Preserve existing Chitti records during migration. Do not wipe member names, payments, taking records or historical statements. Back up first and provide a tested migration/restore path.
+- Test all four types, Auto and Manual behavior, zero-member creation, serial taking restrictions, Before Pay / After Pay rules, Paid / Not Paid / Partial validation, member statements, PDF/share and migration of existing Chitti data.
+
 ## App modes and Android behavior
 - Regular App Mode.
 - Home / Default Launcher Mode; Android manifest exposes the Home role and the app explains how to select it in Android Default Apps settings.
