@@ -141,6 +141,33 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     update(plans.map(p => p.id === selected ? { ...p, members: p.members.map(m => m.id === id ? { ...m, payments: [...(m.payments || []), { id: crypto.randomUUID(), amount: value, mode: paymentMode, date: today() }] } : m) } : p));
     setPaymentFor(''); setPaymentMode(''); setPaymentAmount('');
   };
+  const moveScheduleMember = (memberId, direction) => {
+    if (current?.type !== 'manual') return;
+    const ids = current.members.map(m => m.id);
+    const order = [...(current.scheduleOrder || ids)].filter(id => ids.includes(id));
+    ids.forEach(id => { if (!order.includes(id)) order.push(id); });
+    const index = order.indexOf(memberId);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= order.length) return;
+    [order[index], order[target]] = [order[target], order[index]];
+    update(plans.map(p => p.id === selected ? { ...p, scheduleOrder: order } : p));
+  };
+  const serialSchedule = current ? (() => {
+    const ids = current.members.map(m => m.id);
+    const order = [...(current.scheduleOrder || ids)].filter(id => ids.includes(id));
+    ids.forEach(id => { if (!order.includes(id)) order.push(id); });
+    const byId = new Map(current.members.map(m => [m.id, m]));
+    const start = new Date((current.startDate || today()) + 'T12:00:00');
+    return order.map((id, index) => {
+      const date = new Date(start);
+      const day = date.getDate();
+      date.setDate(1);
+      date.setMonth(date.getMonth() + index);
+      const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+      date.setDate(Math.min(day, lastDay));
+      return { member: byId.get(id), serial: index + 1, date: date.toISOString().slice(0, 10) };
+    }).filter(x => x.member);
+  })() : [];
   const label = id => TYPES.find(x => x.id === id)?.[te ? 'te' : 'en'] || id;
   return <section className="chittiPlanTwo">
     <div className="planTwoHeader"><div><b>{te ? 'Plan 2 · కొత్త చిట్టి డిజైన్' : 'Plan 2 · New Chitti Design'}</b><small>{te ? 'పాత Plan 1 డేటాకు సంబంధం లేని ప్రత్యేక పరీక్షా ప్లాన్' : 'Separate trial plan; Plan 1 data stays untouched'}</small></div><span className="planTwoTag">PLAN 2</span></div>
@@ -177,6 +204,16 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
         {historyFor===m.id&&<div className="planTwoPaymentHistory"><b>{te?'పేమెంట్ హిస్టరీ':'Payment history'} · {m.name}</b>{(m.payments||[]).length ? <>{(m.payments||[]).slice().reverse().map((p,i)=><div className="planTwoPaymentHistoryRow" key={p.id||i}><span>{p.date||'—'}</span><b>₹{money(p.amount)}</b><span>{String(p.mode||'—').toUpperCase()}</span></div>)}<div className="planTwoPaymentHistoryTotal">{te?'మొత్తం చెల్లింపు':'Total paid'}: ₹{money((m.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0))}</div></> : <small>{te?'ఇంకా చెల్లింపులు లేవు':'No payments recorded yet'}</small>}</div>}
         {paymentFor===m.id&&<div className="planTwoPaymentEditor"><b>{te?'పేమెంట్ వివరాలు':'Payment details'}</b><div className="planTwoPaymentModes">{[{id:'upi',te:'UPI',en:'UPI'},{id:'cash',te:'క్యాష్',en:'Cash'},{id:'others',te:'ఇతరాలు',en:'Others'}].map(mode=><button type="button" className={paymentMode===mode.id?'active':''} onClick={()=>setPaymentMode(mode.id)}>{te?mode.te:mode.en}</button>)}</div><input type="number" min="0.01" step="0.01" value={paymentAmount} onChange={e=>setPaymentAmount(e.target.value)} placeholder={te?'చెల్లించిన మొత్తం':'Amount paid'}/><div className="planTwoEditActions"><button onClick={()=>savePayment(m.id)}>{te?'సేవ్ పేమెంట్':'Save payment'}</button><button onClick={()=>setPaymentFor('')}>{te?'రద్దు':'Cancel'}</button></div></div>}
       </div>)}
+      {current.members.length>0&&<div className="planTwoSchedule" style={{display:'grid',gap:8,padding:12,border:'1px solid #d6e6f5',borderRadius:12,background:'#f7fbff'}}>
+        <b style={{color:'#176eb9'}}>{te?'సీరియల్ Taking షెడ్యూల్':'Serial Taking Schedule'}</b>
+        <small style={{color:'#627b94'}}>{current.type==='manual'?(te?'Manual ప్లాన్‌లో పై/క్రింది బటన్లతో క్రమం మార్చవచ్చు':'Manual plan: use arrows to change the order'):(te?'Auto క్రమం సభ్యులు చేర్చిన క్రమంలో ఉంటుంది':'Auto sequence follows member order')}</small>
+        {serialSchedule.map((slot,index)=><div key={slot.member.id} style={{display:'grid',gridTemplateColumns:'30px minmax(0,1fr) auto auto',alignItems:'center',gap:7,padding:'7px 0',borderBottom:'1px solid #e2ebf4'}}>
+          <b style={{color:'#176eb9'}}>{slot.serial}</b>
+          <span style={{minWidth:0,overflowWrap:'anywhere'}}><b>{slot.member.name}</b><small style={{display:'block',color:'#71869b'}}>{slot.date}</small></span>
+          {current.type==='manual'&&<button type="button" disabled={index===0} onClick={()=>moveScheduleMember(slot.member.id,-1)} aria-label="Move up" style={{border:'1px solid #d7e5f4',borderRadius:8,padding:'5px 9px',background:'#eff7ff',color:'#176eb9'}}>↑</button>}
+          {current.type==='manual'&&<button type="button" disabled={index===serialSchedule.length-1} onClick={()=>moveScheduleMember(slot.member.id,1)} aria-label="Move down" style={{border:'1px solid #d7e5f4',borderRadius:8,padding:'5px 9px',background:'#eff7ff',color:'#176eb9'}}>↓</button>}
+        </div>)}
+      </div>}
       {!current.members.length&&<p className="planTwoEmpty">{te?'ఇంకా సభ్యులు లేరు':'No members yet'}</p>}
     </div></>}
     {notice&&<button className="planTwoNotice" onClick={()=>setNotice('')}>{notice} · ✕</button>}
