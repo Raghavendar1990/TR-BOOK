@@ -144,3 +144,14 @@ GitHub Pages uses `/TR-BOOK/` base path at `https://raghavendar1990.github.io/TR
 - Replaced new local backup encryption based on Gmail/phone/DOB with a user-selected passphrase, AES-256-GCM and PBKDF2-SHA-256 (310,000 iterations). Old v6 backups retain a legacy unlock path and are migrated after a successful restore. Imported JSON on Android is re-encrypted before it is written to the app-private `TR BOOK` folder.
 - Added unit tests for local backup encryption, wrong passphrases, tampering and Settings integration. CI verification for these latest source commits is pending; do not treat them as a released or physically tested APK yet.
 - Repository visibility is currently Public. The connected GitHub API confirms admin permission, but this integration exposes no repository-visibility write action. Changing visibility must be done through GitHub Settings after checking the account's Pages-plan compatibility; the published Pages site is public.
+
+## Release APK signing (optional until owner configures a keystore)
+
+The Android workflow always builds and verifies the debug APK. It additionally builds a **signed release APK** only when all four repository Actions secrets are configured:
+
+- `RELEASE_KEYSTORE_BASE64`: base64-encoded Android upload/release keystore (keep the original keystore offline too).
+- `RELEASE_KEYSTORE_PASSWORD`
+- `RELEASE_KEY_ALIAS`
+- `RELEASE_KEY_PASSWORD`
+
+Add them under **Repository Settings → Secrets and variables → Actions → New repository secret**. Do not commit a keystore or passwords. The workflow decodes the keystore only inside the runner, removes the temporary file on exit, runs `assembleRelease`, verifies the APK signature and app label, and uploads a separate `TR-ACCOUNTANT-release-apk` artifact. If any secret is missing, the release step safely skips and the existing debug APK workflow remains available. A signed release artifact must not be claimed until that conditional step succeeds.
