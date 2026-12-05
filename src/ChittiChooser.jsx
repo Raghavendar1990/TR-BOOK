@@ -9,7 +9,7 @@ const TYPES = [
   { id: 'manual', te: 'మాన్యువల్ చిట్టి', en: 'Manual Chitti', detail: 'మీరు నిర్ణయించే వాయిదాలు' },
   { id: 'local', te: 'లోకల్ చిట్టి', en: 'Local Chitti', detail: 'స్థానిక చిట్టి నిర్వహణ' }
 ];
-const readPlans = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const readPlans = () => { try { const extras = JSON.parse(localStorage.getItem('trbook-extra-data') || '{}'); if (Array.isArray(extras.chittiPlan2)) return extras.chittiPlan2; const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } } };
 const money = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const today = () => new Date().toISOString().slice(0, 10);
 
