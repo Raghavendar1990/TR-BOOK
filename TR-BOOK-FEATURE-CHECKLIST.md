@@ -42,6 +42,13 @@ This checklist follows the user's latest explicit requirements. Preserve the app
 - Member balance sheets and statements, PDF export and WhatsApp/Android share.
 - Never invent auction, discount or post-taking formulas; request required rule inputs and show the formula used.
 
+## Temporary Chitti comparison requirement (user-approved)
+- Keep the existing Chitti experience visible as **Plan 1** without changing its calculations, UI, member records or payment history.
+- Add **Plan 2** as a separate experimental implementation with the four plan types: Auto Chitti, Fixed Chitti, Manual Chitti and Local Chitti.
+- Keep Plan 2 trial data isolated from Plan 1 legacy records; do not silently migrate, overwrite or delete Plan 1 data.
+- Let the user switch between Plan 1 and Plan 2 to compare them. Keep both until the user has tested them and explicitly chooses which one to retain; never delete either automatically.
+- Verify the Plan 1/Plan 2 selector on the live mobile web app and Android APK, including persistence, language switching and no data crossover.
+
 ## Approved Chitti redesign — four plan types and common management flow
 - Rebuild the Chitti module screens and navigation around the approved common management design while preserving the approved app-wide Blue/Cyan branding and existing app shell.
 - Keep exactly four selectable Chitti plan types in the app: Auto Chitti, Fixed Chitti, Manual Chitti and Local Chitti. These are four separate plan choices, not a combination of two types and two calculation modes. Do not expose legacy/extra Chitti plan choices. Each plan must have its own appropriate calculation rules while sharing the approved common management screens.
