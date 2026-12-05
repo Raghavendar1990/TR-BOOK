@@ -59,7 +59,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     if (!type) return setNotice(te ? 'ముందుగా చిట్టి రకం ఎంచుకోండి' : 'Choose a Chitti type first');
     if (!draft.name.trim() || Number(draft.value) <= 0 || Number(draft.duration) <= 0) return setNotice(te ? 'పేరు, చిట్టి విలువ, నెలలు నమోదు చేయండి' : 'Enter plan name, chit value and duration');
     const requestedMemberCount = Math.max(0, Math.min(100, Number.parseInt(draft.members, 10) || 0));
-    const plan = { id: crypto.randomUUID(), type, ...draft, memberCount: requestedMemberCount, members: [], createdAt: new Date().toISOString() };
+    const plan = { id: crypto.randomUUID(), type, ...draft, memberCount: requestedMemberCount, memberSlots: Array.from({ length: requestedMemberCount }, (_, index) => ({ slotNo: index + 1 })), members: [], createdAt: new Date().toISOString() };
     update([...plans, plan]); setSelected(plan.id); setType('');
     setDraft({ name: '', value: '', members: 0, duration: '', startDate: today(), monthly: '', profit: '', interest: '' });
   };
@@ -100,7 +100,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     const memberLimit = Number(current?.memberCount ?? 0);
     if (memberLimit > 0 && (current?.members?.length || 0) >= memberLimit) return setNotice(te ? `నిర్ణయించిన ${memberLimit} మంది సభ్యులు ఇప్పటికే చేర్చబడ్డారు` : `The planned ${memberLimit} member slots are already filled`);
     if (!memberName.trim()) return setNotice(te ? 'సభ్యుడి పేరు నమోదు చేయండి' : 'Enter member name');
-    const next = plans.map(p => p.id === selected ? { ...p, members: [...p.members, { id: crypto.randomUUID(), name: memberName.trim(), phone: memberPhone.trim(), taking: false, payments: [] }] } : p);
+    const next = plans.map(p => { if (p.id !== selected) return p; const members = p.members || []; const slots = Array.isArray(p.memberSlots) ? p.memberSlots : Array.from({ length: Number(p.memberCount || 0) }, (_, index) => ({ slotNo: index + 1 })); const occupied = new Set(members.map(m => Number(m.slotNo)).filter(Boolean)); const slotNo = slots.find(slot => !occupied.has(Number(slot.slotNo)))?.slotNo || members.length + 1; return { ...p, memberSlots: slots, members: [...members, { id: crypto.randomUUID(), slotNo, name: memberName.trim(), phone: memberPhone.trim(), taking: false, payments: [] }] }; });
     update(next); setMemberName(''); setMemberPhone('');
   };
   const toggleTaking = id => update(plans.map(p => {
@@ -195,6 +195,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     </div>}
     </>}
     {current&&<><button className="planTwoBack" onClick={()=>setSelected('')}><ArrowLeft size={17}/>{te?'ప్లాన్లకు తిరిగి':'Back to plans'}</button><div className="planTwoDetail"><h3>{current.name}</h3><b>{label(current.type)} · ₹{money(current.value)}</b><div className="planTwoStats"><div><Users/><b>{current.members.length}/{Number(current.memberCount ?? current.members.length)}</b><small>{te?'చేర్చిన / నిర్ణయించిన సభ్యులు':'Added / planned members'}</small></div><div><CalendarDays/><b>{current.duration}</b><small>{te?'నెలలు':'Months'}</small></div><div><Wallet/><b>₹{money(collected)}</b><small>{te?'వసూలు':'Collected'}</small></div></div>
+      {Number(current.memberCount || 0)>0&&<div className="planTwoSlots" aria-label={te?'సభ్యుల స్లాట్లు':'Member slots'}><b>{te?'సభ్యుల స్లాట్లు':'Member slots'}</b><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:6,marginTop:7}}>{Array.from({length:Number(current.memberCount)},(_,index)=>{const slotNo=index+1;const member=(current.members||[]).find(m=>Number(m.slotNo||0)===slotNo)||current.members?.[index];return <div key={slotNo} style={{padding:'7px 9px',border:'1px solid #d6e6f5',borderRadius:8,fontSize:12}}><b>{te?'స్లాట్':'Slot'} {slotNo}</b><small style={{display:'block',color:'#71869b'}}>{member?.name||(te?'ఖాళీ':'Empty')}</small></div>})}</div></div>}
       <div className="planTwoMemberAdd"><input value={memberName} onChange={e=>setMemberName(e.target.value)} placeholder={te?'సభ్యుడి పేరు':'Member name'}/><div className="planTwoPhoneField"><input type="tel" value={memberPhone} onChange={e=>setMemberPhone(e.target.value)} placeholder={te?'ఫోన్ నంబర్':'Phone number'}/><button type="button" onClick={importMemberContact} disabled={contactBusy} title={te?'కాంటాక్ట్స్ నుండి ఎంచుకోండి':'Import from contacts'}><Users size={16}/>{contactBusy?(te?'తీసుకుంటోంది…':'Loading…'):'Contacts'}</button></div><button onClick={addMember}><Plus size={16}/>{te?'సభ్యుడిని చేర్చు':'Add member'}</button></div>
       {current.members.map(m=><div className="planTwoMemberWrap" key={m.id}>
         <div className="planTwoMember"><div className="planTwoMemberIdentity">
