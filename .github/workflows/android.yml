@@ -188,3 +188,44 @@ jobs:
           name: TR-ACCOUNTANT-APK
           path: android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk
           retention-days: 30
+
+      - name: Assemble and verify signed release APK when signing secrets are configured
+        id: release
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$RELEASE_KEYSTORE_PASSWORD" ] || [ -z "$RELEASE_KEY_ALIAS" ] || [ -z "$RELEASE_KEY_PASSWORD" ]; then
+            echo "Release signing secrets are not all configured; signed release build skipped."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          KEYSTORE="$GITHUB_WORKSPACE/android/app/release-signing.jks"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          cd android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$KEYSTORE" \
+            -Pandroid.injected.signing.store.password="$RELEASE_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$RELEASE_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$RELEASE_KEY_PASSWORD"
+          cd ..
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'TR ACCOUNTANT'"
+          cp "$APK" android/app/build/outputs/apk/release/TR-ACCOUNTANT-release.apk
+          echo "available=true" >> "$GITHUB_OUTPUT"
+      - name: Upload signed release APK
+        if: steps.release.outputs.available == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: TR-ACCOUNTANT-release-apk
+          path: android/app/build/outputs/apk/release/TR-ACCOUNTANT-release.apk
+          retention-days: 30
