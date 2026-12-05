@@ -108,8 +108,23 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
   };
   const saveMemberEdit = id => {
     if (!editName.trim()) return setNotice(te ? 'సభ్యుడి పేరు నమోదు చేయండి' : 'Enter member name');
-    update(plans.map(p => p.id === selected ? { ...p, members: p.members.map(m => m.id === id ? { ...m, name: editName.trim(), phone: editPhone.trim(), taking: editTaking === 'taking', takingUsed: editTaking === 'taken' || editTaking === 'taking' || Boolean(m.takingUsed && editTaking === 'non-taking') } : m) } : p));
+    const plan = plans.find(p => p.id === selected);
+    if (!plan) return setNotice(te ? 'చిట్టి కనబడలేదు' : 'Chitti plan not found');
+    if (editTaking === 'taking' && plan.members.some(m => m.id !== id && m.taking)) {
+      return setNotice(te ? 'ఇప్పటికే మరొక సభ్యుడు Taking లో ఉన్నారు' : 'Another member is already marked Taking');
+    }
+    const nextPlans = plans.map(p => p.id !== selected ? p : {
+      ...p,
+      members: p.members.map(m => {
+        if (m.id !== id) return m;
+        const taking = editTaking === 'taking';
+        const takingUsed = editTaking === 'non-taking' ? false : editTaking === 'taken' || taking;
+        return { ...m, name: editName.trim(), phone: editPhone.trim(), taking, takingUsed, takingDate: taking ? (m.takingDate || today()) : '' };
+      })
+    });
+    update(nextPlans);
     setEditingMember('');
+    setNotice(te ? 'సభ్యుడి వివరాలు సేవ్ అయ్యాయి' : 'Member details saved');
   };
   const openPayment = id => {
     setPaymentFor(paymentFor === id ? '' : id); setPaymentMode(''); setPaymentAmount('');
