@@ -28,9 +28,10 @@ This checklist follows the user's latest explicit requirements. Preserve the app
 - Loan/interest accounts with schedules, payments, balances, statements and sharing.
 - GST calculator.
 
-## Local and Fixed Chitti
-- Both Local Chitti and Fixed Chitti.
-- Auto and Manual modes; Manual allows editing/reordering.
+## Chitti plan selection (superseded by the four-plan redesign above)
+- The only Chitti plan choices exposed in the app are Auto Chitti, Fixed Chitti, Manual Chitti and Local Chitti.
+- Do not show Auto/Manual as a separate secondary mode selector alongside Local/Fixed. Each of the four choices opens its own corresponding plan setup and calculation flow.
+- Manual Chitti permits user-defined installment schedule and editable/reorderable entries where applicable.
 - Chitti value, member count, start date, duration and installments.
 - Generate member slots from member count; select existing people or add member names and phone numbers.
 - Member phone and WhatsApp actions.
@@ -43,7 +44,7 @@ This checklist follows the user's latest explicit requirements. Preserve the app
 
 ## Approved Chitti redesign — four plan types and common management flow
 - Rebuild the Chitti module screens and navigation around the approved common management design while preserving the approved app-wide Blue/Cyan branding and existing app shell.
-- Support all four Chitti plan types: Auto, Fixed, Manual and Local. Auto/Manual are plan calculation modes and must remain selectable where applicable; Fixed and Local remain distinct Chitti types.
+- Keep exactly four selectable Chitti plan types in the app: Auto Chitti, Fixed Chitti, Manual Chitti and Local Chitti. These are four separate plan choices, not a combination of two types and two calculation modes. Do not expose legacy/extra Chitti plan choices. Each plan must have its own appropriate calculation rules while sharing the approved common management screens.
 - Chitti dashboard: active plans, current installment/month, member count, total chit value, amount due to collect, collected amount, pending amount, current taker and taking status.
 - Chitti list and creation: plan name, Chitti type, Auto/Manual mode, value, member count default 0, start date, duration, member slots generated from entered count, member names, phone/contact selection and WhatsApp action.
 - Member profile: photo, name, phone, Taking/Non-Taking status, total obligation, paid amount, outstanding amount, taking month/date and full statement.
