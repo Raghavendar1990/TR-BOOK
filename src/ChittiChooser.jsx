@@ -13,16 +13,16 @@ const readPlans = () => { try { const extras = JSON.parse(localStorage.getItem('
 const money = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const today = () => new Date().toISOString().slice(0, 10);
 
-function PlanTwo({ lang }) {
+function PlanTwo({ lang, initialPlans, onSavePlans }) {
   const te = lang === 'te';
-  const [plans, setPlans] = useState(readPlans);
+  const [plans, setPlans] = useState(() => Array.isArray(initialPlans) ? initialPlans : readPlans());
   const [type, setType] = useState('');
   const [selected, setSelected] = useState('');
   const [draft, setDraft] = useState({ name: '', value: '', members: 0, duration: '', startDate: today(), monthly: '', profit: '', interest: '' });
   const [memberName, setMemberName] = useState('');
   const [memberPhone, setMemberPhone] = useState('');
   const [notice, setNotice] = useState('');
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(plans)); }, [plans]);
+  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(plans)); onSavePlans?.(plans); }, [plans]);
   const current = plans.find(p => p.id === selected);
   const collected = useMemo(() => (current?.members || []).reduce((s,m) => s + (m.payments || []).reduce((a,p) => a + Number(p.amount || 0), 0), 0), [current]);
   const update = next => setPlans(next);
@@ -85,6 +85,6 @@ export function ChittiChooser(props) {
       <button className={version==='1'?'active':''} onClick={()=>choose('1')}>{te?'Plan 1 · పాత ప్లాన్':'Plan 1 · Existing'}</button>
       <button className={version==='2'?'active':''} onClick={()=>choose('2')}>{te?'Plan 2 · కొత్త ప్లాన్':'Plan 2 · New'}</button>
     </div>
-    {version==='1'?<ChittiPanel {...props}/>:<PlanTwo lang={props.lang}/>}
+    {version==='1'?<ChittiPanel {...props}/>:<PlanTwo lang={props.lang} initialPlans={props.plan2Plans} onSavePlans={props.onSavePlan2}/>}
   </div>;
 }
