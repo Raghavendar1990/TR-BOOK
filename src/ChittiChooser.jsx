@@ -41,7 +41,7 @@ function PlanTwo({ lang }) {
   const toggleTaking = id => update(plans.map(p => {
     if (p.id !== selected) return p;
     if (p.members.some(m => m.taking && m.id !== id)) { setNotice(te ? 'ఒక సైకిల్‌లో ఒక Taking మాత్రమే అనుమతి' : 'Only one Taking is allowed in a cycle'); return p; }
-    return { ...p, members: p.members.map(m => ({ ...m, taking: m.id === id ? !m.taking : false })) };
+    return { ...p, members: p.members.map(m => m.id === id ? { ...m, taking: !m.taking, takingUsed: m.taking ? m.takingUsed : true, takingDate: m.taking ? '' : today() } : m) };
   }));
   const addPayment = id => {
     const amount = window.prompt(te ? 'చెల్లించిన మొత్తం నమోదు చేయండి' : 'Enter amount paid');
@@ -69,7 +69,7 @@ function PlanTwo({ lang }) {
     </>}
     {current&&<><button className="planTwoBack" onClick={()=>setSelected('')}><ArrowLeft size={17}/>{te?'ప్లాన్లకు తిరిగి':'Back to plans'}</button><div className="planTwoDetail"><h3>{current.name}</h3><b>{label(current.type)} · ₹{money(current.value)}</b><div className="planTwoStats"><div><Users/><b>{current.members.length}</b><small>{te?'సభ్యులు':'Members'}</small></div><div><CalendarDays/><b>{current.duration}</b><small>{te?'నెలలు':'Months'}</small></div><div><Wallet/><b>₹{money(collected)}</b><small>{te?'వసూలు':'Collected'}</small></div></div>
       <div className="planTwoMemberAdd"><input value={memberName} onChange={e=>setMemberName(e.target.value)} placeholder={te?'సభ్యుడి పేరు':'Member name'}/><input value={memberPhone} onChange={e=>setMemberPhone(e.target.value)} placeholder={te?'ఫోన్ నంబర్':'Phone number'}/><button onClick={addMember}><Plus size={16}/>{te?'సభ్యుడిని చేర్చు':'Add member'}</button></div>
-      {current.members.map(m=><div className="planTwoMember" key={m.id}><div><b>{m.name}</b><small>{m.phone||'—'} · {te?'చెల్లింపులు':'Payments'}: {m.payments.length} · ₹{money(m.payments.reduce((s,p)=>s+Number(p.amount||0),0))}</small></div><button onClick={()=>toggleTaking(m.id)}>{m.taking?'Taking':'Non-Taking'}</button><button onClick={()=>addPayment(m.id)}>{te?'పేమెంట్':'Payment'}</button></div>)}
+      {current.members.map(m=><div className="planTwoMember" key={m.id}><div><b>{m.name}</b><small>{m.phone||'—'} · {te?'చెల్లింపులు':'Payments'}: {m.payments.length} · ₹{money(m.payments.reduce((s,p)=>s+Number(p.amount||0),0))}</small></div><button disabled={Boolean(m.takingUsed&&!m.taking)} onClick={()=>toggleTaking(m.id)}>{m.taking?'Taking':m.takingUsed?'Taken':'Non-Taking'}</button><button onClick={()=>addPayment(m.id)}>{te?'పేమెంట్':'Payment'}</button></div>)}
       {!current.members.length&&<p className="planTwoEmpty">{te?'ఇంకా సభ్యులు లేరు':'No members yet'}</p>}
     </div></>}
     {notice&&<button className="planTwoNotice" onClick={()=>setNotice('')}>{notice} · ✕</button>}
