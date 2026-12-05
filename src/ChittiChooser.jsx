@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChittiPanel } from './Chitti.jsx';
-import { Plus, ArrowLeft, Users, Wallet, CalendarDays, CheckCircle2, Circle, Trash2 } from 'lucide-react';
+import { Plus, ArrowLeft, Users, Wallet, CalendarDays, CheckCircle2 } from 'lucide-react';
 
 const KEY = 'tr-accountant-chitti-plan2-v1';
 const TYPES = [
