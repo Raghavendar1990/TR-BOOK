@@ -24,6 +24,8 @@ const LOCK_KEY = 'trbook-lock';
 const ENCRYPTED_KEY = 'trbook-secure-ledger';
 const LEGACY_KEY = 'trbook-data';
 const EXTRA_KEY = 'trbook-extra-data';
+const CHITTI_PLAN2_KEY = 'tr-accountant-chitti-plan2-v1';
+const extrasForBackup = value => { let chittiPlan2 = []; try { chittiPlan2 = JSON.parse(localStorage.getItem(CHITTI_PLAN2_KEY) || '[]'); if (!Array.isArray(chittiPlan2)) chittiPlan2 = []; } catch {} return { ...(value || {}), chittiPlan2 }; };
 const ENCRYPTED_EXTRA_KEY = 'trbook-secure-extra';
 const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', age: '', gender: '', email: '' }, chitties: [], loans: [], appMode: 'regular', recycleBins: {} };
 const normalizeExtras = value => ({ ...defaultExtras, ...(value || {}), profile: { ...defaultExtras.profile, ...((value || {}).profile || {}) }, chitties: Array.isArray((value || {}).chitties) ? value.chitties : [], loans: Array.isArray((value || {}).loans) ? value.loans : [], appMode: (value || {}).appMode === 'home' ? 'home' : 'regular', recycleBins: (value || {}).recycleBins && typeof (value || {}).recycleBins === 'object' ? (value || {}).recycleBins : {} });
@@ -539,7 +541,7 @@ export default function App() {
         version: 6,
         exportedAt: new Date().toISOString(),
         people,
-        extras
+        extras: extrasForBackup(extras)
       });
       setNotice(text('DOB, మొబైల్ నంబర్‌తో ఆటోమేటిక్ కీ తయారుచేసి TR BOOK ఫోల్డర్‌లో బ్యాకప్ సేవ్ అయింది','Backup saved in the TR BOOK folder using an automatic key from your DOB and mobile number'));
     } catch (error) {
@@ -585,7 +587,7 @@ export default function App() {
       version: 6,
       exportedAt: new Date().toISOString(),
       people,
-      extras
+      extras: extrasForBackup(extras)
     };
     if (!isValidBackup(source)) {
       setNotice(text('బ్యాకప్ డేటా సరైనది కాదు','The backup data is not valid'));
