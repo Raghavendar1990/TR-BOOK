@@ -25,6 +25,7 @@ const ENCRYPTED_KEY = 'trbook-secure-ledger';
 const LEGACY_KEY = 'trbook-data';
 const EXTRA_KEY = 'trbook-extra-data';
 const CHITTI_PLAN2_KEY = 'tr-accountant-chitti-plan2-v1';
+try { localStorage.removeItem('tr-accountant-chitti-version'); } catch {}
 const extrasForBackup = value => { let chittiPlan2 = []; try { chittiPlan2 = JSON.parse(localStorage.getItem(CHITTI_PLAN2_KEY) || '[]'); if (!Array.isArray(chittiPlan2)) chittiPlan2 = []; } catch {} const clean = { ...(value || {}), chittiPlan2 }; delete clean.chitties; return clean; };
 const ENCRYPTED_EXTRA_KEY = 'trbook-secure-extra';
 const defaultExtras = { profile: { photo: '', name: '', mobile: '', address: '', dob: '', age: '', gender: '', email: '' }, loans: [], appMode: 'regular', recycleBins: {} };
@@ -891,7 +892,7 @@ export default function App() {
       if (!encrypted) throw new Error('missing');
       const restored = await decryptData(key, encrypted);
       const extraEncrypted = localStorage.getItem(ENCRYPTED_EXTRA_KEY);
-      if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); setExtras({ ...normalizeExtras(decoded), profile: { ...defaultExtras.profile, ...(decoded.profile || {}) }, chittiPlan2: Array.isArray(decoded.chittiPlan2) ? decoded.chittiPlan2 : [], appMode: decoded.appMode === 'home' ? 'home' : 'regular' }); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
+      if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); const cleaned = normalizeExtras(decoded); setExtras(cleaned); await encryptData(key, cleaned).then(value => localStorage.setItem(ENCRYPTED_EXTRA_KEY, value)); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
       setPeople(restored); setSessionKey(key); setLocked(false); setPinInput('');
     } catch { setPinError(text('PIN తప్పు. మళ్లీ ప్రయత్నించండి','Incorrect PIN. Try again')); }
   }
