@@ -184,9 +184,9 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     <div className="chittiStatusTabs" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,marginBottom:16}}>
       {['new','running','completed'].map((key,index)=>{
         const palette=[
-          {active:'#1976D2',soft:'#E3F2FD',border:'#90CAF9',text:'#145A9E'},
+          {active:'#218653',soft:'#E5F7EB',border:'#9BD5B0',text:'#176B40'},
           {active:'#EF8B22',soft:'#FFF3E0',border:'#FFCC80',text:'#A95708'},
-          {active:'#218653',soft:'#E5F7EB',border:'#9BD5B0',text:'#176B40'}
+          {active:'#6B7280',soft:'#F1F3F5',border:'#C7CDD4',text:'#4B5563'}
         ][index];
         return <button key={key} type="button" onClick={()=>{setActiveTab(key);setSelected('');setType('')}} style={{minHeight:46,padding:'8px 5px',borderRadius:11,border:'1px solid '+palette.border,background:activeTab===key?palette.active:palette.soft,color:activeTab===key?'#FFFFFF':palette.text,fontWeight:750,fontSize:'clamp(12px,3.2vw,15px)',boxShadow:activeTab===key?'0 2px 7px '+palette.border:'none'}}>{te?['కొత్త','రన్నింగ్','పూర్తైన చిట్టి'][index]:['New','Running','Closed Chitti's'][index]}</button>;
       })}
@@ -228,7 +228,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
       <b>{label(current.type)} · ₹{money(current.value)}</b>
       {current.status==='new'&&<button type="button" className="planTwoAdd" onClick={()=>setPlanStatus(current.id,'running')}>{te?'చిట్టి ప్రారంభించు':'Start Chitti'}</button>}
       {current.status==='running'&&<button type="button" className="planTwoAdd" onClick={()=>setPlanStatus(current.id,'completed')} style={{background:'#218653'}}>{te?'చిట్టి పూర్తయింది':'Mark Completed'}</button>}
-      {current.status==='completed'&&<div style={{padding:'9px 12px',margin:'8px 0',borderRadius:10,background:'#e8f6ee',color:'#218653',fontWeight:700}}>{te?'పూర్తైన చిట్టి':'Closed Chitti's'}</div>}
+      {current.status==='completed'&&<div style={{padding:'9px 12px',margin:'8px 0',borderRadius:10,background:'#F1F3F5',color:'#6B7280',fontWeight:700}}>{te?'పూర్తైన చిట్టి':'Closed Chitti's'}</div>}
       <div className="planTwoStats"><div><Users/><b>{current.members.length}/{Number(current.memberCount ?? current.members.length)}</b><small>{te?'చేర్చిన / నిర్ణయించిన సభ్యులు':'Added / planned members'}</small></div><div><CalendarDays/><b>{current.duration}</b><small>{te?'నెలలు':'Months'}</small></div><div><Wallet/><b>₹{money(collected)}</b><small>{te?'వసూలు':'Collected'}</small></div></div>
       {Number(current.memberCount || 0)>0&&<div className="planTwoSlots" aria-label={te?'సభ్యుల స్లాట్లు':'Member slots'}><b>{te?'సభ్యుల స్లాట్లు':'Member slots'}</b><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:6,marginTop:7}}>{Array.from({length:Number(current.memberCount)},(_,index)=>{const slotNo=index+1;const member=(current.members||[]).find(m=>Number(m.slotNo||0)===slotNo)||current.members?.[index];return <div key={slotNo} style={{padding:'7px 9px',border:'1px solid #d6e6f5',borderRadius:8,fontSize:12}}><b>{te?'స్లాట్':'Slot'} {slotNo}</b><small style={{display:'block',color:'#71869b'}}>{member?.name||(te?'ఖాళీ':'Empty')}</small></div>})}</div></div>}
       {isMemberListFull(current)?<button type="button" className="planTwoMembersFull" disabled>✓ {te?'సభ్యుల లిస్ట్ ఫుల్':'Member list full'}</button>:<div className="planTwoMemberAdd"><input value={memberName} onChange={e=>setMemberName(e.target.value)} placeholder={te?'సభ్యుడి పేరు':'Member name'}/><div className="planTwoPhoneField"><input type="tel" value={memberPhone} onChange={e=>setMemberPhone(e.target.value)} placeholder={te?'ఫోన్ నంబర్':'Phone number'}/><button type="button" onClick={importMemberContact} disabled={contactBusy} title={te?'కాంటాక్ట్స్ నుండి ఎంచుకోండి':'Import from contacts'}><Users size={16}/>{contactBusy?(te?'తీసుకుంటోంది…':'Loading…'):'Contacts'}</button></div><button onClick={addMember}><Plus size={16}/>{te?'సభ్యుడిని చేర్చు':'Add member'}</button></div>}
