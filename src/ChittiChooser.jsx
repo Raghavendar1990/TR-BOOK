@@ -240,6 +240,13 @@ export function ChittiChooser(props) {
 .chittiVersionShell .planTwoPhoneField button,
 .chittiVersionShell .planTwoCandidateEdit,
 .chittiVersionShell .planTwoEditActions button{padding:7px 9px!important;min-height:32px!important;font-size:12px!important;line-height:1.2!important}
+.chittiVersionShell .planTwoMemberName{
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:auto!important;min-height:0!important;padding:2px 0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#1e5f9e!important;font-size:16px!important;
+  font-weight:700!important;line-height:1.25!important;text-align:left!important;
+}
 .chittiVersionShell .planTwoMemberActions .planTwoCall,
 .chittiVersionShell .planTwoMemberActions .planTwoMemberWhatsApp{width:30px!important;height:30px!important;flex-basis:30px!important;padding:5px!important}
 `}</style>
