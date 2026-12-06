@@ -77,6 +77,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
   const [selectedImportedMemberIds, setSelectedImportedMemberIds] = useState([]);
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(plans)); onSavePlans?.(plans); }, [plans]);
   const current = plans.find(p => p.id === selected);
+  const autoMonthlyAmount = Number(draft.value) > 0 && Number(draft.members) > 0 ? Number(draft.value) / Number(draft.members) : 0;
   const startPlanEdit = plan => {
     setEditingPlan(plan.id);
     setEditPlanDraft({ name: plan.name || '', value: plan.value || '', duration: plan.duration || '', startDate: plan.startDate || today(), monthly: plan.monthly || '', profit: plan.profit || '', interest: plan.interest || '' });
@@ -100,7 +101,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     const requestedMemberCount = Math.max(0, Math.min(100, Number.parseInt(draft.members, 10) || 0));
     const startingMembers = importedMembers.filter(m => selectedImportedMemberIds.includes(m.sourceId)).map((m, index) => ({ id: crypto.randomUUID(), slotNo: index + 1, name: m.name || '', phone: m.phone || '', taking: false, takingUsed: false, payments: [] }));
     const finalMemberCount = Math.max(requestedMemberCount, startingMembers.length);
-    const plan = { id: crypto.randomUUID(), type, ...draft, status: 'new', memberCount: finalMemberCount, memberSlots: Array.from({ length: finalMemberCount }, (_, index) => ({ slotNo: index + 1 })), members: startingMembers, createdAt: new Date().toISOString() };
+    const plan = { id: crypto.randomUUID(), type, ...draft, monthly: type === 'auto' ? (Number(draft.value) / Math.max(1, Number(draft.members) || 1)) : draft.monthly, status: 'new', memberCount: finalMemberCount, memberSlots: Array.from({ length: finalMemberCount }, (_, index) => ({ slotNo: index + 1 })), members: startingMembers, createdAt: new Date().toISOString() };
     update([...plans, plan]); setSelected(plan.id); setType('');
     setDraft({ name: '', value: '', members: 0, duration: '', startDate: today(), monthly: '', beforeTakingAmount: '', afterTakingAmount: '', profit: '', interest: '' });
     setImportedMembers([]);
@@ -285,6 +286,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
       {type==='choose'&&<div className="planTwoTypes">{TYPES.map(x=><button key={x.id} className={type===x.id?'active':''} onClick={()=>setType(x.id)}><b>{te?x.te:x.en}</b><small>{x.detail}</small></button>)}</div>}
       {type!=='choose'&&<><label>{te?'ప్లాన్ పేరు':'Plan name'}</label><input value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} placeholder={te?'పేరు':'Name'}/>
       <label>{te?'చిట్టి మొత్తం':'Chit value'}</label><input type="number" min="1" value={draft.value} onChange={e=>setDraft({...draft,value:e.target.value})}/>
+      {type==='auto'&&<div style={{marginTop:9,padding:'10px 12px',border:'1px solid #c9dff1',borderRadius:10,background:'#eef7ff'}}><div style={{fontSize:13,fontWeight:700,color:'#35617f'}}>{te?'ప్రతి సభ్యుడి నెలవారీ కిస్తీ':'Monthly amount per member'}</div><div style={{fontSize:20,fontWeight:800,color:'#176eb9'}}>₹{money(autoMonthlyAmount)}</div><small style={{color:'#64748b'}}>{te?'చిట్టి విలువ ÷ సభ్యుల సంఖ్య':'Chit value ÷ member count'}</small></div>}
       <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:10,alignItems:'start',marginTop:10}}><div style={{minWidth:0}}><label>{te?'ఎత్తకముందు నెలవారీ కిస్తీ':'Monthly payment before taking'}</label><input type="number" min="0" value={draft.beforeTakingAmount} onChange={e=>setDraft(prev=>({...prev,beforeTakingAmount:e.target.value}))} placeholder="₹" style={{width:'100%',boxSizing:'border-box'}}/></div><div style={{minWidth:0}}><label>{te?'ఎత్తుకున్న తర్వాత నెలవారీ కిస్తీ':'Monthly payment after taking'}</label><input type="number" min="0" value={draft.afterTakingAmount} onChange={e=>setDraft(prev=>({...prev,afterTakingAmount:e.target.value}))} placeholder="₹" style={{width:'100%',boxSizing:'border-box'}}/></div></div>
       <small style={{display:'block',marginTop:5,color:'#64748b'}}>{te?'ఎత్తుకున్న తర్వాతి నెల నుంచి చిట్టి చివరి నెల వరకు రెండో మొత్తం వర్తిస్తుంది':'The after-taking amount applies from the month after taking through the final month.'}</small>
       <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:10,alignItems:'end',marginTop:10}}><div style={{minWidth:0}}><label>{te?'సభ్యుల సంఖ్య':'Member count'}</label><input type="number" min="0" max="100" value={draft.members} onChange={e=>{const members=e.target.value;setDraft(prev=>({...prev,members,duration:members}));}} style={{width:'100%',boxSizing:'border-box'}}/></div><div style={{minWidth:0}}><label>{te?'నెలలు / వ్యవధి':'Duration / months'}</label><input type="number" min="1" value={draft.duration} onChange={e=>setDraft(prev=>({...prev,duration:e.target.value}))} style={{width:'100%',boxSizing:'border-box'}}/></div></div>
