@@ -115,6 +115,14 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     if (!editName.trim()) return setNotice(te ? 'సభ్యుడి పేరు నమోదు చేయండి' : 'Enter member name');
     const plan = plans.find(p => p.id === selected);
     if (!plan) return setNotice(te ? 'చిట్టి కనబడలేదు' : 'Chitti plan not found');
+    const targetMember = plan.members.find(m => m.id === id);
+    if (!targetMember) return setNotice(te ? 'సభ్యుడు కనబడలేదు' : 'Member not found');
+    if (targetMember.takingUsed && editTaking === 'taking' && !targetMember.taking) {
+      return setNotice(te ? 'ఈ సభ్యుడు ఈ చిట్టి సైకిల్‌లో ఇప్పటికే Taking ఉపయోగించారు' : 'This member has already used their Taking in this Chitti cycle');
+    }
+    if (targetMember.takingUsed && editTaking === 'non-taking') {
+      return setNotice(te ? 'Taking ఉపయోగించిన స్థితిని Non-Taking‌గా రీసెట్ చేయలేరు' : 'A used Taking cannot be reset to Non-Taking within the same cycle');
+    }
     if (editTaking === 'taking' && plan.members.some(m => m.id !== id && m.taking)) {
       return setNotice(te ? 'ఇప్పటికే మరొక సభ్యుడు Taking లో ఉన్నారు' : 'Another member is already marked Taking');
     }
@@ -123,8 +131,8 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
       members: p.members.map(m => {
         if (m.id !== id) return m;
         const taking = editTaking === 'taking';
-        const takingUsed = editTaking === 'non-taking' ? false : editTaking === 'taken' || taking;
-        return { ...m, name: editName.trim(), phone: editPhone.trim(), taking, takingUsed, takingDate: taking ? (m.takingDate || today()) : '' };
+        const takingUsed = Boolean(m.takingUsed || editTaking === 'taken' || taking);
+        return { ...m, name: editName.trim(), phone: editPhone.trim(), taking, takingUsed, takingDate: taking ? (m.takingDate || today()) : (m.takingDate || '') };
       })
     });
     update(nextPlans);
