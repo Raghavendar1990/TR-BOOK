@@ -766,3 +766,53 @@
     flex:0 0 34px!important;
   }
 }
+
+
+/* App-wide semantic button palette: keep colours tied to action, not screen. */
+:root{
+  --action-primary:#1675E8;--action-primary-soft:#EAF3FF;--action-primary-border:#C9DFFF;
+  --action-success:#16803F;--action-success-soft:#E8F7ED;--action-success-border:#B9E4C7;
+  --action-danger:#D93030;--action-danger-soft:#FFF0F0;--action-danger-border:#F2B8B8;
+  --action-warning:#9A6500;--action-warning-soft:#FFF5DF;--action-warning-border:#F0D69A;
+  --action-history:#7136A8;--action-history-soft:#F4ECFC;--action-history-border:#DDC9F1;
+  --action-neutral:#59697A;--action-neutral-soft:#F0F3F6;--action-neutral-border:#D8E0E8;
+}
+.app button.primary,.app button.extraPrimary,.app button[type="submit"],.app .primaryAction{
+  background:var(--ui-accent,var(--action-primary))!important;
+  border:1px solid var(--ui-accent,var(--action-primary))!important;color:#fff!important;
+}
+.app button.secondary,.app button.extraSecondary,.app button.secondaryAction{
+  background:var(--ui-soft,var(--action-primary-soft))!important;
+  border:1px solid var(--ui-border,var(--action-primary-border))!important;
+  color:var(--ui-accent,var(--action-primary))!important;
+}
+.app button.dangerButton,.app button.dangerAction,.app button.deleteTx,
+.app button.removeProof,.app button[class*="Delete"],.app button[class*="delete"],
+.app button[aria-label*="Delete"],.app button[aria-label*="delete"]{
+  background:var(--action-danger-soft)!important;border:1px solid var(--action-danger-border)!important;color:var(--action-danger)!important;
+}
+.app button.successAction,.app button[class*="success"],.app button[aria-label*="WhatsApp"],
+.app button[title*="WhatsApp"],.app button.whatsappButton,.app button.whatsapp{
+  background:var(--action-success-soft)!important;border:1px solid var(--action-success-border)!important;color:var(--action-success)!important;
+}
+.app button.historyAction,.app button[class*="history"],.app button[aria-label*="History"]{
+  background:var(--action-history-soft)!important;border:1px solid var(--action-history-border)!important;color:var(--action-history)!important;
+}
+.app button.neutralAction,.app button[class*="nontaking"],.app button[class*="NonTaking"],
+.app button[aria-label*="Close"],.app button[aria-label="Back"]{
+  background:var(--action-neutral-soft)!important;border:1px solid var(--action-neutral-border)!important;color:var(--action-neutral)!important;
+}
+.app button.takingAction,.app button[class*="status-taking"]{
+  background:var(--action-warning-soft)!important;border:1px solid var(--action-warning-border)!important;color:var(--action-warning)!important;
+}
+.app button.takenAction,.app button[class*="status-taken"]{
+  background:var(--action-success-soft)!important;border:1px solid var(--action-success-border)!important;color:var(--action-success)!important;
+}
+.app button.paymentAction,.app button[class*="action-payment"]{
+  background:var(--action-primary-soft)!important;border:1px solid var(--action-primary-border)!important;color:var(--action-primary)!important;
+}
+.app button.callAction,.app button[aria-label*="Call"],.app button[title*="Call"]{
+  background:#EAF3FF!important;border:1px solid #C9DFFF!important;color:#1769BD!important;
+}
+.app button:disabled{opacity:.58;cursor:not-allowed}
+
