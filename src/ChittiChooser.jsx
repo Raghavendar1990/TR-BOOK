@@ -188,7 +188,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
           {active:'#EF8B22',soft:'#FFF3E0',border:'#FFCC80',text:'#A95708'},
           {active:'#6B7280',soft:'#F1F3F5',border:'#C7CDD4',text:'#4B5563'}
         ][index];
-        return <button key={key} type="button" onClick={()=>{setActiveTab(key);setSelected('');setType(key==='new'?'choose':'')}} style={{minHeight:46,padding:'8px 5px',borderRadius:11,border:'1px solid '+palette.border,background:activeTab===key?palette.active:palette.soft,color:activeTab===key?'#FFFFFF':palette.text,fontWeight:750,fontSize:'clamp(12px,3.2vw,15px)',boxShadow:activeTab===key?'0 2px 7px '+palette.border:'none'}}>{te?['కొత్త చిట్టి సృష్టించు','నడుస్తున్న చిట్టీలు','పూర్తయిన చిట్టీలు'][index]:['Create New Chitti',"Running Chitti's","Completed Chitti's"][index]}</button>;
+        return <button key={key} type="button" onClick={()=>{setActiveTab(key);setSelected('');setType(key==='new'?'choose':'')}} style={{minHeight:46,padding:'8px 5px',borderRadius:11,border:'1px solid '+palette.border,background:palette.active,color:'#FFFFFF',fontWeight:750,fontSize:'clamp(12px,3.2vw,15px)',boxShadow:activeTab===key?'0 2px 7px '+palette.border:'none'}}>{te?['కొత్త చిట్టి సృష్టించు','నడుస్తున్న చిట్టీలు','పూర్తయిన చిట్టీలు'][index]:['Create New Chitti',"Running Chitti's","Completed Chitti's"][index]}</button>;
       })}
     </div>
     {!current && <><div className="planTwoStats"><div><Wallet/><b>{visiblePlans.length}</b><small>{te ? 'చిట్టీలు' : 'Plans'}</small></div><div><Users/><b>{visiblePlans.reduce((n,p)=>n+(p.members||[]).length,0)}</b><small>{te ? 'సభ్యులు' : 'Members'}</small></div><div><CheckCircle2/><b>₹{money(visiblePlans.reduce((n,p)=>n+(p.members||[]).reduce((a,m)=>a+(m.payments||[]).reduce((x,q)=>x+Number(q.amount||0),0),0),0))}</b><small>{te ? 'వసూలు' : 'Collected'}</small></div></div>
@@ -276,6 +276,26 @@ export function ChittiChooser(props) {
 }
 .chittiVersionShell .planTwoMemberActions .planTwoCall,
 .chittiVersionShell .planTwoMemberActions .planTwoMemberWhatsApp{width:30px!important;height:30px!important;flex-basis:30px!important;padding:5px!important}
+/* Solid feature colours: full button backgrounds, not pastel fills */
+.chittiVersionShell .chittiVersionTabs button{color:#fff!important;opacity:1!important}
+.chittiVersionShell .chittiVersionTabs button:nth-child(1){background:#218653!important;border-color:#218653!important}
+.chittiVersionShell .chittiVersionTabs button:nth-child(2){background:#EF8B22!important;border-color:#EF8B22!important}
+.chittiVersionShell .chittiVersionTabs button:nth-child(3){background:#6B7280!important;border-color:#6B7280!important}
+.chittiVersionShell .planTwoMemberControls .status-nontaking{background:#687586!important;border-color:#687586!important;color:#fff!important}
+.chittiVersionShell .planTwoMemberControls .status-taking{background:#D98212!important;border-color:#D98212!important;color:#fff!important}
+.chittiVersionShell .planTwoMemberControls .status-taken{background:#218653!important;border-color:#218653!important;color:#fff!important}
+.chittiVersionShell .planTwoMemberControls .action-payment{background:#1976D2!important;border-color:#1976D2!important;color:#fff!important}
+.chittiVersionShell .planTwoMemberControls .action-history{background:#8056B8!important;border-color:#8056B8!important;color:#fff!important}
+.chittiVersionShell .planTwoCall,.chittiVersionShell .planTwoPhoneField button,.chittiVersionShell .planTwoCandidateEdit,.chittiVersionShell .planTwoDetailEdit{background:#1976D2!important;border-color:#1976D2!important;color:#fff!important}
+.chittiVersionShell .planTwoMemberWhatsApp{background:#218653!important;border-color:#218653!important;color:#fff!important}
+.chittiVersionShell .planTwoMembersFull{background:#218653!important;border-color:#218653!important;color:#fff!important}
+.chittiVersionShell .planTwoEditActions button:first-child{background:#1976D2!important;border-color:#1976D2!important;color:#fff!important}
+.chittiVersionShell .planTwoEditActions button:last-child{background:#6B7280!important;border-color:#6B7280!important;color:#fff!important}
+.chittiVersionShell .planTwoPaymentModes button{background:#1976D2!important;border-color:#1976D2!important;color:#fff!important}
+.chittiVersionShell .planTwoPaymentModes button.active{background:#125CA8!important;border-color:#125CA8!important;color:#fff!important}
+.chittiVersionShell .planTwoDeleteButton,.chittiVersionShell .planTwoDeleteConfirm .planTwoEditActions button:first-child{background:#C62828!important;border-color:#C62828!important;color:#fff!important}
+.chittiVersionShell .planTwoDeleteConfirm .planTwoEditActions button:last-child{background:#6B7280!important;border-color:#6B7280!important;color:#fff!important}
+
 `}</style>
     <PlanTwo lang={props.lang} initialPlans={props.plan2Plans} onSavePlans={props.onSavePlan2}/>
   </div>;
