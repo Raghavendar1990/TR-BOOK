@@ -79,16 +79,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
   const current = plans.find(p => p.id === selected);
   const autoMonthlyAmount = Number(draft.value) > 0 && Number(draft.members) > 0 ? Number(draft.value) / Number(draft.members) : 0;
   const autoPlanMonthlyAmount = Number(current?.value || 0) / Math.max(1, Number(current?.memberCount || current?.members?.length || 1));
-  const autoSchedule = current?.type === 'auto' ? serialSchedule.map(slot => {
-    const chitValue = Number(current.value || 0);
-    const commission = Number(current.autoCommission ?? 5000);
-    const incrementPercent = Number(current.autoPayoutIncrementPercent ?? 1);
-    const monthlyInterest = Number(current.autoMonthlyInterest ?? 1000);
-    const grossAmount = chitValue + (chitValue * incrementPercent / 100 * (slot.serial - 1));
-    const remainingMonths = Math.max(0, Number(current.duration || current.memberCount || 0) - slot.serial);
-    return { ...slot, grossAmount, commission, netAmount: Math.max(0, grossAmount - commission), monthlyPrincipal: autoPlanMonthlyAmount, monthlyInterest, monthlyAfterTaking: autoPlanMonthlyAmount + monthlyInterest, remainingMonths };
-  }) : [];
-  const startPlanEdit = plan => {
+    const startPlanEdit = plan => {
     setEditingPlan(plan.id);
     setEditPlanDraft({ name: plan.name || '', value: plan.value || '', duration: plan.duration || '', startDate: plan.startDate || today(), monthly: plan.monthly || '', profit: plan.profit || '', interest: plan.interest || '' });
     setConfirmDeletePlan('');
@@ -243,6 +234,15 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
       return { member: byId.get(id), serial: index + 1, date: date.toISOString().slice(0, 10) };
     }).filter(x => x.member);
   })() : [];
+  const autoSchedule = current?.type === 'auto' ? serialSchedule.map(slot => {
+    const chitValue = Number(current.value || 0);
+    const commission = Number(current.autoCommission ?? 5000);
+    const incrementPercent = Number(current.autoPayoutIncrementPercent ?? 1);
+    const monthlyInterest = Number(current.autoMonthlyInterest ?? 1000);
+    const grossAmount = chitValue + (chitValue * incrementPercent / 100 * (slot.serial - 1));
+    const remainingMonths = Math.max(0, Number(current.duration || current.memberCount || 0) - slot.serial);
+    return { ...slot, grossAmount, commission, netAmount: Math.max(0, grossAmount - commission), monthlyPrincipal: autoPlanMonthlyAmount, monthlyInterest, monthlyAfterTaking: autoPlanMonthlyAmount + monthlyInterest, remainingMonths };
+  }) : [];
   const label = id => TYPES.find(x => x.id === id)?.[te ? 'te' : 'en'] || id;
   const visiblePlans = plans.filter(p => (p.status || 'running') === activeTab);
   const setPlanStatus = (id, status) => update(plans.map(p => p.id === id ? { ...p, status, ...(status === 'completed' ? { completedAt: new Date().toISOString() } : {}) } : p));
