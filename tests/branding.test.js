@@ -165,7 +165,7 @@ describe('cold-start PIN and fingerprint lock behavior', () => {
     expect(app).toContain('const [locked, setLocked] = useState(() => Boolean(readLock()))');
     expect(app).toContain('setPeople(restored); setSessionKey(key); setLocked(false)');
     expect(app).toContain('await BiometricAuth.authenticate');
-    expect(app).toContain("appMode: decoded.appMode === 'home' ? 'home' : 'regular'");
+    expect(app).toContain("appMode: (value || {}).appMode === 'home' ? 'home' : 'regular'");
     expect(app).not.toContain('visibilitychange');
     expect(app).not.toContain('appStateChange');
     expect(app).not.toContain('appSwitchLock');
