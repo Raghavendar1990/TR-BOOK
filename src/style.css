@@ -816,3 +816,19 @@
 }
 .app button:disabled{opacity:.58;cursor:not-allowed}
 
+/* Final user-approved app-wide button appearance: light blue with blue text; destructive and close actions stay red. */
+.app button:not(.dangerButton):not(.dangerAction):not(.deleteTx):not(.removeProof):not([class*="Delete"]):not([class*="delete"]):not([aria-label*="Delete"]):not([aria-label*="delete"]):not([aria-label*="Close"]):not(.planTwoCandidateClose){
+  background:#EAF3FF!important;
+  border:1px solid #C9DFFF!important;
+  color:#1769BD!important;
+  box-shadow:none!important;
+}
+.app button.dangerButton,.app button.dangerAction,.app button.deleteTx,
+.app button.removeProof,.app button[class*="Delete"],.app button[class*="delete"],
+.app button[aria-label*="Delete"],.app button[aria-label*="delete"],
+.app button[aria-label*="Close"],.app button.planTwoCandidateClose{
+  background:#FFF0F0!important;
+  border:1px solid #F2B8B8!important;
+  color:#D93030!important;
+  box-shadow:none!important;
+}
