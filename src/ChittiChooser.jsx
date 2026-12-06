@@ -16,8 +16,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 function PlanTwo({ lang, initialPlans, onSavePlans }) {
   const te = lang === 'te';
-  const [plans, setPlans] = useState(() => Array.isArray(initialPlans) ? initialPlans : readPlans());
+  const [plans, setPlans] = useState(() => (Array.isArray(initialPlans) ? initialPlans : readPlans()).map(p => ({ ...p, status: p.status || 'running' })));
   const [type, setType] = useState('');
+  const [activeTab, setActiveTab] = useState('new');
   const [selected, setSelected] = useState('');
   const [draft, setDraft] = useState({ name: '', value: '', members: 0, duration: '', startDate: today(), monthly: '', profit: '', interest: '' });
   const [memberName, setMemberName] = useState('');
@@ -59,7 +60,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     if (!type) return setNotice(te ? 'ముందుగా చిట్టి రకం ఎంచుకోండి' : 'Choose a Chitti type first');
     if (!draft.name.trim() || Number(draft.value) <= 0 || Number(draft.duration) <= 0) return setNotice(te ? 'పేరు, చిట్టి విలువ, నెలలు నమోదు చేయండి' : 'Enter plan name, chit value and duration');
     const requestedMemberCount = Math.max(0, Math.min(100, Number.parseInt(draft.members, 10) || 0));
-    const plan = { id: crypto.randomUUID(), type, ...draft, memberCount: requestedMemberCount, memberSlots: Array.from({ length: requestedMemberCount }, (_, index) => ({ slotNo: index + 1 })), members: [], createdAt: new Date().toISOString() };
+    const plan = { id: crypto.randomUUID(), type, ...draft, status: 'new', memberCount: requestedMemberCount, memberSlots: Array.from({ length: requestedMemberCount }, (_, index) => ({ slotNo: index + 1 })), members: [], createdAt: new Date().toISOString() };
     update([...plans, plan]); setSelected(plan.id); setType('');
     setDraft({ name: '', value: '', members: 0, duration: '', startDate: today(), monthly: '', profit: '', interest: '' });
   };
@@ -177,10 +178,15 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     }).filter(x => x.member);
   })() : [];
   const label = id => TYPES.find(x => x.id === id)?.[te ? 'te' : 'en'] || id;
+  const visiblePlans = plans.filter(p => (p.status || 'running') === activeTab);
+  const setPlanStatus = (id, status) => update(plans.map(p => p.id === id ? { ...p, status } : p));
   return <section className="chittiPlanTwo">
-    <div className="planTwoHeader"><div><b>{te ? 'Plan 2 · కొత్త చిట్టి డిజైన్' : 'Plan 2 · New Chitti Design'}</b><small>{te ? 'పాత Plan 1 డేటాకు సంబంధం లేని ప్రత్యేక పరీక్షా ప్లాన్' : 'Separate trial plan; Plan 1 data stays untouched'}</small></div><span className="planTwoTag">PLAN 2</span></div>
-    {!current && <><div className="planTwoStats"><div><Wallet/><b>{plans.length}</b><small>{te ? 'ప్లాన్లు' : 'Plans'}</small></div><div><Users/><b>{plans.reduce((n,p)=>n+p.members.length,0)}</b><small>{te ? 'సభ్యులు' : 'Members'}</small></div><div><CheckCircle2/><b>₹{money(plans.reduce((n,p)=>n+p.members.reduce((a,m)=>a+m.payments.reduce((x,q)=>x+Number(q.amount||0),0),0),0))}</b><small>{te ? 'వసూలు' : 'Collected'}</small></div></div>
-    {plans.map(p=><div className="planTwoCard" key={p.id}><button className="planTwoCardOpen" onClick={()=>setSelected(p.id)}><span><b>{p.name}</b><small>{label(p.type)} · {p.members.length}/{Number(p.memberCount ?? p.members.length)} {te?'సభ్యులు':'members'} · {p.duration} {te?'నెలలు':'months'}</small></span><strong>₹{money(p.value)}</strong></button></div>)}
+    <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,marginBottom:16}}>
+      {['new','running','completed'].map((key,index)=><button key={key} type="button" onClick={()=>{setActiveTab(key);setSelected('');setType('')}} style={{minHeight:48,padding:'9px 6px',borderRadius:12,border:'1px solid #cbdff0',background:activeTab===key?'#1976d2':'#edf6fd',color:activeTab===key?'#fff':'#246b9f',fontWeight:700,fontSize:'clamp(12px,3.2vw,15px)'}}>{te?['కొత్త చిట్టి ప్లాన్','రన్నింగ్ చిట్టి','పూర్తైన చిట్టి'][index]:['New Chitti Plan','Running Chitti','Completed Chitti'][index]}</button>)}
+    </div>
+    {!current && <><div className="planTwoStats"><div><Wallet/><b>{visiblePlans.length}</b><small>{te ? 'చిట్టీలు' : 'Plans'}</small></div><div><Users/><b>{visiblePlans.reduce((n,p)=>n+(p.members||[]).length,0)}</b><small>{te ? 'సభ్యులు' : 'Members'}</small></div><div><CheckCircle2/><b>₹{money(visiblePlans.reduce((n,p)=>n+(p.members||[]).reduce((a,m)=>a+(m.payments||[]).reduce((x,q)=>x+Number(q.amount||0),0),0),0))}</b><small>{te ? 'వసూలు' : 'Collected'}</small></div></div>
+    {visiblePlans.length===0&&<div style={{textAlign:'center',padding:'22px 12px',color:'#718096',fontWeight:600}}>{activeTab==='new'?(te?'కొత్త చిట్టి ప్లాన్ సృష్టించండి':'Create a new Chitti plan'):activeTab==='running'?(te?'రన్నింగ్ చిట్టీలు లేవు':'No running Chitti plans'):(te?'పూర్తైన చిట్టీలు లేవు':'No completed Chitti plans')}</div>}
+    {visiblePlans.map(p=><div className="planTwoCard" key={p.id}><button className="planTwoCardOpen" onClick={()=>setSelected(p.id)}><span><b>{p.name}</b><small>{label(p.type)} · {(p.members||[]).length}/{Number(p.memberCount ?? (p.members||[]).length)} {te?'సభ్యులు':'members'} · {p.duration} {te?'నెలలు':'months'}</small></span><strong>₹{money(p.value)}</strong></button></div>)}
     {editingPlan && <div className="planTwoForm"><div className="planTwoFormHead"><b>{te?'చిట్టి వివరాలు మార్చండి':'Edit Chitti details'}</b><button onClick={()=>{setEditingPlan('');setConfirmDeletePlan('')}}>✕</button></div>
       <label>{te?'చిట్టి పేరు':'Chitti name'}</label><input value={editPlanDraft.name||''} onChange={e=>setEditPlanDraft({...editPlanDraft,name:e.target.value})}/>
       <label>{te?'చిట్టి మొత్తం':'Chit value'}</label><input type="number" min="1" value={editPlanDraft.value||''} onChange={e=>setEditPlanDraft({...editPlanDraft,value:e.target.value})}/>
@@ -190,7 +196,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
       <button className="planTwoAdd" onClick={()=>savePlanEdit(editingPlan)}>{te?'వివరాలు సేవ్ చేయి':'Save details'}</button>
       {confirmDeletePlan===editingPlan ? <div className="planTwoDeleteConfirm"><b>{te?'ఈ చిట్టిని పూర్తిగా తొలగించాలా?':'Delete this Chitti and its saved details?'}</b><div className="planTwoEditActions"><button onClick={()=>deletePlan(editingPlan)}>{te?'అవును, Delete':'Yes, delete'}</button><button onClick={()=>setConfirmDeletePlan('')}>{te?'వద్దు':'Cancel'}</button></div></div> : <button className="planTwoDeleteButton" onClick={()=>setConfirmDeletePlan(editingPlan)}>{te?'చిట్టిని Delete చేయి':'Delete Chitti'}</button>}
     </div>}
-    <button className="planTwoAdd" onClick={()=>setType(type || 'choose')}><Plus size={19}/>{te ? 'కొత్త Plan 2 చిట్టి' : 'New Plan 2 Chitti'}</button>
+    {activeTab==='new'&&<button className="planTwoAdd" onClick={()=>setType(type || 'choose')}><Plus size={19}/>{te ? 'కొత్త చిట్టి ప్లాన్' : 'New Chitti Plan'}</button>}
     {type && <div className="planTwoForm"><div className="planTwoFormHead"><b>{te ? 'చిట్టి రకం ఎంచుకోండి' : 'Choose Chitti type'}</b><button onClick={()=>setType('')}>✕</button></div>
       <div className="planTwoTypes">{TYPES.map(x=><button key={x.id} className={type===x.id?'active':''} onClick={()=>setType(x.id)}><b>{te?x.te:x.en}</b><small>{x.detail}</small></button>)}</div>
       {type!=='choose'&&<><label>{te?'ప్లాన్ పేరు':'Plan name'}</label><input value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} placeholder={te?'పేరు':'Name'}/>
@@ -212,7 +218,11 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
         <button className="planTwoAdd" onClick={()=>savePlanEdit(current.id)}>{te?'వివరాలు సేవ్ చేయి':'Save details'}</button>
         {confirmDeletePlan===current.id?<div className="planTwoDeleteConfirm"><b>{te?'ఈ చిట్టిని పూర్తిగా తొలగించాలా?':'Delete this Chitti and its saved details?'}</b><div className="planTwoEditActions"><button onClick={()=>deletePlan(current.id)}>{te?'అవును, Delete':'Yes, delete'}</button><button onClick={()=>setConfirmDeletePlan('')}>{te?'వద్దు':'Cancel'}</button></div></div>:<button className="planTwoDeleteButton" onClick={()=>setConfirmDeletePlan(current.id)}>{te?'చిట్టిని Delete చేయి':'Delete Chitti'}</button>}
       </div>}
-      <b>{label(current.type)} · ₹{money(current.value)}</b><div className="planTwoStats"><div><Users/><b>{current.members.length}/{Number(current.memberCount ?? current.members.length)}</b><small>{te?'చేర్చిన / నిర్ణయించిన సభ్యులు':'Added / planned members'}</small></div><div><CalendarDays/><b>{current.duration}</b><small>{te?'నెలలు':'Months'}</small></div><div><Wallet/><b>₹{money(collected)}</b><small>{te?'వసూలు':'Collected'}</small></div></div>
+      <b>{label(current.type)} · ₹{money(current.value)}</b>
+      {current.status==='new'&&<button type="button" className="planTwoAdd" onClick={()=>setPlanStatus(current.id,'running')}>{te?'చిట్టి ప్రారంభించు':'Start Chitti'}</button>}
+      {current.status==='running'&&<button type="button" className="planTwoAdd" onClick={()=>setPlanStatus(current.id,'completed')} style={{background:'#218653'}}>{te?'చిట్టి పూర్తయింది':'Mark Completed'}</button>}
+      {current.status==='completed'&&<div style={{padding:'9px 12px',margin:'8px 0',borderRadius:10,background:'#e8f6ee',color:'#218653',fontWeight:700}}>{te?'పూర్తైన చిట్టి':'Completed Chitti'}</div>}
+      <div className="planTwoStats"><div><Users/><b>{current.members.length}/{Number(current.memberCount ?? current.members.length)}</b><small>{te?'చేర్చిన / నిర్ణయించిన సభ్యులు':'Added / planned members'}</small></div><div><CalendarDays/><b>{current.duration}</b><small>{te?'నెలలు':'Months'}</small></div><div><Wallet/><b>₹{money(collected)}</b><small>{te?'వసూలు':'Collected'}</small></div></div>
       {Number(current.memberCount || 0)>0&&<div className="planTwoSlots" aria-label={te?'సభ్యుల స్లాట్లు':'Member slots'}><b>{te?'సభ్యుల స్లాట్లు':'Member slots'}</b><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:6,marginTop:7}}>{Array.from({length:Number(current.memberCount)},(_,index)=>{const slotNo=index+1;const member=(current.members||[]).find(m=>Number(m.slotNo||0)===slotNo)||current.members?.[index];return <div key={slotNo} style={{padding:'7px 9px',border:'1px solid #d6e6f5',borderRadius:8,fontSize:12}}><b>{te?'స్లాట్':'Slot'} {slotNo}</b><small style={{display:'block',color:'#71869b'}}>{member?.name||(te?'ఖాళీ':'Empty')}</small></div>})}</div></div>}
       {isMemberListFull(current)?<button type="button" className="planTwoMembersFull" disabled>✓ {te?'సభ్యుల లిస్ట్ ఫుల్':'Member list full'}</button>:<div className="planTwoMemberAdd"><input value={memberName} onChange={e=>setMemberName(e.target.value)} placeholder={te?'సభ్యుడి పేరు':'Member name'}/><div className="planTwoPhoneField"><input type="tel" value={memberPhone} onChange={e=>setMemberPhone(e.target.value)} placeholder={te?'ఫోన్ నంబర్':'Phone number'}/><button type="button" onClick={importMemberContact} disabled={contactBusy} title={te?'కాంటాక్ట్స్ నుండి ఎంచుకోండి':'Import from contacts'}><Users size={16}/>{contactBusy?(te?'తీసుకుంటోంది…':'Loading…'):'Contacts'}</button></div><button onClick={addMember}><Plus size={16}/>{te?'సభ్యుడిని చేర్చు':'Add member'}</button></div>}
       {current.members.map(m=><div className="planTwoMemberWrap" key={m.id}>
