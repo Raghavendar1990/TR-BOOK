@@ -19,7 +19,7 @@ async function compressPdfToLimit(file, limit) {
         context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: context, viewport }).promise;
         const image = canvas.toDataURL('image/jpeg', attempt.quality);
-        const width = viewport.width * 72 / 96; const height = viewport.height * 72 / 96;
+        const [x1, y1, x2, y2] = page.view; const width = x2 - x1; const height = y2 - y1;
         if (!output) output = new jsPDF({ unit: 'pt', format: [width, height], compress: true });
         else output.addPage([width, height]);
         output.addImage(image, 'JPEG', 0, 0, width, height, undefined, 'FAST');
