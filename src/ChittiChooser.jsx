@@ -163,9 +163,6 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     if (targetMember.takingUsed && editTaking === 'taking' && !targetMember.taking) {
       return setNotice(te ? 'ఈ సభ్యుడు ఈ చిట్టి సైకిల్‌లో ఇప్పటికే Taking ఉపయోగించారు' : 'This member has already used their Taking in this Chitti cycle');
     }
-    if (targetMember.takingUsed && editTaking === 'non-taking') {
-      return setNotice(te ? 'Taking ఉపయోగించిన స్థితిని Non-Taking‌గా రీసెట్ చేయలేరు' : 'A used Taking cannot be reset to Non-Taking within the same cycle');
-    }
     if (editTaking === 'taking' && plan.members.some(m => m.id !== id && m.taking)) {
       return setNotice(te ? 'ఇప్పటికే మరొక సభ్యుడు Taking లో ఉన్నారు' : 'Another member is already marked Taking');
     }
