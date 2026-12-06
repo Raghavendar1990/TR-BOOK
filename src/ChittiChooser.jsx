@@ -151,6 +151,8 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
   };
   const toggleTaking = id => update(plans.map(p => {
     if (p.id !== selected) return p;
+    const target = p.members.find(m => m.id === id);
+    if (target && !target.taking && target.takingUsed) { setNotice(te ? 'ఈ సభ్యుడు ఈ సైకిల్‌లో ఇప్పటికే చిట్టి తీసుకున్నారు' : 'This member has already taken the chit in this cycle'); return p; }
     if (p.members.some(m => m.taking && m.id !== id)) { setNotice(te ? 'ఒక సైకిల్‌లో ఒక Taking మాత్రమే అనుమతి' : 'Only one Taking is allowed in a cycle'); return p; }
     return { ...p, members: p.members.map(m => m.id === id ? { ...m, taking: !m.taking, takingUsed: m.taking ? m.takingUsed : true, takingDate: m.taking ? '' : today() } : m) };
   }));
