@@ -17,7 +17,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function PlanTwo({ lang, initialPlans, onSavePlans }) {
   const te = lang === 'te';
   const [plans, setPlans] = useState(() => (Array.isArray(initialPlans) ? initialPlans : readPlans()).map(p => ({ ...p, status: p.status || 'running' })));
-  const [type, setType] = useState('');
+  const [type, setType] = useState('choose');
   const [activeTab, setActiveTab] = useState('new');
   const [selected, setSelected] = useState('');
   const [draft, setDraft] = useState({ name: '', value: '', members: 0, duration: '', startDate: today(), monthly: '', profit: '', interest: '' });
@@ -188,11 +188,11 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
           {active:'#EF8B22',soft:'#FFF3E0',border:'#FFCC80',text:'#A95708'},
           {active:'#6B7280',soft:'#F1F3F5',border:'#C7CDD4',text:'#4B5563'}
         ][index];
-        return <button key={key} type="button" onClick={()=>{setActiveTab(key);setSelected('');setType('')}} style={{minHeight:46,padding:'8px 5px',borderRadius:11,border:'1px solid '+palette.border,background:activeTab===key?palette.active:palette.soft,color:activeTab===key?'#FFFFFF':palette.text,fontWeight:750,fontSize:'clamp(12px,3.2vw,15px)',boxShadow:activeTab===key?'0 2px 7px '+palette.border:'none'}}>{te?['కొత్త','రన్నింగ్','పూర్తైన చిట్టి'][index]:['New','Running','Closed Chitti's'][index]}</button>;
+        return <button key={key} type="button" onClick={()=>{setActiveTab(key);setSelected('');setType(key==='new'?'choose':'')}} style={{minHeight:46,padding:'8px 5px',borderRadius:11,border:'1px solid '+palette.border,background:activeTab===key?palette.active:palette.soft,color:activeTab===key?'#FFFFFF':palette.text,fontWeight:750,fontSize:'clamp(12px,3.2vw,15px)',boxShadow:activeTab===key?'0 2px 7px '+palette.border:'none'}}>{te?['కొత్త','రన్నింగ్','పూర్తైన చిట్టి'][index]:['New','Running',"Closed Chitti's"][index]}</button>;
       })}
     </div>
     {!current && <><div className="planTwoStats"><div><Wallet/><b>{visiblePlans.length}</b><small>{te ? 'చిట్టీలు' : 'Plans'}</small></div><div><Users/><b>{visiblePlans.reduce((n,p)=>n+(p.members||[]).length,0)}</b><small>{te ? 'సభ్యులు' : 'Members'}</small></div><div><CheckCircle2/><b>₹{money(visiblePlans.reduce((n,p)=>n+(p.members||[]).reduce((a,m)=>a+(m.payments||[]).reduce((x,q)=>x+Number(q.amount||0),0),0),0))}</b><small>{te ? 'వసూలు' : 'Collected'}</small></div></div>
-    {visiblePlans.length===0&&<div style={{textAlign:'center',padding:'22px 12px',color:'#718096',fontWeight:600}}>{activeTab==='new'?(te?'కొత్త చిట్టి ప్లాన్ సృష్టించండి':'Create a new Chitti plan'):activeTab==='running'?(te?'రన్నింగ్ చిట్టీలు లేవు':'No running Chitti plans'):(te?'పూర్తైన చిట్టీలు లేవు':'No Closed Chitti's')}</div>}
+    {visiblePlans.length===0&&<div style={{textAlign:'center',padding:'22px 12px',color:'#718096',fontWeight:600}}>{activeTab==='new'?(te?'కొత్త చిట్టి ప్లాన్ సృష్టించండి':'Create a new Chitti plan'):activeTab==='running'?(te?'రన్నింగ్ చిట్టీలు లేవు':'No running Chitti plans'):(te?'పూర్తైన చిట్టీలు లేవు':"No Closed Chitti's")}</div>}
     {visiblePlans.map(p=><div className="planTwoCard" key={p.id}><button className="planTwoCardOpen" onClick={()=>setSelected(p.id)}><span><b>{p.name}</b><small>{label(p.type)} · {(p.members||[]).length}/{Number(p.memberCount ?? (p.members||[]).length)} {te?'సభ్యులు':'members'} · {p.duration} {te?'నెలలు':'months'}</small></span><strong>₹{money(p.value)}</strong></button></div>)}
     {editingPlan && <div className="planTwoForm"><div className="planTwoFormHead"><b>{te?'చిట్టి వివరాలు మార్చండి':'Edit Chitti details'}</b><button onClick={()=>{setEditingPlan('');setConfirmDeletePlan('')}}>✕</button></div>
       <label>{te?'చిట్టి పేరు':'Chitti name'}</label><input value={editPlanDraft.name||''} onChange={e=>setEditPlanDraft({...editPlanDraft,name:e.target.value})}/>
@@ -203,7 +203,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
       <button className="planTwoAdd" onClick={()=>savePlanEdit(editingPlan)}>{te?'వివరాలు సేవ్ చేయి':'Save details'}</button>
       {confirmDeletePlan===editingPlan ? <div className="planTwoDeleteConfirm"><b>{te?'ఈ చిట్టిని పూర్తిగా తొలగించాలా?':'Delete this Chitti and its saved details?'}</b><div className="planTwoEditActions"><button onClick={()=>deletePlan(editingPlan)}>{te?'అవును, Delete':'Yes, delete'}</button><button onClick={()=>setConfirmDeletePlan('')}>{te?'వద్దు':'Cancel'}</button></div></div> : <button className="planTwoDeleteButton" onClick={()=>setConfirmDeletePlan(editingPlan)}>{te?'చిట్టిని Delete చేయి':'Delete Chitti'}</button>}
     </div>}
-    {activeTab==='new'&&<button className="planTwoAdd" onClick={()=>setType(type || 'choose')}><Plus size={19}/>{te ? 'కొత్త చిట్టి' : 'New Chitti'}</button>}
+    {activeTab==='new'&&!type&&<button className="planTwoAdd" onClick={()=>setType('choose')}><Plus size={19}/>{te ? 'కొత్త చిట్టి' : 'New Chitti'}</button>}
     {type && <div className="planTwoForm"><div className="planTwoFormHead"><b>{te ? 'చిట్టి రకం ఎంచుకోండి' : 'Choose Chitti type'}</b><button onClick={()=>setType('')}>✕</button></div>
       <div className="planTwoTypes">{TYPES.map(x=><button key={x.id} className={type===x.id?'active':''} onClick={()=>setType(x.id)}><b>{te?x.te:x.en}</b><small>{x.detail}</small></button>)}</div>
       {type!=='choose'&&<><label>{te?'ప్లాన్ పేరు':'Plan name'}</label><input value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} placeholder={te?'పేరు':'Name'}/>
