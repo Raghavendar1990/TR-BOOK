@@ -180,6 +180,28 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
   const label = id => TYPES.find(x => x.id === id)?.[te ? 'te' : 'en'] || id;
   const visiblePlans = plans.filter(p => (p.status || 'running') === activeTab);
   const setPlanStatus = (id, status) => update(plans.map(p => p.id === id ? { ...p, status } : p));
+  const undoCompletedPlan = id => {
+    update(plans.map(p => p.id === id ? { ...p, status: 'running' } : p));
+    setActiveTab('running');
+    setNotice(te ? 'చిట్టి మళ్లీ Running లోకి మార్చబడింది' : 'Chitti moved back to Running');
+  };
+  const createPlanFromCompleted = plan => {
+    const copy = {
+      ...plan,
+      id: crypto.randomUUID(),
+      name: (plan.name || (te ? 'చిట్టి' : 'Chitti')) + (te ? ' - కొత్తది' : ' - New'),
+      status: 'new',
+      members: [],
+      memberSlots: Array.from({ length: Number(plan.memberCount || 0) }, (_, index) => ({ slotNo: index + 1 })),
+      createdAt: new Date().toISOString(),
+      completedAt: undefined
+    };
+    update([...plans, copy]);
+    setActiveTab('new');
+    setSelected(copy.id);
+    setEditingPlan('');
+    setNotice(te ? 'కొత్త చిట్టి ప్లాన్ సృష్టించబడింది' : 'New Chitti plan created');
+  };
   return <section className="chittiPlanTwo">
     <div className="chittiStatusTabs" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8,marginBottom:16}}>
       {['new','running','completed'].map((key,index)=>{
@@ -188,7 +210,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
           {active:'#EF8B22',soft:'#FFF3E0',border:'#FFCC80',text:'#A95708'},
           {active:'#6B7280',soft:'#F1F3F5',border:'#C7CDD4',text:'#4B5563'}
         ][index];
-        return <button key={key} type="button" onClick={()=>{setActiveTab(key);setSelected('');setType(key==='new'?'choose':'')}} style={{minHeight:46,padding:'8px 5px',borderRadius:11,border:'1px solid '+palette.border,background:palette.active,color:'#FFFFFF',fontWeight:750,fontSize:'clamp(12px,3.2vw,15px)',boxShadow:activeTab===key?'0 2px 7px '+palette.border:'none'}}>{te?['కొత్త చిట్టి సృష్టించు','నడుస్తున్న చిట్టీలు','పూర్తయిన చిట్టీలు'][index]:['Create New Chitti',"Running Chitti's","Completed Chitti's"][index]}</button>;
+        return <button key={key} type="button" aria-pressed={activeTab===key} onClick={()=>{setActiveTab(key);setSelected('');setType(key==='new'?'choose':'')}} style={{minHeight:46,padding:'8px 5px',borderRadius:11,border:'1px solid '+(activeTab===key?palette.active:palette.border),background:activeTab===key?palette.active:palette.soft,color:activeTab===key?'#FFFFFF':palette.text,fontWeight:800,fontSize:'clamp(12px,3.2vw,15px)',boxShadow:activeTab===key?'0 3px 9px '+palette.border:'none',opacity:1}}>{te?['కొత్త చిట్టి సృష్టించు','నడుస్తున్న చిట్టీలు','పూర్తయిన చిట్టీలు'][index]:['Create New Chitti',"Running Chitti's","Completed Chitti's"][index]}</button>;
       })}
     </div>
     {!current && <><div className="planTwoStats"><div><Wallet/><b>{visiblePlans.length}</b><small>{te ? 'చిట్టీలు' : 'Plans'}</small></div><div><Users/><b>{visiblePlans.reduce((n,p)=>n+(p.members||[]).length,0)}</b><small>{te ? 'సభ్యులు' : 'Members'}</small></div><div><CheckCircle2/><b>₹{money(visiblePlans.reduce((n,p)=>n+(p.members||[]).reduce((a,m)=>a+(m.payments||[]).reduce((x,q)=>x+Number(q.amount||0),0),0),0))}</b><small>{te ? 'వసూలు' : 'Collected'}</small></div></div>
@@ -228,7 +250,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
       <b>{label(current.type)} · ₹{money(current.value)}</b>
       {current.status==='new'&&<button type="button" className="planTwoAdd" onClick={()=>setPlanStatus(current.id,'running')}>{te?'చిట్టి ప్రారంభించు':'Start Chitti'}</button>}
       {current.status==='running'&&<button type="button" className="planTwoAdd" onClick={()=>setPlanStatus(current.id,'completed')} style={{background:'#218653'}}>{te?'చిట్టి పూర్తయింది':'Mark Completed'}</button>}
-      {current.status==='completed'&&<div style={{padding:'9px 12px',margin:'8px 0',borderRadius:10,background:'#F1F3F5',color:'#6B7280',fontWeight:700}}>{te?'పూర్తైన చిట్టి':"Completed Chitti's"}</div>}
+      {current.status==='completed'&&<div className="planTwoClosedActions"><div className="planTwoClosedLabel">{te?'మూసివేసిన చిట్టి':'Closed Chitti'}</div><div className="planTwoClosedButtons"><button type="button" onClick={()=>undoCompletedPlan(current.id)}>{te?'↶ Undo':'↶ Undo'}</button><button type="button" onClick={()=>createPlanFromCompleted(current)}><Plus size={15}/>{te?'కొత్త ప్లాన్ సృష్టించు':'Create New Plan'}</button></div></div>}
       <div className="planTwoStats"><div><Users/><b>{current.members.length}/{Number(current.memberCount ?? current.members.length)}</b><small>{te?'చేర్చిన / నిర్ణయించిన సభ్యులు':'Added / planned members'}</small></div><div><CalendarDays/><b>{current.duration}</b><small>{te?'నెలలు':'Months'}</small></div><div><Wallet/><b>₹{money(collected)}</b><small>{te?'వసూలు':'Collected'}</small></div></div>
       {Number(current.memberCount || 0)>0&&<div className="planTwoSlots" aria-label={te?'సభ్యుల స్లాట్లు':'Member slots'}><b>{te?'సభ్యుల స్లాట్లు':'Member slots'}</b><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:6,marginTop:7}}>{Array.from({length:Number(current.memberCount)},(_,index)=>{const slotNo=index+1;const member=(current.members||[]).find(m=>Number(m.slotNo||0)===slotNo)||current.members?.[index];return <div key={slotNo} style={{padding:'7px 9px',border:'1px solid #d6e6f5',borderRadius:8,fontSize:12}}><b>{te?'స్లాట్':'Slot'} {slotNo}</b><small style={{display:'block',color:'#71869b'}}>{member?.name||(te?'ఖాళీ':'Empty')}</small></div>})}</div></div>}
       {isMemberListFull(current)?<button type="button" className="planTwoMembersFull" disabled>✓ {te?'సభ్యుల లిస్ట్ ఫుల్':'Member list full'}</button>:<div className="planTwoMemberAdd"><input value={memberName} onChange={e=>setMemberName(e.target.value)} placeholder={te?'సభ్యుడి పేరు':'Member name'}/><div className="planTwoPhoneField"><input type="tel" value={memberPhone} onChange={e=>setMemberPhone(e.target.value)} placeholder={te?'ఫోన్ నంబర్':'Phone number'}/><button type="button" onClick={importMemberContact} disabled={contactBusy} title={te?'కాంటాక్ట్స్ నుండి ఎంచుకోండి':'Import from contacts'}><Users size={16}/>{contactBusy?(te?'తీసుకుంటోంది…':'Loading…'):'Contacts'}</button></div><button onClick={addMember}><Plus size={16}/>{te?'సభ్యుడిని చేర్చు':'Add member'}</button></div>}
@@ -280,7 +302,7 @@ export function ChittiChooser(props) {
 .chittiVersionShell .chittiVersionTabs button{color:#fff!important;opacity:1!important}
 .chittiVersionShell .chittiVersionTabs button:nth-child(1){background:#218653!important;border-color:#218653!important}
 .chittiVersionShell .chittiVersionTabs button:nth-child(2){background:#EF8B22!important;border-color:#EF8B22!important}
-.chittiVersionShell .chittiVersionTabs button:nth-child(3){background:#6B7280!important;border-color:#6B7280!important}
+.chittiVersionShell .chittiVersionTabs button:nth-child(3){background:#6B7280!important;border-color:#6B7280!important}.chittiPlanTwo .chittiStatusTabs button{transition:background .15s ease,color .15s ease,box-shadow .15s ease;opacity:1!important}.chittiPlanTwo .planTwoClosedActions{display:grid;gap:9px;margin:8px 0;padding:11px;border:1px solid #d5dde5;border-radius:11px;background:#f3f4f6}.chittiPlanTwo .planTwoClosedLabel{font-size:13px;font-weight:800;color:#606975}.chittiPlanTwo .planTwoClosedButtons{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.chittiPlanTwo .planTwoClosedButtons button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 10px;border:0;border-radius:9px;background:#6B7280;color:#fff;font-size:13px;font-weight:800}.chittiPlanTwo .planTwoClosedButtons button:last-child{background:#218653;color:#fff}
 .chittiVersionShell .planTwoMemberControls .status-nontaking{background:#687586!important;border-color:#687586!important;color:#fff!important}
 .chittiVersionShell .planTwoMemberControls .status-taking{background:#D98212!important;border-color:#D98212!important;color:#fff!important}
 .chittiVersionShell .planTwoMemberControls .status-taken{background:#218653!important;border-color:#218653!important;color:#fff!important}
