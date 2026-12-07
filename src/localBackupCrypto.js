@@ -93,8 +93,8 @@ export const LOCAL_BACKUP_KDF_ITERATIONS = ITERATIONS;
 
 function normalizeIdentity(dob, mobile) {
   const normalizedDob = String(dob || '').trim();
-  const normalizedMobile = String(mobile || '').replace(/\\D/g, '');
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(normalizedDob) || normalizedMobile.length < 10) {
+  const normalizedMobile = String(mobile || '').replace(/\D/g, '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizedDob) || normalizedMobile.length < 10) {
     throw new Error('Profile DOB and mobile number are required for automatic local backup');
   }
   return JSON.stringify(['TR ACCOUNTANT LOCAL BACKUP KEY V2', normalizedDob, normalizedMobile]);
