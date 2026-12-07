@@ -154,7 +154,7 @@ function PlanTwo({ lang, initialPlans, onSavePlans }) {
     const target = p.members.find(m => m.id === id);
     if (target && !target.taking && target.takingUsed) { setNotice(te ? 'ఈ సభ్యుడు ఈ సైకిల్‌లో ఇప్పటికే చిట్టి తీసుకున్నారు' : 'This member has already taken the chit in this cycle'); return p; }
     if (p.members.some(m => m.taking && m.id !== id)) { setNotice(te ? 'ఒక సైకిల్‌లో ఒక Taking మాత్రమే అనుమతి' : 'Only one Taking is allowed in a cycle'); return p; }
-    return { ...p, members: p.members.map(m => m.id === id ? { ...m, taking: !m.taking, takingUsed: m.taking ? m.takingUsed : true, takingDate: m.taking ? '' : today() } : m) };
+    return { ...p, members: p.members.map(m => m.id === id ? { ...m, taking: !m.taking, takingUsed: m.taking ? m.takingUsed : true, takingDate: m.taking ? (m.takingDate || '') : (m.takingDate || today()) } : m) };
   }));
   const openMemberEdit = member => {
     setEditingMember(member.id); setEditName(member.name || ''); setEditPhone(member.phone || ''); setEditTaking(member.taking ? 'taking' : member.takingUsed ? 'taken' : 'non-taking');
