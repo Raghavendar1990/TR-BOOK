@@ -72,7 +72,7 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(app).toContain('decryptLocalBackupWithIdentity(container, dob, mobile)');
     expect(app).toContain('async function saveAutomaticLocalBackup(source)');
     expect(app).toContain('async function exportBackup()');
-    expect(app).toContain('async function restoreLocalFolder()');
+    expect(app).toContain('async function restoreLocalFolder(usePrevious = false)');
     expect(crypto).toContain("keySource: 'PROFILE-DOB-MOBILE'");
     expect(crypto).toContain('normalizeIdentity(dob, mobile)');
     expect(crypto).toContain("name: 'AES-GCM'");
