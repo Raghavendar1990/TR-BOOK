@@ -921,3 +921,11 @@
   height:18px!important;
   flex:0 0 18px!important;
 }
+
+/* Remove the stray clipped decorative profile/user icon from the profile card background. */
+.profileCardShell .profilePhotoWrap svg,
+.profileCardShell .profilePhotoWrap [class*="profilePhotoIcon"],
+.profileCardShell>.profileTitleActions::before,
+.profileCardShell>.profileTitleActions::after,
+.profileCardShell>.profileTitleActions>.iconbtn::before,
+.profileCardShell>.profileTitleActions>.iconbtn::after{display:none!important;content:none!important}
