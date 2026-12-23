@@ -172,7 +172,7 @@ if "monthly EMI amortization schedule" not in s:
         raise SystemExit("Could not safely locate EMI panel for monthly schedule")
     s += "\n// monthly EMI amortization schedule"
 
-p.write_text(s, encoding='utf-8')
+# Use a clear action label in the profile edit form.\ns = s.replace('Save Profile', 'Update Details').replace('ప్రొఫైల్ సేవ్ చేయి', 'వివరాలు అప్డేట్ చేయి')\n\np.write_text(s, encoding='utf-8')
 
 
 
