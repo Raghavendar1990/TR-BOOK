@@ -78,14 +78,20 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(crypto).toContain("name: 'AES-GCM'");
   });
 
-  it('shows saved Gmail profile details instead of reopening sign-in', () => {
+  it('opens profile editing from the header shortcut without a Gmail sign-in flow', () => {
     const app = read('../src/App.jsx');
-    const styles = read('../src/style.css');
-    expect(app).toContain('if(extras.profile?.email&&extras.profile?.gmailPhoto){setGmailInfoOpen(true);}else{signInWithGmail();}');
-    expect(app).toContain('Gmail ఖాతా');
-    expect(app).toContain('extras.profile?.gmailPhoto');
-    expect(styles).toContain('.gmailAccountAvatar');
-    expect(styles).toContain('.gmailInfoPhoto');
+    expect(app).toContain('className="iconbtn headerGmailButton"');
+    expect(app).toContain("onClick={()=>{setTab('profile');setProfileEditing(true);}}");
+    expect(app).not.toContain('signInWithGmail()');
+  });
+
+  it('places Logout below Settings in the navigation drawer, not in the profile menu', () => {
+    const app = read('../src/App.jsx');
+    const profileMenu = app.match(/className="profileOptionsMenu"[\\s\\S]*?<\\/div>/)?.[0] || '';
+    const drawer = app.match(/className="sideDrawer"[\\s\\S]*?<\\/aside>/)?.[0] || '';
+    expect(profileMenu).not.toContain("text('లాగౌట్','Logout')");
+    expect(drawer).toContain("text('లాగౌట్','Logout')");
+    expect(drawer.indexOf("id:'settings'")).toBeLessThan(drawer.indexOf("text('లాగౌట్','Logout')"));
   });
 
   it('validates first registration email and mobile with standard character classes', () => {
