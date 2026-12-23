@@ -844,3 +844,8 @@
 .profileOptionsMenu{position:absolute;right:0;top:44px;z-index:30;min-width:180px;padding:6px;background:var(--card,#fff);border:1px solid var(--line,#dbe3ef);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .profileOptionsMenu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:transparent;text-align:left;border-radius:8px;color:inherit}
 .profileOptionsMenu button:active{background:rgba(100,130,170,.14)}
+
+/* Profile is view-only until the Profile icon menu's Edit Profile action is selected. */
+.profileReadOnly input,.profileReadOnly select,.profileReadOnly textarea,.profileReadOnly button{pointer-events:none!important;opacity:.82}
+.profileReadOnly button{visibility:hidden}
+.profileReadOnly input,.profileReadOnly select,.profileReadOnly textarea{background:var(--surface,#f4f6fa)!important}
