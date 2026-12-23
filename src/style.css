@@ -882,3 +882,7 @@
 .profileReadOnly input[type="date"]{display:none!important}
 .profileReadOnly input[aria-readonly="true"]{border:0!important;background:transparent!important;box-shadow:none!important;padding:0 2px!important;height:auto!important;min-height:0!important;color:var(--text,#526174)!important;font-weight:600!important}
 .profileReadOnly select.extraField{appearance:none!important;-webkit-appearance:none!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 2px!important;height:auto!important;min-height:0!important;color:var(--text,#526174)!important;font-weight:600!important}
+
+/* Remove the duplicate decorative user icon beside the profile photo; keep the top menu icon. */
+.profileCardShell .profilePhotoWrap>svg,
+.profileCardShell .profilePhotoWrap>.profilePhotoIcon{display:none!important}
