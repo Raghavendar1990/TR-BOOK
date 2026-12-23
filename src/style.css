@@ -940,3 +940,7 @@
 .profileCardShell svg{display:none!important}
 .profileCardShell>.profileTitleActions>.iconbtn svg,
 .profileCardShell .profileOptionsMenu button svg{display:block!important}
+
+.profilePhotoPreviewActions{position:absolute!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 22px)!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;z-index:2!important}
+.profilePhotoPreviewAction{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:0!important;border:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#172033!important;box-shadow:0 3px 14px rgba(0,0,0,.35)!important;cursor:pointer!important}
+.profilePhotoPreviewAction svg{width:20px!important;height:20px!important}
