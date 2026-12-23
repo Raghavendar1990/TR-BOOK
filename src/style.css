@@ -832,3 +832,9 @@
   color:#D93030!important;
   box-shadow:none!important;
 }
+
+/* Keep profile photo actions side by side under the photo. */
+.profilePhotoWrap{display:grid;grid-template-columns:max-content max-content;justify-content:center;align-items:center;column-gap:10px;row-gap:8px}
+.profilePhotoWrap .profilePhoto{grid-column:1 / -1;justify-self:center}
+.profilePhotoWrap .photoPick{justify-content:center;margin:0;min-height:44px}
+.profilePhotoWrap button{margin:0;min-height:44px;width:auto;padding:8px 14px;white-space:nowrap}
