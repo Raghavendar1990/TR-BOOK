@@ -929,3 +929,9 @@
 .profileCardShell>.profileTitleActions::after,
 .profileCardShell>.profileTitleActions>.iconbtn::before,
 .profileCardShell>.profileTitleActions>.iconbtn::after{display:none!important;content:none!important}
+
+/* Full-screen profile photo preview with a clear close control. */
+.profilePhotoPreviewOverlay{position:fixed!important;inset:0!important;z-index:20000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;box-sizing:border-box!important;background:rgba(0,0,0,.88)!important}
+.profilePhotoPreviewOverlay img{display:block!important;max-width:100%!important;max-height:calc(100dvh - 64px)!important;width:auto!important;height:auto!important;object-fit:contain!important;border-radius:12px!important;box-shadow:0 12px 40px rgba(0,0,0,.45)!important}
+.profilePhotoPreviewClose{position:absolute!important;top:calc(env(safe-area-inset-top) + 14px)!important;right:16px!important;z-index:1!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#172033!important;box-shadow:0 2px 12px rgba(0,0,0,.3)!important}
+.profilePhotoWrap img{cursor:zoom-in!important}
