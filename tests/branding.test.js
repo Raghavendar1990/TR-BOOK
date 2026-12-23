@@ -87,8 +87,12 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
 
   it('places Logout below Settings in the navigation drawer, not in the profile menu', () => {
     const app = read('../src/App.jsx');
-    const profileMenu = app.match(/className="profileOptionsMenu"[\\s\\S]*?<\\/div>/)?.[0] || '';
-    const drawer = app.match(/className="sideDrawer"[\\s\\S]*?<\\/aside>/)?.[0] || '';
+    const profileStart = app.indexOf('className="profileOptionsMenu"');
+    const profileEnd = profileStart < 0 ? -1 : app.indexOf('</div>', profileStart);
+    const profileMenu = profileStart < 0 ? '' : app.slice(profileStart, profileEnd);
+    const drawerStart = app.indexOf('className="sideDrawer"');
+    const drawerEnd = drawerStart < 0 ? -1 : app.indexOf('</aside>', drawerStart);
+    const drawer = drawerStart < 0 ? '' : app.slice(drawerStart, drawerEnd);
     expect(profileMenu).not.toContain("text('లాగౌట్','Logout')");
     expect(drawer).toContain("text('లాగౌట్','Logout')");
     expect(drawer.indexOf("id:'settings'")).toBeLessThan(drawer.indexOf("text('లాగౌట్','Logout')"));
