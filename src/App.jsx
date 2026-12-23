@@ -140,6 +140,14 @@ export default function App() {
   const [gmailStatus, setGmailStatus] = useState('');
   const [gmailInfoOpen, setGmailInfoOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  useEffect(()=>{
+    if(!profileMenuOpen) return;
+    const closeProfileMenu=e=>{
+      if(!e.target.closest?.('.profileTitleActions')) setProfileMenuOpen(false);
+    };
+    document.addEventListener('pointerdown',closeProfileMenu);
+    return ()=>document.removeEventListener('pointerdown',closeProfileMenu);
+  },[profileMenuOpen]);
   const [profileEditing, setProfileEditing] = useState(false);
   const [profilePhotoPreviewOpen, setProfilePhotoPreviewOpen] = useState(false);
   const [backupDialog, setBackupDialog] = useState('');
