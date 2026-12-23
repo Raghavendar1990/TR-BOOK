@@ -172,7 +172,11 @@ if "monthly EMI amortization schedule" not in s:
         raise SystemExit("Could not safely locate EMI panel for monthly schedule")
     s += "\n// monthly EMI amortization schedule"
 
-# Use a clear action label in the profile edit form.\ns = s.replace('Save Profile', 'Update Details').replace('ప్రొఫైల్ సేవ్ చేయి', 'వివరాలు అప్డేట్ చేయి')\n\np.write_text(s, encoding='utf-8')
+# Use a clear action label in the profile edit form.\ns = s.replace('Save Profile', 'Update Details').replace('ప్రొఫైల్ సేవ్ చేయి', 'వివరాలు అప్డేట్ చేయి')\n\n# Add a mail icon beside the Email label in the profile editor.
+s = s.replace("import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';", "import { Calculator, UserRound, Camera, Save, CheckCircle2, Mail } from 'lucide-react';")
+s = re.sub(r"(<label[^>]*>)(?:(?!</label>).)*(?:Email|ఇమెయిల్|ఈమెయిల్)(?:(?!</label>).)*(</label>)", lambda m: m.group(1) + '<Mail size={16} style={{display:"inline-block",verticalAlign:"middle",marginRight:6}} />' + m.group(0)[len(m.group(1)): -len(m.group(2))] + m.group(2), s, count=1, flags=re.I)
+
+p.write_text(s, encoding='utf-8')
 
 
 
