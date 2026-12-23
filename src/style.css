@@ -886,3 +886,8 @@
 /* Remove the duplicate decorative user icon beside the profile photo; keep the top menu icon. */
 .profileCardShell .profilePhotoWrap>svg,
 .profileCardShell .profilePhotoWrap>.profilePhotoIcon{display:none!important}
+
+/* Compact icon-only profile menu actions. */
+.profileOptionsMenu{min-width:0!important;width:52px!important;padding:4px!important;display:flex!important;flex-direction:column!important;gap:4px!important}
+.profileOptionsMenu button{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;border-radius:10px!important}
+.profileOptionsMenu button svg{width:20px!important;height:20px!important;flex:0 0 20px!important}
