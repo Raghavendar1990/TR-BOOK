@@ -869,3 +869,10 @@
 .profileCardShell>.profileTitleActions>.iconbtn{position:relative!important}
 .profileCardShell .profileTitleActions{z-index:50!important}
 .profileCardShell .profilePhotoWrap~.profileTitleActions{display:none!important}
+
+/* One profile menu icon only: align it with the card heading at the top-right. */
+.profileCardShell>.profileTitleActions{top:38px!important;right:22px!important;left:auto!important;z-index:60!important}
+.profileCardShell>.profileTitleActions>.iconbtn{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+@media(max-width:420px){
+  .profileCardShell>.profileTitleActions{top:38px!important;right:22px!important;left:auto!important}
+}
