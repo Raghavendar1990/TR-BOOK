@@ -849,3 +849,17 @@
 .profileReadOnly input,.profileReadOnly select,.profileReadOnly textarea,.profileReadOnly button{pointer-events:none!important;opacity:.82}
 .profileReadOnly button{visibility:hidden}
 .profileReadOnly input,.profileReadOnly select,.profileReadOnly textarea{background:var(--surface,#f4f6fa)!important}
+
+/* Profile options control sits beside the profile photo, not in the title row. */
+.profileCardShell{position:relative;min-width:0}
+.profileCardShell>.profileTitleActions{position:absolute!important;top:154px!important;left:calc(50% + 82px)!important;right:auto!important;z-index:40!important;margin:0!important}
+.profileCardShell>.profileTitleActions>.iconbtn{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.profileCardShell>.profileTitleActions .profileOptionsMenu{top:46px;left:0;right:auto}
+.profileCardShell .profilePhotoWrap{position:relative}
+.profileReadOnly .profilePhotoWrap .photoPick,
+.profileReadOnly .profilePhotoWrap button{display:none!important}
+.profileEditMode .profilePhotoWrap .photoPick,
+.profileEditMode .profilePhotoWrap button{display:flex!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important}
+@media(max-width:420px){
+  .profileCardShell>.profileTitleActions{top:154px!important;left:calc(50% + 76px)!important}
+}
