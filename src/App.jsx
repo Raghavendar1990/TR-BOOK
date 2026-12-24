@@ -34,7 +34,7 @@ const native = Capacitor.isNativePlatform();
 const LOCAL_BACKUP_DIR = 'TR BOOK';
 const LOCAL_BACKUP_FILE = `${LOCAL_BACKUP_DIR}/backup.json`;
 const SUPPORTED_SECONDARY_LANGUAGES = ['hi','te','ta','kn','ml'];
-const t = (lang, te, en) => lang === 'te' ? te : en;
+const t = (lang, te, en) => translate(lang, en, te);
 const readLock = () => { try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch { return null; } };
 const readPlain = () => {
   try {
