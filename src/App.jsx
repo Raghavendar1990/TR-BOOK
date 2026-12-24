@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { translate } from './i18n.js';
 import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Users, FileText, Settings, ChevronRight, Menu,
   Wallet, Download, Share2, X, Check, Languages, LockKeyhole, Trash2, Calculator, History, UserRound,
