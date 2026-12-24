@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { translate } from './i18n.js';
 import { Plus, ArrowLeft, Paperclip, Trash2, FileText, MessageCircle, Download, X, Save, Pencil } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { validateLoanAttachmentFile, loanAttachmentToBlob, MAX_LOAN_ATTACHMENT_BYTES } from './loanAttachments.js';
@@ -25,7 +26,7 @@ function summarize(loan) {
   return {totalInterest,paidPrincipal,paidInterest,waivedPrincipal,waivedInterest,balancePrincipal:Math.max(0,Number(loan.amount||0)-paidPrincipal-waivedPrincipal),balanceInterest:Math.max(0,totalInterest-paidInterest-waivedInterest)};
 }
 export function LoanAccountsPanel({lang='te',loans=[],ownerName='',onSave=async()=>true}) {
-  const te=lang==='te', t=(a,b)=>te?a:b; const attachmentLimitLabel=MAX_LOAN_ATTACHMENT_BYTES/1024+' KB';
+  const te=lang==='te', t=(a,b)=>translate(lang,b,a); const attachmentLimitLabel=MAX_LOAN_ATTACHMENT_BYTES/1024+' KB';
   const [selected,setSelected]=useState('');
   const [creating,setCreating]=useState(false);
   const [editingId,setEditingId]=useState('');
