@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { translate } from './i18n.js';
 import { Plus, ArrowUpRight, ArrowDownLeft, Pencil, Trash2, ArrowLeft, FileText, Building2, ReceiptText, Save, X, ImagePlus } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -21,7 +22,7 @@ const blobAsBase64 = value => new Promise((resolve, reject) => {
 
 export function BusinessPanel({ data = {}, onSave, lang = 'te' }) {
   const te = lang === 'te';
-  const t = (a,b) => te ? a : b;
+  const t = (a,b) => translate(lang, b, a);
   const [section,setSection] = useState('accounts');
   const [customerForm,setCustomerForm] = useState(null);
   const [selected,setSelected] = useState(null);
