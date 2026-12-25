@@ -283,46 +283,6 @@ export default function App() {
     } finally { setGmailBusy(false); }
   }
 
-  async function signInWithGmail() {
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
-    if (!clientId) { const message = text('Gmail Login సెటప్ కాలేదు. Google OAuth Client ID ఇంకా జోడించలేదు.','Gmail sign-in is not configured. Google OAuth Client ID has not been added yet.'); setGmailStatus(message); setNotice(message); return; }
-    try {
-      setGmailBusy(true); setGmailStatus('');
-      const google = window.google?.accounts?.oauth2 ? window.google : await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client'; script.async = true;
-        script.onload = () => resolve(window.google); script.onerror = () => reject(new Error('Google sign-in could not load'));
-        document.head.appendChild(script);
-      });
-      const client = google.accounts.oauth2.initTokenClient({
-        client_id: clientId, scope: 'openid email profile',
-        callback: async response => {
-          try {
-            if (response.error || !response.access_token) throw new Error(response.error_description || response.error || 'Google sign-in failed');
-            const result = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + response.access_token } });
-            if (!result.ok) throw new Error('Could not read Google account details');
-            const user = await result.json();
-            if (!user.email || !user.email_verified) throw new Error('A verified Gmail address is required');
-            const updatedProfile = {
-              ...extras.profile,
-              name: extras.profile?.name || user.name || '',
-              email: user.email,
-              gmailConnected: true,
-              gmailPhoto: user.picture || extras.profile?.gmailPhoto || '',
-              photo: extras.profile?.photo || user.picture || ''
-            };
-            const saved = await saveExtras({ ...extras, profile: updatedProfile });
-            if (!saved) throw new Error('Could not save Gmail profile details');
-            if (user.name) setRegistrationName(user.name);
-            setRegistrationEmail(user.email);
-            setGmailStatus(text('Gmail ప్రొఫైల్ వివరాలు పొందబడ్డాయి','Gmail profile details loaded') + ': ' + user.email);
-          } catch (error) { const message = error.message || 'Gmail sign-in failed'; setGmailStatus(message); setNotice(message); }
-          finally { setGmailBusy(false); }
-        }
-      });
-      client.requestAccessToken({ prompt: 'select_account' });
-    } catch (error) { const message = error.message || 'Gmail sign-in failed'; setGmailStatus(message); setNotice(message); setGmailBusy(false); }
-  }
 
   async function completeFirstRegistration() {
     const nameValue = registrationName.trim();
