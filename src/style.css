@@ -1038,3 +1038,80 @@ button.primary:active,.primary:active,.extraPrimary:active{filter:brightness(.96
   .person,.settingrow,.extraPanel,.iconbtn,.qicon{transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
   .person:active,.settingrow:active{transform:scale(.995)}
 }
+
+
+/* Consistent purple-cyan theme across every app section and overlay. */
+:root{
+  --accent:#6d55dc;
+  --accent2:#12afd8;
+  --surface:#ffffff;
+  --surface-soft:#f5f3ff;
+  --outline:#e1e5fb;
+}
+.app main,.app .content,.app .page,.app .settings,.app .extraPanel{
+  color:#243354;
+}
+.history .tx,.tx,.financeResult,.emiResult,.ledgerActions,.shareActions,
+.calcHistoryControls,.extraTabs,.typeSwitch,.sheet,.modalCard,.panelCard{
+  border-color:#e1e5fb!important;
+}
+.history .tx,.tx{
+  background:linear-gradient(115deg,#fff 0%,#f8f6ff 72%,#f0fbff 100%)!important;
+  border:1px solid #e4e6f8!important;
+  border-radius:14px!important;
+}
+.financeResult,.emiResult{
+  background:linear-gradient(135deg,#f0ecff 0%,#e8faff 100%)!important;
+  color:#26345c!important;
+  border:1px solid #dedffc!important;
+  border-radius:16px!important;
+}
+.extraTabs button,.typeSwitch button,.calcHistoryControls button,
+.extraSecondary,.secondary{
+  background:linear-gradient(120deg,#f0edff,#e9f9ff)!important;
+  color:#5e50c5!important;
+  border:1px solid #dedffc!important;
+}
+.extraTabs button.active,.typeSwitch button.active,
+.extraTabs button[aria-pressed="true"],.typeSwitch button[aria-pressed="true"]{
+  background:linear-gradient(110deg,#654bd4,#0eafd8)!important;
+  color:#fff!important;
+}
+.drawerBackdrop{background:rgba(13,20,48,.48)!important}
+.sideDrawer{
+  background:linear-gradient(180deg,#fff 0%,#f6f3ff 65%,#effaff 100%)!important;
+  border-right:1px solid #e1e5fb!important;
+}
+.drawerBrand{background:linear-gradient(110deg,#eeeaff,#e8faff)!important}
+.drawerItem{border-radius:12px!important}
+.drawerItem.active,.drawerItem[aria-current="page"]{
+  background:linear-gradient(110deg,#eeeaff,#e6faff)!important;
+  color:#5c4bc6!important;
+}
+.overlay{background:rgba(12,20,43,.56)!important}
+.sheet,.modalCard{
+  background:linear-gradient(145deg,#fff 0%,#fbfaff 68%,#f0fbff 100%)!important;
+  border:1px solid #dfe4fa!important;
+  box-shadow:0 18px 48px rgba(38,45,100,.18)!important;
+}
+.sheetHead{border-bottom:1px solid #e5e8fa!important}
+.settingrow:focus-within,.person:focus-within,.extraPanel:focus-within{
+  border-color:#a9a0ef!important;
+  box-shadow:0 0 0 3px rgba(109,85,220,.10)!important;
+}
+button:not(.dangerButton):not(.removeProof):not(.deleteTx):not(.profilePhotoPreviewAction){
+  accent-color:#6d55dc;
+}
+.businessPanel,.businessMode,.invoicePanel{
+  --mode-accent:#168bd2!important;
+}
+.businessPanel .settingrow,.businessMode .settingrow,
+.businessPanel .extraPanel,.businessMode .extraPanel{
+  background:linear-gradient(120deg,#fff 0%,#f0f8ff 100%)!important;
+  border-color:#d7eafb!important;
+}
+.businessPanel .extraHeading,.businessMode .extraHeading,
+.businessPanel .sectionTitle,.businessMode .sectionTitle{color:#137fbd!important}
+@media(max-width:480px){
+  .sheet{border-radius:20px 20px 0 0!important}
+}
