@@ -80,3 +80,28 @@ export async function decryptDriveBackup(envelope, passphrase) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherText);
   return JSON.parse(new TextDecoder().decode(plain));
 }
+
+const DRIVE_BACKUP_FORMAT_V3 = 'TRBOOK-DRIVE-ENCRYPTED-v3';
+
+export function createDriveEncryptionKey() {
+  return crypto.getRandomValues(new Uint8Array(32));
+}
+
+export async function encryptDriveBackupWithKey(value, rawKey) {
+  if (!(rawKey instanceof Uint8Array) || rawKey.length !== 32) throw new Error('Drive encryption key is unavailable');
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt']);
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value)));
+  return JSON.stringify({ format: DRIVE_BACKUP_FORMAT_V3, cipher: 'AES-256-GCM', iv: bytesToBase64(iv), cipherText: bytesToBase64(new Uint8Array(cipher)) });
+}
+
+export async function decryptDriveBackupWithKey(envelope, rawKey) {
+  if (!(rawKey instanceof Uint8Array) || rawKey.length !== 32) throw new Error('Drive encryption key is unavailable');
+  if (envelope?.format !== DRIVE_BACKUP_FORMAT_V3 || envelope?.cipher !== 'AES-256-GCM' || typeof envelope.cipherText !== 'string') throw new Error('This is an older passphrase-protected backup. It must be restored using its original passphrase.');
+  const iv = base64ToBytes(envelope.iv);
+  const cipherText = base64ToBytes(envelope.cipherText);
+  if (iv.length !== 12 || cipherText.length < 16) throw new Error('Encrypted backup is incomplete or malformed');
+  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherText);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
