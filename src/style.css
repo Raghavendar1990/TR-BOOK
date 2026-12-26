@@ -1395,3 +1395,14 @@ body{background:#dceeff!important}
 .businessPanel input:focus,.businessPanel textarea:focus,.businessPanel select:focus{
   border-color:#38BDF8!important;box-shadow:0 0 0 3px #38BDF822!important;
 }
+
+
+.profileBackButton{
+  display:inline-flex;align-items:center;gap:7px;
+  margin:6px 0 8px 24px;padding:5px 12px 7px 9px;
+  border:1px solid #c6e2f3;border-radius:12px;
+  background:linear-gradient(120deg,#f5fbff,#e6f4ff);
+  color:#17618f;font-size:15px;font-weight:700;
+  cursor:pointer;box-shadow:0 2px 7px #245a8010;
+}
+.profileBackButton:first-letter{font-size:25px;line-height:1}
