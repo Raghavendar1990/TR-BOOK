@@ -105,13 +105,13 @@ jobs:
           app.set(ns + 'allowBackup', 'false')
           app.set(ns + 'usesCleartextTraffic', 'false')
           app.set(ns + 'icon', '@mipmap/ic_launcher')
-          app.set(ns + 'label', 'TR Personal Account')
+          app.set(ns + 'label', 'Personal Account')
           activity = next((a for a in app.findall('activity') if (a.get(ns + 'name') or '').endswith('MainActivity')), None)
           if activity is None:
               raise SystemExit('MainActivity not found')
           activity.set(ns + 'exported', 'true')
           # Keep the normal app-drawer launcher and expose an optional Android Home role.
-          # Users can choose TR Personal Account in Android Settings > Default apps > Home app.
+          # Users can choose Personal Account in Android Settings > Default apps > Home app.
           main_filter = next((f for f in activity.findall('intent-filter')
                               if any(a.get(ns + 'name') == 'android.intent.action.MAIN' for a in f.findall('action'))), None)
           if main_filter is None:
@@ -124,7 +124,7 @@ jobs:
           PY
           # Use the original approved photo artwork directly; avoid SVG embedded-image rendering
           # that can produce a blank adaptive foreground on Android launchers.
-          convert public/tr-accountant-icon.jpg -auto-orient -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png
+          convert -background none public/tr-accountant-icon.svg -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png
           identify -format 'Launcher icon: %m %wx%h %b\n' /tmp/tr-book-icon.png
           identify -format '%m %wx%h' /tmp/tr-book-icon.png | grep -qx 'PNG 512x512'
           test "$(stat -c%s /tmp/tr-book-icon.png)" -gt 1000
@@ -172,7 +172,7 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
-          "$AAPT" dump badging "$APK" | grep -F "application-label:'TR Personal Account'"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'Personal Account'"
           ls -lh "$APK"
       - name: Rename APK for user download
         run: |
@@ -215,7 +215,7 @@ jobs:
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
-          "$AAPT" dump badging "$APK" | grep -F "application-label:'TR Personal Account'"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'Personal Account'"
           cp "$APK" android/app/build/outputs/apk/release/TR-ACCOUNTANT-release.apk
           echo "available=true" >> "$GITHUB_OUTPUT"
       - name: Upload signed release APK
