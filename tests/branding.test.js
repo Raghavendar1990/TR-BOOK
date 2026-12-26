@@ -32,7 +32,8 @@ describe('Personal Account product identity and Drive key handling', () => {
     expect(android).toContain('android.intent.category.DEFAULT');
     const icon = read('../public/tr-accountant-icon.svg');
     expect(icon).toContain('<svg');
-    expect(icon).toContain('<title>Personal Account</title>');
+    expect(icon).toContain('<title>TR Personal Account</title>');
+    expect(icon).toContain('>TR</text>');
     expect(icon).toContain('PERSONAL ACCOUNT');
     expect(icon).not.toContain('ACCOUNTS BOOK');
     expect(icon).not.toContain('tr-accountant-icon.jpg');
