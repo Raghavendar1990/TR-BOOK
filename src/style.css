@@ -1332,3 +1332,66 @@ body{background:#dceeff!important}
 }
 .app>.top .menuTrigger{margin:0!important;flex:0 0 40px}
 .app>.top .topActions{margin-left:auto!important;justify-content:flex-end!important;gap:8px!important}
+
+
+/* BUSINESS PAGE — dedicated sky-blue + cyan visual theme */
+.businessPanel{
+  --business-blue:#0284C7;
+  --business-cyan:#22B8E6;
+  --business-soft:#E0F5FF;
+  --business-border:#B9E5F5;
+  --business-ink:#16466B;
+  background:linear-gradient(160deg,#F2FBFF 0%,#E4F5FF 52%,#D9F0FF 100%)!important;
+}
+.businessPanel .extraHeading>svg,
+.businessPanel .extraHeading svg{color:var(--business-blue)!important;stroke:var(--business-blue)!important}
+.businessPanel .extraTabs button{
+  color:#17618F!important;
+  background:linear-gradient(180deg,#F8FDFF,#EAF7FF)!important;
+  border:1px solid var(--business-border)!important;
+}
+.businessPanel .extraTabs button.on{
+  color:#fff!important;
+  background:linear-gradient(120deg,var(--business-blue),var(--business-cyan))!important;
+  border-color:var(--business-blue)!important;
+  box-shadow:0 4px 12px #0284c733!important;
+}
+.businessPanel .businessTotals>div{
+  background:linear-gradient(145deg,#FFFFFF 0%,#E5F7FF 100%)!important;
+  border:1px solid #BDE7F7!important;
+  box-shadow:0 5px 16px #0284c71c!important;
+}
+.businessPanel .businessTotals small{color:#39708F!important}
+.businessPanel .businessTotals b{color:#12466C!important}
+.businessPanel .extraPanel{
+  background:linear-gradient(155deg,#FFFFFF,#F0FAFF)!important;
+  border:1px solid #C5E9F7!important;
+}
+.businessPanel button.primary,
+.businessPanel .extraPrimary{
+  color:#fff!important;
+  background:linear-gradient(115deg,#0277B8,#20B7E5)!important;
+  border-color:#0284C7!important;
+}
+.businessPanel button:not(.primary):not(.extraPrimary):not(.on):not(.iconbtn):not(.dangerButton){
+  --business-button-text:#17618F;
+}
+.businessPanel .person .avatar,
+.businessPanel .avatar:not(.large){
+  background:#D9F3FF!important;color:#0277B8!important;
+  border:1px solid #B5E5F6!important;
+}
+.businessPanel .ledgerBalance{
+  background:linear-gradient(120deg,#DFF5FF,#C8EDFC)!important;
+  border:1px solid #B4E4F5!important;
+}
+.businessPanel .ledgerBalance span,
+.businessPanel .textbtn,
+.businessPanel .sectionTitle .textbtn,
+.businessPanel .ledgerActions svg,
+.businessPanel .shareActions svg{color:#0284C7!important}
+.businessPanel .txicon.received{background:#CFFAFE!important;color:#0891B2!important}
+.businessPanel .txicon.given{background:#DBEEFF!important;color:#2563A8!important}
+.businessPanel input:focus,.businessPanel textarea:focus,.businessPanel select:focus{
+  border-color:#38BDF8!important;box-shadow:0 0 0 3px #38BDF822!important;
+}
