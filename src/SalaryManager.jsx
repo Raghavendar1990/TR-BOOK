@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Wallet, Plus, TrendingUp, TrendingDown, AlertCircle, X, MoreVertical, Pencil, Trash2, RotateCcw } from 'lucide-react';
 
 const money = value => Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -11,6 +11,20 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
   const [salaryDate, setSalaryDate] = useState(today());
   const [showSalaryForm, setShowSalaryForm] = useState(false);
   const [showIncomeMenu, setShowIncomeMenu] = useState(false);
+  const incomeMenuRef = useRef(null);
+  useEffect(() => {
+    if (!showIncomeMenu) return;
+    const closeOnOutside = event => {
+      if (incomeMenuRef.current && !incomeMenuRef.current.contains(event.target)) setShowIncomeMenu(false);
+    };
+    const closeOnEscape = event => { if (event.key === 'Escape') setShowIncomeMenu(false); };
+    document.addEventListener('pointerdown', closeOnOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [showIncomeMenu]);
   const [showOtherIncomeForm, setShowOtherIncomeForm] = useState(false);
   const [alertEnabled, setAlertEnabled] = useState(Boolean(data.alertEnabled));
   const [alertLimit, setAlertLimit] = useState(String(data.alertLimit ?? ''));
@@ -94,7 +108,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
     setOtherAmount(''); setSourceName(''); setFormError('');
   }
   return <section className="extraPanel salaryManager">
-    <div className="extraHeading"><div><h2>{t('Personal Salary & Expense Manager','Personal Salary & Expense Manager')}</h2><p>{t('మీ వ్యక్తిగత ఆదాయం మరియు ఖర్చులు','Your personal income and expenses')}</p></div><div className="salaryHeaderActions" style={{position:'relative'}}><button type="button" className="extraPrimary" style={{background:"#16a34a",borderColor:"#16a34a",color:"#ffffff"}} onClick={()=>setShowIncomeMenu(v=>!v)}><Plus size={17}/>{t('ADD INCOME','ADD INCOME')}</button>{showIncomeMenu&&<div className="txMenu" style={{position:'absolute',right:0,top:'100%',zIndex:6,background:'white',border:'1px solid #dbe3ef',borderRadius:10,padding:6,minWidth:150,boxShadow:'0 6px 20px #10204022'}}><button type="button" className="textbtn" onClick={()=>{setShowSalaryForm(true);setShowOtherIncomeForm(false);setShowIncomeMenu(false)}}>{t('Add Salary','Add Salary')}</button><button type="button" className="textbtn" onClick={()=>{setShowOtherIncomeForm(true);setShowSalaryForm(false);setShowIncomeMenu(false)}}>{t('Add Others','Add Others')}</button></div>}<Wallet size={25}/></div></div>
+    <div className="extraHeading"><div><h2>{t('Personal Salary & Expense Manager','Personal Salary & Expense Manager')}</h2><p>{t('మీ వ్యక్తిగత ఆదాయం మరియు ఖర్చులు','Your personal income and expenses')}</p></div><div ref={incomeMenuRef} className="salaryHeaderActions" style={{position:'relative'}}><button type="button" className="extraPrimary" style={{background:"#16a34a",borderColor:"#16a34a",color:"#ffffff"}} onClick={()=>setShowIncomeMenu(v=>!v)}><Plus size={17}/>{t('ADD INCOME','ADD INCOME')}</button>{showIncomeMenu&&<div className="txMenu" style={{position:'absolute',right:0,top:'100%',zIndex:6,background:'white',border:'1px solid #dbe3ef',borderRadius:10,padding:6,minWidth:150,boxShadow:'0 6px 20px #10204022'}}><button type="button" className="textbtn" onClick={()=>{setShowSalaryForm(true);setShowOtherIncomeForm(false);setShowIncomeMenu(false)}}>{t('Add Salary','Add Salary')}</button><button type="button" className="textbtn" onClick={()=>{setShowOtherIncomeForm(true);setShowSalaryForm(false);setShowIncomeMenu(false)}}>{t('Add Others','Add Others')}</button></div>}<Wallet size={25}/></div></div>
     <div className="financeResult">
       <div><small>{t('మొత్తం ఆదాయం','Total income')}</small><b>₹{money(income)}</b></div>
       <div><small>{t('మొత్తం ఖర్చులు','Total expenses')}</small><b>₹{money(expenses)}</b></div>
