@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck, RefreshCw, LogOut } from 'lucide-react';
-import { buildDriveMultipartBody, decryptDriveBackup, encryptDriveBackup } from './driveCrypto.js';
+import { buildDriveMultipartBody, createDriveEncryptionKey, decryptDriveBackupWithKey, encryptDriveBackupWithKey, bytesToBase64 } from './driveCrypto.js';
 import { isValidBackup } from './ledger.js';
 
 let googleIdentityPromise;
@@ -52,7 +52,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   const te = lang === 'te';
   const t = (teText, enText) => te ? teText : enText;
   const [token, setToken] = useState('');
-  const [passphrase, setPassphrase] = useState('');
+  const [encryptionKey, setEncryptionKey] = useState(null);
   const [backups, setBackups] = useState([]);
   const [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false);
@@ -88,7 +88,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       const accessToken = await new Promise((resolve, reject) => {
         const client = google.accounts.oauth2.initTokenClient({
           client_id: clientId,
-          scope: 'openid email https://www.googleapis.com/auth/drive.file',
+          scope: 'openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata',
           include_granted_scopes: true,
           callback: response => {
             if (response.error || !response.access_token) {
@@ -107,6 +107,8 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
         throw new Error(t('ప్రొఫైల్‌లోని Gmail ఖాతానే ఎంచుకోండి','Choose the same verified Gmail account used for this profile'));
       }
       setToken(accessToken);
+      const key = await getOrCreateDriveEncryptionKey(accessToken);
+      setEncryptionKey(key);
       await listBackups(accessToken);
       setStatus(t('Google Drive అనుమతి విజయవంతంగా పొందబడింది','Google Drive connected with your permission'));
     } catch (error) {
@@ -117,13 +119,36 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     }
   }
 
+  async function getOrCreateDriveEncryptionKey(accessToken = token) {
+    const keyName = 'tr-personal-account-drive-key-v1.json';
+    const query = "name='" + keyName + "' and trashed=false";
+    const listUrl = 'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(query) + '&spaces=appDataFolder&pageSize=10&fields=files(id,name)';
+    const listResponse = await driveRequest(listUrl, accessToken);
+    const list = await listResponse.json();
+    const existing = list.files?.[0];
+    if (existing) {
+      const response = await driveRequest('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(existing.id) + '?alt=media', accessToken);
+      const saved = await response.json();
+      if (saved?.format !== 'TR-PERSONAL-ACCOUNT-KEY-v1' || typeof saved.key !== 'string') throw new Error('Drive recovery key file is invalid.');
+      const raw = Uint8Array.from(atob(saved.key), character => character.charCodeAt(0));
+      if (raw.length !== 32) throw new Error('Drive recovery key is damaged.');
+      return raw;
+    }
+    const raw = createDriveEncryptionKey();
+    const keyPayload = JSON.stringify({ format: 'TR-PERSONAL-ACCOUNT-KEY-v1', key: bytesToBase64(raw) });
+    const boundary = 'trkey_' + Array.from(crypto.getRandomValues(new Uint8Array(16))).map(value => value.toString(16).padStart(2, '0')).join('');
+    const metadata = { name: keyName, mimeType: 'application/json', parents: ['appDataFolder'] };
+    const body = buildDriveMultipartBody(boundary, metadata, keyPayload);
+    await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', accessToken, { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body });
+    return raw;
+  }
   async function createBackup() {
     if (!token) { setStatus(t('ముందుగా Google Drive Connect చేయండి','Connect Google Drive first')); return; }
-    if (passphrase.trim().length < 12) { setStatus(t('కనీసం 12 అక్షరాల బ్యాకప్ పాస్‌ఫ్రేజ్ ఇవ్వండి','Enter a backup passphrase with at least 12 characters')); return; }
+    if (!encryptionKey) { setStatus(t('ఎన్‌క్రిప్షన్ కీ సిద్ధంగా లేదు. మళ్లీ Google Drive Connect చేయండి','Encryption key is unavailable. Reconnect Google Drive')); return; }
     setBusy(true);
     setStatus('');
     try {
-      const encrypted = await encryptDriveBackup(backupData, passphrase);
+      const encrypted = await encryptDriveBackupWithKey(backupData, encryptionKey);
       const boundary = 'traccountant_' + Array.from(crypto.getRandomValues(new Uint8Array(16)))
         .map(value => value.toString(16).padStart(2, '0')).join('');
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -131,7 +156,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
         name: 'TR ACCOUNTANT backup ' + stamp + '.enc',
         mimeType: 'application/json',
         appProperties: { trAccountant: 'backup-v2' },
-        description: 'Encrypted TR ACCOUNTANT backup. Contents are protected by a user passphrase.'
+        description: 'Encrypted TR Personal Account backup. Recovery key is stored in this Google account app data.'
       };
       const body = buildDriveMultipartBody(boundary, metadata, encrypted);
       await driveRequest('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime', token, {
@@ -152,13 +177,13 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   async function restoreSelected() {
     if (!token) { setStatus(t('ముందుగా Google Drive Connect చేయండి','Connect Google Drive first')); return; }
     if (!selectedId) { setStatus(t('Restore చేయడానికి బ్యాకప్ ఎంచుకోండి','Select a backup to restore')); return; }
-    if (passphrase.trim().length < 12) { setStatus(t('బ్యాకప్ పాస్‌ఫ్రేజ్ నమోదు చేయండి','Enter the backup passphrase')); return; }
+    if (!encryptionKey) { setStatus(t('ఎన్‌క్రిప్షన్ కీ సిద్ధంగా లేదు. మళ్లీ Google Drive Connect చేయండి','Encryption key is unavailable. Reconnect Google Drive')); return; }
     setBusy(true);
     setStatus('');
     try {
       const response = await driveRequest('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(selectedId) + '?alt=media', token);
       const envelope = await response.json();
-      const value = await decryptDriveBackup(envelope, passphrase);
+      const value = await decryptDriveBackupWithKey(envelope, encryptionKey);
       if (!isValidBackup(value) || !['TR ACCOUNTANT', 'TR BOOK'].includes(value.app)) {
         throw new Error('The selected file is not a valid TR ACCOUNTANT backup');
       }
@@ -185,10 +210,9 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       ? <button className="primary" type="button" onClick={connectDrive} disabled={busy}><Cloud size={17}/>{t('Google Drive Connect','Connect Google Drive')}</button>
       : <div className="extraTabs">
           <button type="button" onClick={() => listBackups().then(() => setStatus(t('బ్యాకప్ జాబితా నవీకరించబడింది','Backup list refreshed'))).catch(error => setStatus(error.message))} disabled={busy}><RefreshCw size={15}/>{t('Refresh','Refresh')}</button>
-          <button type="button" onClick={() => { setToken(''); setBackups([]); setSelectedId(''); setStatus(t('ఈ సెషన్ నుంచి Drive డిస్‌కనెక్ట్ అయింది','Drive disconnected for this session')); }} disabled={busy}><LogOut size={15}/>{t('Disconnect','Disconnect')}</button>
+          <button type="button" onClick={() => { setToken(''); setEncryptionKey(null); setBackups([]); setSelectedId(''); setStatus(t('ఈ సెషన్ నుంచి Drive డిస్‌కనెక్ట్ అయింది','Drive disconnected for this session')); }} disabled={busy}><LogOut size={15}/>{t('Disconnect','Disconnect')}</button>
         </div>}
-    <label>{t('బ్యాకప్ పాస్‌ఫ్రేజ్ (కనీసం 12 అక్షరాలు)','Backup passphrase (at least 12 characters)')}</label>
-    <input className="field" type="password" autoComplete="new-password" minLength={12} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder={t('మీరు గుర్తుంచుకునే రహస్య పాస్‌ఫ్రేజ్','Choose a passphrase only you know')}/>
+
      
     <div className="extraTabs">
       <button type="button" onClick={createBackup} disabled={busy || !token}><CloudUpload size={16}/>{t('Backup Now','Backup Now')}</button>
