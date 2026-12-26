@@ -523,7 +523,7 @@ export default function App() {
     await writeLocalBackupContainer(container);
   }
 
-  function exportBackup() {
+  async function exportBackup() {
     if (!native) {
       setNotice(text('ఎన్‌క్రిప్ట్ చేసిన మొబైల్ బ్యాకప్ Android యాప్‌లో మాత్రమే అందుబాటులో ఉంటుంది','Encrypted mobile backup is available in the Android app only'));
       return;
