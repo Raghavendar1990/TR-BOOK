@@ -1218,3 +1218,11 @@ body{background:#eaf4ff;color:#183b63}
 .credit,.incomeText,.creditText,.profitText,.positiveText,.received,.amountIncome,.text-success,.txicon.received{color:#15803d!important}
 .due,.expenseText,.debitText,.lossText,.dueText,.arrearsText,.amountExpense,.text-danger,.txicon.given{color:#dc2626!important}
 .balanceText,.infoText,.text-info{color:#0284c7!important}
+
+
+/* Stronger visible light-blue page background */
+html,body,#root{background:#dceeff!important}
+body{background:#dceeff!important}
+.app{background:#e3f1ff!important;color:#183b63}
+.app main,.app .content,.app .page{background:transparent!important}
+.app .top,.app .bottom{background:#ffffff}
