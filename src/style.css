@@ -1245,3 +1245,66 @@ body{background:#dceeff!important}
   color:#ffffff!important;
   stroke:#ffffff!important;
 }
+
+
+/* TR semantic button and icon colors across all feature modules */
+:root{
+  --tr-success:#16a34a;--tr-success-soft:#e8f8ee;
+  --tr-danger:#dc2626;--tr-danger-soft:#fff0f0;
+  --tr-info:#0284c7;--tr-info-soft:#e8f5ff;
+  --tr-edit:#7657e8;--tr-edit-soft:#f0edff;
+  --tr-warning:#d97706;--tr-warning-soft:#fff6e5;
+}
+/* Keep action icons meaningful and consistent in every module. */
+.app button svg{flex:0 0 auto;stroke:currentColor}
+.app button:has(svg.lucide-trash-2) svg,
+.app button:has(svg.lucide-trash) svg,
+.app button.dangerButton svg,
+.app button.deleteTx svg,
+.app button.removeProof svg,
+.app button.planTwoDeleteButton svg{color:var(--tr-danger)!important;stroke:var(--tr-danger)!important}
+.app button:has(svg.lucide-pencil) svg,
+.app button:has(svg.lucide-edit-3) svg{color:var(--tr-edit)!important;stroke:var(--tr-edit)!important}
+.app button:has(svg.lucide-save) svg,
+.app button:has(svg.lucide-check) svg,
+.app button:has(svg.lucide-check-circle) svg,
+.app button:has(svg.lucide-rotate-ccw) svg{color:var(--tr-success)!important;stroke:var(--tr-success)!important}
+.app button:has(svg.lucide-file-text) svg,
+.app button:has(svg.lucide-receipt-text) svg,
+.app button:has(svg.lucide-download) svg,
+.app button:has(svg.lucide-share-2) svg{color:var(--tr-info)!important;stroke:var(--tr-info)!important}
+.app button:has(svg.lucide-arrow-up-right) svg,
+.app button:has(svg.lucide-trending-down) svg{color:var(--tr-danger)!important;stroke:var(--tr-danger)!important}
+.app button:has(svg.lucide-arrow-down-left) svg,
+.app button:has(svg.lucide-trending-up) svg{color:var(--tr-success)!important;stroke:var(--tr-success)!important}
+.app button:has(svg.lucide-plus) svg{color:var(--tr-info)!important;stroke:var(--tr-info)!important}
+.app button:has(svg.lucide-lock-keyhole) svg,
+.app button:has(svg.lucide-fingerprint) svg{color:var(--tr-edit)!important;stroke:var(--tr-edit)!important}
+.app button:has(svg.lucide-message-circle) svg{color:#16a34a!important;stroke:#16a34a!important}
+.app button:has(svg.lucide-mail) svg,
+.app button:has(svg.lucide-paperclip) svg,
+.app button:has(svg.lucide-users) svg{color:var(--tr-info)!important;stroke:var(--tr-info)!important}
+.app button:has(svg.lucide-x) svg{color:#64748b!important;stroke:#64748b!important}
+/* Destructive actions get a restrained red surface; editing and secondary actions stay distinct. */
+.app button:has(svg.lucide-trash-2):not(.iconbtn):not(.personMenu),
+.app button:has(svg.lucide-trash):not(.iconbtn):not(.personMenu),
+.app button.dangerButton,.app button.deleteTx,.app button.removeProof,
+.app button.planTwoDeleteButton,.app button.planTwoPermanentDelete{
+  background:var(--tr-danger-soft)!important;border-color:#fecaca!important;color:#b91c1c!important;
+}
+.app button:has(svg.lucide-pencil):not(.iconbtn):not(.personMenu){border-color:#d9d0ff}
+.app button:has(svg.lucide-save),.app button:has(svg.lucide-check){border-color:#b8e8c8}
+/* The Income action is green with a white label and a green plus glyph. */
+.salaryManager .extraHeading .salaryHeaderActions > button.extraPrimary{
+  background:#16a34a!important;background-image:none!important;border-color:#16a34a!important;color:#fff!important;
+}
+.salaryManager .extraHeading .salaryHeaderActions > button.extraPrimary svg{
+  color:#16a34a!important;stroke:#16a34a!important;
+}
+/* Chitti lifecycle and loan/payment actions use the same semantic palette. */
+.app .status-taking,.app .status-taken{color:#15803d!important}
+.app .status-nontaking{color:#64748b!important}
+.app .planTwoDeleteButton,.app .planTwoPermanentDelete{color:#b91c1c!important}
+.app .action-payment{color:#0284c7!important}
+.app .action-history{color:#7657e8!important}
+.app .loanAddButton svg{color:#0284c7!important;stroke:#0284c7!important}
