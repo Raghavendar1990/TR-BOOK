@@ -5,22 +5,22 @@ import { gunzipSync } from 'node:zlib';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const readGzip = path => gunzipSync(readFileSync(new URL(path, import.meta.url))).toString('utf8');
 
-describe('Personal Account product identity and Drive key handling', () => {
-  it('uses the approved Personal Account identity across the web and Android shells', () => {
+describe('Personal Accountant product identity and Drive key handling', () => {
+  it('uses the approved Personal Accountant identity across the web and Android shells', () => {
     const manifest = JSON.parse(read('../public/manifest.webmanifest'));
     const html = read('../index.html');
     const app = read('../src/App.jsx');
     const android = read('../.github/workflows/android.yml');
     const portrait = read('../public/tr-book-portrait.svg');
 
-    expect(manifest.name).toBe('Personal Account');
-    expect(manifest.short_name).toBe('Personal Account');
+    expect(manifest.name).toBe('Personal Accountant');
+    expect(manifest.short_name).toBe('Personal Accountant');
     expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.svg' && icon.type === 'image/svg+xml')).toBe(true);
-    expect(html).toContain('<title>Personal Account</title>');
+    expect(html).toContain('<title>Personal Accountant</title>');
     expect(html).toContain('tr-accountant-icon.svg');
     expect(app).toContain("import.meta.env.BASE_URL+'tr-book-portrait.svg'");
     expect(app).toContain('tr-book-portrait.svg');
-    expect(android).toContain("app.set(ns + 'label', 'Personal Account')");
+    expect(android).toContain("app.set(ns + 'label', 'Personal Accountant')");
     expect(android).toContain('imagemagick');
     expect(android).toContain('convert -background none public/tr-accountant-icon.svg -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png');
     expect(android).toContain('identify -format');
