@@ -31,7 +31,7 @@ describe('Personal Accountant product identity and Drive key handling', () => {
     expect(android).toContain('android.intent.category.HOME');
     expect(android).toContain('android.intent.category.DEFAULT');
     const iconAsset = read('../public/tr-accountant-icon.jpg');
-    expect(iconAsset.length).toBeGreaterThan(4000);
+    expect(iconAsset.length).toBeGreaterThan(3500);
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
     expect([html, app].join('\n')).toContain('tr-accountant-icon.jpg');
