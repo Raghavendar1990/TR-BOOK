@@ -48,9 +48,12 @@ describe('Personal Accountant product identity and Drive key handling', () => {
     expect(app).toContain("text('Google Drive Backup','Google Drive Backup')");
     expect(app).toContain('clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID ||');
     expect(app).toContain('onRestore={restoreDriveBackup}');
-    expect(drive).toContain('encryptDriveBackup(backupData, passphrase)');
-    expect(drive).toContain('decryptDriveBackup(envelope, passphrase)');
+    expect(drive).toContain('encryptDriveBackupWithKey(backupData, encryptionKey)');
+    expect(drive).toContain('decryptDriveBackupWithKey(envelope, encryptionKey)');
     expect(crypto).toContain('AES-GCM');
+    expect(drive).toContain('https://www.googleapis.com/auth/drive.appdata');
+    expect(drive).toContain('tr-personal-account-drive-key-v1.json');
+    expect(drive).not.toContain('passphrase');
     expect(webWorkflow).toContain('cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx');
     expect(androidWorkflow).toContain('cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx');
   });
