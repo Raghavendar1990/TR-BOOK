@@ -980,3 +980,61 @@
   .lockPage{padding-left:16px;padding-right:16px}
   .lockCard{max-width:100%}
 }
+
+
+/* App-wide colorful visual system: purple + cyan, with sky-blue business accents. */
+:root{
+  --tr-purple:#7657e8;
+  --tr-purple-deep:#5137b8;
+  --tr-cyan:#12bfe8;
+  --tr-sky:#168bd2;
+  --tr-ink:#172746;
+  --tr-muted:#7183a0;
+  --tr-surface:#ffffff;
+  --tr-line:#e3e9fb;
+  --tr-page:#f4f5ff;
+}
+html,body,#root{background:linear-gradient(145deg,#f1f5ff 0%,#f8f4ff 48%,#effbff 100%);color:var(--tr-ink)}
+.app{background:linear-gradient(180deg,#f6f5ff 0%,#f4faff 58%,#f2fbff 100%)}
+.top{background:linear-gradient(100deg,#fff 0%,#f2f0ff 58%,#effaff 100%);border-bottom:1px solid #e1e6fb;box-shadow:0 3px 16px #4f46e50b}
+.brand b{color:#26345b}
+.brand small{color:#7d8cac}
+.iconbtn,.sheetHead button{background:linear-gradient(140deg,#eeeaff,#e4f8ff);color:#5a55c9;border:1px solid #dcdffd}
+.hero{background:linear-gradient(120deg,#5d49cf 0%,#7657e8 45%,#11b8df 100%);box-shadow:0 9px 24px #635bda35}
+.quick button{color:#35436c}
+.qicon.green{background:linear-gradient(145deg,#eeeaff,#dff7ff);color:#6552d5}
+.qicon.blue{background:linear-gradient(145deg,#e4edff,#d9f8ff);color:#087fb9}
+.qicon.orange{background:linear-gradient(145deg,#f1eaff,#e6e8ff);color:#8054cf}
+.sectionTitle h2,.sectionTitle h3{color:#29365e}
+.sectionTitle h2 span{background:#eeeaff;color:#6654cf}
+.textbtn{color:#6652d5}
+.search,.person,.ledgerHead,.extraPanel,.profileCardShell,.settingrow,.sheet,.modalCard,.panelCard,.card{
+  border-color:#e2e6fa;
+}
+.search{background:linear-gradient(110deg,#fff,#f5f7ff);border-color:#e2e6fa;color:#7785a5}
+.person{background:linear-gradient(115deg,#fff 0%,#fbfaff 70%,#f2fbff 100%);border:1px solid #e8e8fa;box-shadow:0 4px 13px #4c49a20d}
+.avatar{background:linear-gradient(145deg,#e8eaff,#dff8ff);color:#6154d0}
+.personMenu{background:#f0efff;color:#6658c9}
+.ledgerHead{background:linear-gradient(135deg,#fff 0%,#f4f0ff 58%,#edfbff 100%)}
+.ledgerBalance{background:linear-gradient(130deg,#eeeaff,#e7faff);border:1px solid #e0e2fa}
+.ledgerBalance strong{color:#443c91}
+.back{background:#eeeaff;color:#6153cf}
+input:focus,select:focus,textarea:focus{outline-color:#17b9df}
+button.primary,.primary,.extraPrimary{background:linear-gradient(110deg,#624bd4,#7959e8 48%,#0caed8);box-shadow:0 5px 14px #6755d52b;color:#fff}
+button.primary:active,.primary:active,.extraPrimary:active{filter:brightness(.96)}
+.bottomNav,.navBar,.tabBar{background:linear-gradient(100deg,#fff 0%,#f3f0ff 55%,#effaff 100%);border-top:1px solid #e3e6fa}
+.bottomNav button.active,.navBar button.active,.tabBar button.active{color:#6653d6}
+.section,.panelSection{border-color:#e5e8fa}
+.settingrow,.extraPanel{background:linear-gradient(120deg,#fff 0%,#faf9ff 72%,#f1fbff 100%);border:1px solid #e5e7fa;box-shadow:0 4px 15px #5148a20a}
+.extraHeading{color:#6754d5}
+.extraHeading h2,.extraHeading h3{color:#303b68}
+.extraField,.field,.search input{background:#fbfcff;border-color:#dfe5f8;color:#24345b}
+.badge,.chip,.pill{border-color:#e1ddfa}
+.businessPanel,.businessMode,.invoicePanel{--mode-accent:#168bd2}
+.businessPanel .hero,.businessMode .hero{background:linear-gradient(120deg,#087bbd,#24b6e7)}
+.businessPanel .extraHeading,.businessMode .extraHeading{color:#168bd2}
+.businessPanel button.primary,.businessMode button.primary{background:linear-gradient(110deg,#087bbd,#24b6e7)}
+@media(prefers-reduced-motion:no-preference){
+  .person,.settingrow,.extraPanel,.iconbtn,.qicon{transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
+  .person:active,.settingrow:active{transform:scale(.995)}
+}
