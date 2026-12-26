@@ -15,14 +15,14 @@ describe('Personal Accountant product identity and Drive key handling', () => {
 
     expect(manifest.name).toBe('Personal Accountant');
     expect(manifest.short_name).toBe('Personal Accountant');
-    expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.svg' && icon.type === 'image/svg+xml')).toBe(true);
+    expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.jpg' && icon.type === 'image/jpeg')).toBe(true);
     expect(html).toContain('<title>Personal Accountant</title>');
-    expect(html).toContain('tr-accountant-icon.svg');
+    expect(html).toContain('tr-accountant-icon.jpg');
     expect(app).toContain("import.meta.env.BASE_URL+'tr-book-portrait.svg'");
     expect(app).toContain('tr-book-portrait.svg');
     expect(android).toContain("app.set(ns + 'label', 'Personal Accountant')");
     expect(android).toContain('imagemagick');
-    expect(android).toContain('convert -background none public/tr-accountant-icon.svg -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png');
+    expect(android).toContain('convert -background none public/tr-accountant-icon.jpg -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png');
     expect(android).toContain('identify -format');
     expect(android).toContain('ic_launcher_foreground.png');
     expect(android).toContain('ic_launcher_foreground.png');
@@ -30,18 +30,11 @@ describe('Personal Accountant product identity and Drive key handling', () => {
     expect(android).toContain('stat -c%s /tmp/tr-book-icon.png');
     expect(android).toContain('android.intent.category.HOME');
     expect(android).toContain('android.intent.category.DEFAULT');
-    const icon = read('../public/tr-accountant-icon.svg');
-    expect(icon).toContain('<svg');
-    expect(icon).toContain('<title>TR Personal Accountant</title>');
-    expect(icon).toContain('>TR</text>');
-    expect(icon).toContain('PERSONAL ACCOUNT');
-    expect(icon).not.toContain('ACCOUNTS BOOK');
-    expect(icon).not.toContain('tr-accountant-icon.jpg');
     const iconAsset = read('../public/tr-accountant-icon.jpg');
     expect(iconAsset.length).toBeGreaterThan(4000);
     expect(portrait).toContain('data:image/jpeg;base64,');
     expect(portrait.length).toBeGreaterThan(8000);
-    expect([html, app].join('\n')).not.toContain('tr-accountant-icon.jpg');
+    expect([html, app].join('\n')).toContain('tr-accountant-icon.jpg');
   });
 
   it('keeps unrequested cloud backup and launcher controls out of Settings', () => {
