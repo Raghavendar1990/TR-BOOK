@@ -37,24 +37,23 @@ describe('Personal Accountant product identity and Drive key handling', () => {
     expect([html, app].join('\n')).toContain('tr-accountant-icon.jpg');
   });
 
-  it('keeps unrequested cloud backup and launcher controls out of Settings', () => {
+  it('integrates encrypted Google Drive backup in Settings', () => {
     const app = read('../src/App.jsx');
     const drive = read('../src/DriveUserMode.source.jsx');
+    const crypto = read('../src/driveCrypto.js');
     const webWorkflow = read('../.github/workflows/web-deploy.yml');
     const androidWorkflow = read('../.github/workflows/android.yml');
-    expect(app).not.toContain("import { DriveBackupPanel, UserModePanel } from './DriveUserMode.jsx'");
-    expect(app).not.toContain('<DriveBackupPanel');
-    expect(app).not.toContain('<UserModePanel');
-    expect(app).not.toContain('Google Drive Backup');
-    expect(app).not.toContain('Encrypted Cloud Backup');
-    expect(app).not.toContain('Launch Options');
-    expect(app).not.toContain('Version 0.3 • Gmail login • Local ledger');
+    expect(app).toContain("import { DriveBackupPanel } from './DriveUserMode.jsx'");
+    expect(app).toContain('<DriveBackupPanel');
+    expect(app).toContain("text('Google Drive Backup','Google Drive Backup')");
+    expect(app).toContain('clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID ||');
+    expect(app).toContain('onRestore={restoreDriveBackup}');
     expect(drive).toContain('encryptDriveBackup(backupData, passphrase)');
     expect(drive).toContain('decryptDriveBackup(envelope, passphrase)');
+    expect(crypto).toContain('AES-GCM');
     expect(webWorkflow).toContain('cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx');
     expect(androidWorkflow).toContain('cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx');
   });
-
 });
 
 
