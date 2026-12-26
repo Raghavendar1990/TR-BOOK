@@ -174,12 +174,12 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
 
   return <section className="extraPanel driveBackupPanel">
     <div className="extraHeading">
-      <div><h3>{t('ఎన్‌క్రిప్ట్ చేసిన Google Drive బ్యాకప్','Encrypted Google Drive Backup')}</h3><p>{t('మీ ప్రొఫైల్ Gmail ఖాతాకు, మీ అనుమతితో మాత్రమే కనెక్ట్ అవుతుంది','Connects only to your profile Gmail account, with your permission')}</p></div>
+      <div><h3>{t('Google Drive Backup / Restore','Google Drive Backup / Restore')}</h3></div>
       <ShieldCheck size={22}/>
     </div>
     <div className="settingrow">
       <Cloud size={19}/>
-      <div><b>{token ? t('Google Drive కనెక్ట్ అయింది','Google Drive connected') : t('Google Drive ఇంకా కనెక్ట్ కాలేదు','Google Drive not connected')}</b><small>{t('ఫైల్ కంటెంట్ AES-256-GCMతో ఎన్‌క్రిప్ట్ అవుతుంది','Backup contents are encrypted with AES-256-GCM')}</small></div>
+      <div><b>{token ? t('Google Drive కనెక్ట్ అయింది','Google Drive connected') : t('Google Drive ఇంకా కనెక్ట్ కాలేదు','Google Drive not connected')}</b> </div>
     </div>
     {!token
       ? <button className="primary" type="button" onClick={connectDrive} disabled={busy}><Cloud size={17}/>{t('Google Drive Connect','Connect Google Drive')}</button>
@@ -189,7 +189,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
         </div>}
     <label>{t('బ్యాకప్ పాస్‌ఫ్రేజ్ (కనీసం 12 అక్షరాలు)','Backup passphrase (at least 12 characters)')}</label>
     <input className="field" type="password" autoComplete="new-password" minLength={12} value={passphrase} onChange={event => setPassphrase(event.target.value)} placeholder={t('మీరు గుర్తుంచుకునే రహస్య పాస్‌ఫ్రేజ్','Choose a passphrase only you know')}/>
-    <p className="lockNote">{t('ఈ పాస్‌ఫ్రేజ్ యాప్‌లో లేదా Google Driveలో సేవ్ చేయబడదు. Restore సమయంలో ఇదే పాస్‌ఫ్రేజ్ అవసరం.','The passphrase is never stored by the app or in Google Drive. You need the same passphrase to restore.')}</p>
+     
     <div className="extraTabs">
       <button type="button" onClick={createBackup} disabled={busy || !token}><CloudUpload size={16}/>{t('Backup Now','Backup Now')}</button>
       <button type="button" onClick={restoreSelected} disabled={busy || !token || !selectedId}><CloudDownload size={16}/>{t('Restore Selected','Restore Selected')}</button>
