@@ -1232,3 +1232,16 @@ body{background:#dceeff!important}
 .salaryManager .financeResult>div:not(.fullWidth){padding:7px 9px;border-radius:10px}
 .salaryManager .financeResult>div:not(.fullWidth) small{font-size:10px;line-height:1.2}
 .salaryManager .financeResult>div:not(.fullWidth) b{font-size:15px;margin:3px 0 0;line-height:1.2}
+
+
+/* Force the Salary Manager Add Income action to remain green on the web app. */
+.salaryManager .extraHeading .salaryHeaderActions > button.extraPrimary{
+  background:#16a34a!important;
+  background-image:none!important;
+  border-color:#16a34a!important;
+  color:#ffffff!important;
+}
+.salaryManager .extraHeading .salaryHeaderActions > button.extraPrimary svg{
+  color:#ffffff!important;
+  stroke:#ffffff!important;
+}
