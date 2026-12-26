@@ -191,7 +191,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       setStatus(t('డేటా Google Drive నుంచి Restore అయింది','Data restored from Google Drive'));
     } catch (error) {
       if (/authorization expired/i.test(error.message)) setToken('');
-      setStatus(error.message || t('Restore విఫలమైంది. పాస్‌ఫ్రేజ్ తనిఖీ చేయండి','Restore failed. Check the passphrase'));
+      setStatus(error.message || t('Restore విఫలమైంది. పాస్‌ఫ్రేజ్ తనిఖీ చేయండి','Restore failed. Check the selected backup and reconnect Google Drive'));
     } finally {
       setBusy(false);
     }
