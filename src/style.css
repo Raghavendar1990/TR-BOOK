@@ -944,3 +944,39 @@
 .profilePhotoPreviewActions{position:absolute!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 22px)!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;z-index:2!important}
 .profilePhotoPreviewAction{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:0!important;border:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#172033!important;box-shadow:0 3px 14px rgba(0,0,0,.35)!important;cursor:pointer!important}
 .profilePhotoPreviewAction svg{display:block!important;visibility:visible!important;opacity:1!important;width:20px!important;height:20px!important;flex:0 0 20px!important;stroke:currentColor!important;fill:none!important}.profilePhotoPreviewAction{position:relative!important;z-index:3!important}.profilePhotoPreviewActions{padding:8px 12px!important;border-radius:18px!important;background:rgba(15,23,42,.72)!important;backdrop-filter:blur(10px)!important;bottom:calc(env(safe-area-inset-bottom) + 34px)!important}.profilePhotoPreviewAction:nth-child(1){background:#eaf2ff!important;color:#1769d2!important}.profilePhotoPreviewAction:nth-child(2){background:#ffffff!important;color:#172033!important}.profilePhotoPreviewAction:nth-child(3){background:#ffe9e7!important;color:#c62828!important}
+
+
+/* Full-screen branded background for first registration and PIN login. */
+.lockPage{
+  min-height:100vh;
+  min-height:100dvh;
+  width:100%;
+  background:
+    radial-gradient(ellipse at 18% 12%,rgba(0,210,255,.22),transparent 42%),
+    radial-gradient(ellipse at 88% 86%,rgba(139,92,246,.24),transparent 45%),
+    linear-gradient(145deg,#050d20 0%,#081b3b 52%,#10102f 100%);
+  color:#f4f8ff;
+}
+.lockCard{
+  background:rgba(10,25,52,.88);
+  border:1px solid rgba(93,190,255,.22);
+  box-shadow:0 18px 55px rgba(0,0,0,.38),0 0 34px rgba(0,174,239,.10);
+  color:#f4f8ff;
+}
+.lockCard h1{color:#f7fbff}
+.lockCard p,.lockNote{color:#a9bfd8}
+.lockCard label{color:#c3d7ec}
+.lockCard input:not(.field){
+  background:#07152d;color:#fff;border-color:#315477;
+}
+.lockCard .field{
+  background:#07152d!important;color:#f7fbff!important;
+  border-color:#315477!important;
+}
+.lockCard .field::placeholder{color:#8fa9c5}
+.lockCard .field:focus{border-color:#38bdf8!important;outline-color:#38bdf8}
+.lockCard .errorMsg{background:#4b1e2b;color:#ffd5dc}
+@media(max-width:480px){
+  .lockPage{padding-left:16px;padding-right:16px}
+  .lockCard{max-width:100%}
+}
