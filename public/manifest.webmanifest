@@ -9,9 +9,9 @@
   "theme_color": "#061333",
   "icons": [
     {
-      "src": "tr-accountant-icon.svg",
+      "src": "tr-accountant-icon.jpg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
