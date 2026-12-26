@@ -1121,3 +1121,14 @@ button:not(.dangerButton):not(.removeProof):not(.deleteTx):not(.profilePhotoPrev
 .businessTotals>div{flex:1;min-width:0;background:linear-gradient(145deg,#ffffff 0%,#eef5ff 100%);border:1px solid #d9e5fa;border-radius:16px;padding:14px 13px;box-shadow:0 4px 14px #334e8a12}
 .businessTotals small{display:block!important;color:#53658a!important;font-size:13px!important;font-weight:700;line-height:1.4;opacity:1!important}
 .businessTotals b{display:block;color:#24345d!important;font-size:21px!important;font-weight:800;margin-top:8px!important;opacity:1!important}
+
+
+/* Personal Salary & Expense Manager */
+.salaryManager{--mode-accent:#6d55dc}
+.salaryManager .extraHeading{color:#5e4ac5}
+.salaryLowPopup{position:relative;width:min(290px,calc(100vw - 48px));padding:14px 38px 14px 14px;border-radius:12px;background:#d92d35;color:#fff;box-shadow:0 14px 38px rgba(0,0,0,.28);font-size:13px}
+.salaryLowPopup>div{display:flex;align-items:center;gap:7px;font-weight:800;letter-spacing:.2px}
+.salaryLowPopup p{margin:6px 0 3px;font-size:12px;font-weight:600}
+.salaryLowPopup small{font-size:11px;opacity:.96}
+.salaryLowPopup>button{position:absolute;right:8px;top:8px;width:24px;height:24px;border:0;border-radius:50%;background:#ffffff25;color:#fff;display:grid;place-items:center}
+.salaryManager .financeResult .fullWidth{grid-column:1/-1}
