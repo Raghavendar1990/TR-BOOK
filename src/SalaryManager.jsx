@@ -58,6 +58,11 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
   const [repayable, setRepayable] = useState(true);
   const [popup, setPopup] = useState(false);
   const [formError, setFormError] = useState('');
+  useEffect(() => {
+    if (!formError) return;
+    const timeout = window.setTimeout(() => setFormError(''), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [formError]);
   const [menuId, setMenuId] = useState(null);
   const [editing, setEditing] = useState(null);
   const [editAmount, setEditAmount] = useState('');
