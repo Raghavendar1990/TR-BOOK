@@ -1,0 +1,82 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Wallet, Plus, TrendingUp, TrendingDown, AlertCircle, X } from 'lucide-react';
+
+const money = value => Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const today = () => new Date().toISOString().slice(0, 10);
+
+export function SalaryManagerPanel({ data = {}, onSave, lang = 'en' }) {
+  const te = lang === 'te';
+  const t = (a, b) => te ? a : b;
+  const [salary, setSalary] = useState('');
+  const [salaryDate, setSalaryDate] = useState(today());
+  const [alertLimit, setAlertLimit] = useState(String(data.alertLimit ?? ''));
+  const [alertDate, setAlertDate] = useState(data.alertDate || today());
+  const [alertTime, setAlertTime] = useState(data.alertTime || '09:00');
+  const [expense, setExpense] = useState('');
+  const [category, setCategory] = useState('');
+  const [note, setNote] = useState('');
+  const [otherAmount, setOtherAmount] = useState('');
+  const [source, setSource] = useState('loan');
+  const [sourceName, setSourceName] = useState('');
+  const [repayable, setRepayable] = useState(true);
+  const [popup, setPopup] = useState(false);
+  const [formError, setFormError] = useState('');
+  const entries = Array.isArray(data.entries) ? data.entries : [];
+  const balance = useMemo(() => entries.reduce((sum, item) => sum + (item.kind === 'expense' ? -Number(item.amount) : Number(item.amount)), 0), [entries]);
+  const income = entries.filter(item => item.kind !== 'expense').reduce((sum, item) => sum + Number(item.amount), 0);
+  const expenses = entries.filter(item => item.kind === 'expense').reduce((sum, item) => sum + Number(item.amount), 0);
+  const limit = Number(data.alertLimit || 0);
+
+  useEffect(() => {
+    if (limit > 0 && balance <= limit) setPopup(true);
+  }, [balance, limit]);
+
+  function save(nextEntries, extra = {}) {
+    onSave({ ...data, ...extra, entries: nextEntries });
+  }
+  function addSalary() {
+    const amount = Number(salary);
+    if (!Number.isFinite(amount) || amount <= 0) return setFormError(t('సరైన జీతం నమోదు చేయండి','Enter a valid salary amount'));
+    const item = { id: Date.now(), kind: 'salary', amount, date: salaryDate, note: t('నెలవారీ జీతం','Monthly salary') };
+    save([item, ...entries], { alertLimit: Number(alertLimit || 0), alertDate, alertTime });
+    setSalary('');
+    setFormError('');
+  }
+  function addExpense() {
+    const amount = Number(expense);
+    if (!Number.isFinite(amount) || amount <= 0 || !category.trim()) return setFormError(t('ఖర్చు మొత్తం, కేటగిరీ నమోదు చేయండి','Enter an expense amount and category'));
+    save([{ id: Date.now(), kind: 'expense', amount, date: today(), category: category.trim(), note: note.trim() }, ...entries]);
+    setExpense(''); setNote(''); setFormError('');
+  }
+  function addOtherMoney() {
+    const amount = Number(otherAmount);
+    if (!Number.isFinite(amount) || amount <= 0 || !sourceName.trim()) return setFormError(t('పేరు, సరైన మొత్తం నమోదు చేయండి','Enter a name and valid amount'));
+    save([{ id: Date.now(), kind: source === 'loan' ? 'loan' : 'help', amount, date: today(), sourceName: sourceName.trim(), repayable: source === 'loan' ? true : repayable }, ...entries]);
+    setOtherAmount(''); setSourceName(''); setFormError('');
+  }
+  return <section className="extraPanel salaryManager">
+    <div className="extraHeading"><div><h2>{t('Personal Salary & Expense Manager','Personal Salary & Expense Manager')}</h2><p>{t('మీ వ్యక్తిగత ఆదాయం మరియు ఖర్చులు','Your personal income and expenses')}</p></div><Wallet size={25}/></div>
+    <div className="financeResult">
+      <div><small>{t('మొత్తం ఆదాయం','Total income')}</small><b>₹{money(income)}</b></div>
+      <div><small>{t('మొత్తం ఖర్చులు','Total expenses')}</small><b>₹{money(expenses)}</b></div>
+      <div className="fullWidth"><small>{t('అందుబాటులో ఉన్న బ్యాలెన్స్','Available balance')}</small><b>₹{money(balance)}</b></div>
+    </div>
+    <div className="sectionTitle"><h3>{t('జీతం జోడించండి','Add salary')}</h3></div>
+    <label>{t('జీతం మొత్తం','Salary amount')}</label><input className="extraField" type="number" min="1" inputMode="decimal" value={salary} onChange={e=>setSalary(e.target.value)} placeholder="₹ 0"/>
+    <label>{t('జీతం వచ్చిన తేదీ','Salary date')}</label><input className="extraField" type="date" value={salaryDate} onChange={e=>setSalaryDate(e.target.value)}/>
+    <label>{t('Low Balance Alert Limit','Low Balance Alert Limit')}</label><input className="extraField" type="number" min="0" value={alertLimit} onChange={e=>setAlertLimit(e.target.value)} placeholder={t('ఉదా: 5000','e.g. 5000')}/>
+    <label>{t('అలర్ట్ తేదీ','Alert date')}</label><input className="extraField" type="date" value={alertDate} onChange={e=>setAlertDate(e.target.value)}/>
+    <label>{t('అలర్ట్ సమయం','Alert time')}</label><input className="extraField" type="time" value={alertTime} onChange={e=>setAlertTime(e.target.value)}/>
+    <button type="button" className="extraPrimary" onClick={addSalary}><Plus size={17}/>{t('జీతం సేవ్ చేయి','Save salary')}</button>
+    <div className="sectionTitle"><h3>{t('ఖర్చు జోడించండి','Add expense')}</h3></div>
+    <label>{t('ఖర్చు మొత్తం','Expense amount')}</label><input className="extraField" type="number" min="1" value={expense} onChange={e=>setExpense(e.target.value)} placeholder="₹ 0"/>
+    <label>{t('కేటగిరీ','Category')}</label><input className="extraField" value={category} onChange={e=>setCategory(e.target.value)} placeholder={t('ఉదా: Food, Travel, Rent','e.g. Food, Travel, Rent')}/>
+    <label>{t('వివరాలు','Description')}</label><input className="extraField" value={note} onChange={e=>setNote(e.target.value)} placeholder={t('ఐచ్చికం','Optional')}/>
+    <button type="button" className="extraPrimary" onClick={addExpense}><TrendingDown size={17}/>{t('ఖర్చు సేవ్ చేయి','Save expense')}</button>
+    {balance <= 0 && <><div className="sectionTitle"><h3>{t('అదనపు డబ్బు జోడించండి','Add extra money')}</h3></div><div className="extraTabs"><button type="button" className={source==='loan'?'on':''} onClick={()=>setSource('loan')}>{t('Loan / అప్పు','Loan')}</button><button type="button" className={source==='help'?'on':''} onClick={()=>setSource('help')}>{t('Friend Help','Friend Help')}</button></div><label>{source==='loan'?t('అప్పు ఇచ్చిన వ్యక్తి పేరు','Lender name'):t('సహాయం చేసిన వ్యక్తి పేరు','Friend name')}</label><input className="extraField" value={sourceName} onChange={e=>setSourceName(e.target.value)}/><label>{t('మొత్తం','Amount')}</label><input className="extraField" type="number" min="1" value={otherAmount} onChange={e=>setOtherAmount(e.target.value)}/>{source==='help'&&<label className="biometricToggle"><input type="checkbox" checked={repayable} onChange={e=>setRepayable(e.target.checked)}/><span><b>{t('తిరిగి చెల్లించాలి','Repay this help')}</b></span></label>}<button type="button" className="extraPrimary" onClick={addOtherMoney}><Plus size={17}/>{t('డబ్బు జోడించు','Add money')}</button></>}
+    {formError&&<div className="errorMsg"><AlertCircle size={16}/>{formError}</div>}
+    <div className="sectionTitle"><h3>{t('లావాదేవీల హిస్టరీ','Transaction history')} <span>{entries.length}</span></h3></div>
+    <div className="history">{entries.map(item=><div className="tx" key={item.id}><div className="txicon">{item.kind==='expense'?<TrendingDown/>:<TrendingUp/>}</div><div className="txdetail"><b>{item.kind==='salary'?t('జీతం','Salary'):item.kind==='expense'?(item.category||t('ఖర్చు','Expense')):item.kind==='loan'?t('అప్పు: ','Loan: ')+item.sourceName:t('సహాయం: ','Help: ')+item.sourceName}</b><small>{item.date}{item.note?' • '+item.note:''}</small></div><b className={item.kind==='expense'?'due':'credit'}>{item.kind==='expense'?'−':'+'}₹{money(item.amount)}</b></div>)}{!entries.length&&<div className="empty">{t('ఇంకా ఎంట్రీలు లేవు','No entries yet')}</div>}</div>
+    {popup&&<div className="overlay" onClick={()=>setPopup(false)}><div role="alertdialog" aria-modal="true" className="salaryLowPopup" onClick={e=>e.stopPropagation()}><div><AlertCircle size={19}/><b>LOW BALANCE</b></div><p>{t('మీ బ్యాలెన్స్ తక్కువగా ఉంది!','Your balance is low!')}</p><small>Available Balance: ₹{money(balance)}</small><button type="button" onClick={()=>setPopup(false)} aria-label="Close"><X size={14}/></button></div></div>}
+  </section>;
+}
