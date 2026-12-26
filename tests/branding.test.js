@@ -5,24 +5,24 @@ import { gunzipSync } from 'node:zlib';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const readGzip = path => gunzipSync(readFileSync(new URL(path, import.meta.url))).toString('utf8');
 
-describe('TR ACCOUNTANT product identity and Drive key handling', () => {
-  it('uses the approved TR ACCOUNTANT identity across the web and Android shells', () => {
+describe('Personal Account product identity and Drive key handling', () => {
+  it('uses the approved Personal Account identity across the web and Android shells', () => {
     const manifest = JSON.parse(read('../public/manifest.webmanifest'));
     const html = read('../index.html');
     const app = read('../src/App.jsx');
     const android = read('../.github/workflows/android.yml');
     const portrait = read('../public/tr-book-portrait.svg');
 
-    expect(manifest.name).toBe('TR Personal Account');
-    expect(manifest.short_name).toBe('TR Personal Account');
+    expect(manifest.name).toBe('Personal Account');
+    expect(manifest.short_name).toBe('Personal Account');
     expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.svg' && icon.type === 'image/svg+xml')).toBe(true);
-    expect(html).toContain('<title>TR Personal Account</title>');
+    expect(html).toContain('<title>Personal Account</title>');
     expect(html).toContain('tr-accountant-icon.svg');
     expect(app).toContain("import.meta.env.BASE_URL+'tr-book-portrait.svg'");
     expect(app).toContain('tr-book-portrait.svg');
-    expect(android).toContain("app.set(ns + 'label', 'TR Personal Account')");
+    expect(android).toContain("app.set(ns + 'label', 'Personal Account')");
     expect(android).toContain('imagemagick');
-    expect(android).toContain('convert public/tr-accountant-icon.jpg -auto-orient -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png');
+    expect(android).toContain('convert -background none public/tr-accountant-icon.svg -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png');
     expect(android).toContain('identify -format');
     expect(android).toContain('ic_launcher_foreground.png');
     expect(android).toContain('ic_launcher_foreground.png');
@@ -32,10 +32,10 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     expect(android).toContain('android.intent.category.DEFAULT');
     const icon = read('../public/tr-accountant-icon.svg');
     expect(icon).toContain('<svg');
-    expect(icon).toContain('<title>TR ACCOUNTANT</title>');
-    expect(icon).toContain('ACCOUNTANT');
+    expect(icon).toContain('<title>Personal Account</title>');
+    expect(icon).toContain('PERSONAL ACCOUNT');
     expect(icon).not.toContain('ACCOUNTS BOOK');
-    expect(icon).toContain('href="./tr-accountant-icon.jpg"');
+    expect(icon).not.toContain('tr-accountant-icon.jpg');
     const iconAsset = read('../public/tr-accountant-icon.jpg');
     expect(iconAsset.length).toBeGreaterThan(4000);
     expect(portrait).toContain('data:image/jpeg;base64,');
