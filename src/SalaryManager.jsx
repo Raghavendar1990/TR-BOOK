@@ -9,6 +9,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
   const t = (a, b) => te ? a : b;
   const [salary, setSalary] = useState('');
   const [salaryDate, setSalaryDate] = useState(today());
+  const [showSalaryForm, setShowSalaryForm] = useState(false);
   const [alertLimit, setAlertLimit] = useState(String(data.alertLimit ?? ''));
   const [alertDate, setAlertDate] = useState(data.alertDate || today());
   const [alertTime, setAlertTime] = useState(data.alertTime || '09:00');
@@ -84,13 +85,15 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
       <div><small>{t('మొత్తం ఖర్చులు','Total expenses')}</small><b>₹{money(expenses)}</b></div>
       <div className="fullWidth"><small>{t('అందుబాటులో ఉన్న బ్యాలెన్స్','Available balance')}</small><b>₹{money(balance)}</b></div>
     </div>
-    <div className="sectionTitle"><h3>{t('జీతం జోడించండి','Add salary')}</h3></div>
-    <label>{t('జీతం మొత్తం','Salary amount')}</label><input className="extraField" type="number" min="1" inputMode="decimal" value={salary} onChange={e=>setSalary(e.target.value)} placeholder="₹ 0"/>
-    <label>{t('జీతం వచ్చిన తేదీ','Salary date')}</label><input className="extraField" type="date" value={salaryDate} onChange={e=>setSalaryDate(e.target.value)}/>
-    <label>{t('Low Balance Alert Limit','Low Balance Alert Limit')}</label><input className="extraField" type="number" min="0" value={alertLimit} onChange={e=>setAlertLimit(e.target.value)} placeholder={t('ఉదా: 5000','e.g. 5000')}/>
-    <label>{t('అలర్ట్ తేదీ','Alert date')}</label><input className="extraField" type="date" value={alertDate} onChange={e=>setAlertDate(e.target.value)}/>
-    <label>{t('అలర్ట్ సమయం','Alert time')}</label><input className="extraField" type="time" value={alertTime} onChange={e=>setAlertTime(e.target.value)}/>
-    <button type="button" className="extraPrimary" onClick={addSalary}><Plus size={17}/>{t('జీతం సేవ్ చేయి','Save salary')}</button>
+    <div className="sectionTitle"><h3>{t('జీతం జోడించండి','Add salary')}</h3><button type="button" className="extraPrimary" onClick={()=>setShowSalaryForm(v=>!v)}><Plus size={17}/>{t('Add Salary','Add Salary')}</button></div>
+    {showSalaryForm&&<div className="salaryForm">
+      <label>{t('జీతం మొత్తం','Salary amount')}</label><input className="extraField" type="number" min="1" inputMode="decimal" value={salary} onChange={e=>setSalary(e.target.value)} placeholder="₹ 0"/>
+      <label>{t('జీతం వచ్చిన తేదీ','Salary date')}</label><input className="extraField" type="date" value={salaryDate} onChange={e=>setSalaryDate(e.target.value)}/>
+      <label>{t('Low Balance Alert Limit','Low Balance Alert Limit')}</label><input className="extraField" type="number" min="0" value={alertLimit} onChange={e=>setAlertLimit(e.target.value)} placeholder={t('ఉదా: 5000','e.g. 5000')}/>
+      <label>{t('అలర్ట్ తేదీ','Alert date')}</label><input className="extraField" type="date" value={alertDate} onChange={e=>setAlertDate(e.target.value)}/>
+      <label>{t('అలర్ట్ సమయం','Alert time')}</label><input className="extraField" type="time" value={alertTime} onChange={e=>setAlertTime(e.target.value)}/>
+      <button type="button" className="extraPrimary" onClick={addSalary}>{t('జీతం సేవ్ చేయి','Save salary')}</button>
+    </div>}
     <div className="sectionTitle"><h3>{t('ఖర్చు జోడించండి','Add expense')}</h3></div>
     <label>{t('ఖర్చు మొత్తం','Expense amount')}</label><input className="extraField" type="number" min="1" value={expense} onChange={e=>setExpense(e.target.value)} placeholder="₹ 0"/>
     <label>{t('కేటగిరీ','Category')}</label><input className="extraField" value={category} onChange={e=>setCategory(e.target.value)} placeholder={t('ఉదా: Food, Travel, Rent','e.g. Food, Travel, Rent')}/>
