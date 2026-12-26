@@ -1172,3 +1172,49 @@ body{background:#06152f;color:#e5efff}
 .errorMsg{background:#4a2430;color:#ffc3c3}
 .empty,.extraEmpty{color:#9bb1d0}
 .textbtn{color:#67d8ff}
+
+
+/* TR Personal Account — light blue theme and semantic finance colors */
+:root{color-scheme:light}
+html,body,#root{background:#eaf4ff;color:#183b63}
+body{background:#eaf4ff;color:#183b63}
+.app{background:#f2f8ff;color:#183b63}
+.top,.bottom{background:#fff;border-color:#d8e9fb}
+.brand b,.sectionTitle h2,.ledgerHead h2,.settings h2{color:#183b63}
+.brand small,.ledgerHead p,.personText small,.personBal small,.txdetail small{color:#7892b2}
+.iconbtn,.sheetHead button,.personMenu,.back{background:#e5f2ff;color:#087bb8}
+.hero,.chitOverview{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff}
+.quick button,.bottom button{color:#52708f}
+.bottom button.selected{color:#0284c7}
+.person,.tx,.ledgerHead,.sheet,.proofViewer,.lockCard,.settingrow,.search,.extraPanel{background:#fff;color:#183b63;border-color:#dceafa}
+.personText b,.txdetail b,.settingrow b,.extraHeading h2,.extraHeading h3,.memberContact b{color:#183b63}
+.avatar,.profilePhoto{background:#e4f3ff;color:#0284c7;border-color:#c8e5ff}
+.qicon.green{background:#e4f8ed;color:#15803d}
+.qicon.blue{background:#e1f3ff;color:#0284c7}
+.qicon.orange{background:#fff1df;color:#c87920}
+.sectionTitle h2 span{background:#e8f3ff;color:#54799f}
+.search input,.extraField,.field,.lockCard input:not(.field){background:#f7fbff;color:#183b63;border-color:#d5e7f8}
+.extraField::placeholder,.field::placeholder,.search input::placeholder{color:#91a7c0}
+.extraPanel{box-shadow:0 3px 12px #174d8710}
+.extraHeading p,.extraPanel label,.drivePanel label,.sheet label{color:#7189a6}
+.financeResult>div,.emiResult,.ledgerBalance,.memberSheet,.memberStats>div,.chitCard{background:#edf6ff;border-color:#d5e9fb;color:#183b63}
+.financeResult small,.emiResult small,.financeResult span,.emiResult span,.chitCard small,.memberContact small{color:#7189a6}
+.financeResult b,.emiResult strong{color:#0284c7}
+.extraTabs,.typeSwitch{background:#edf6ff}
+.extraTabs button,.typeSwitch button{color:#7189a6}
+.extraTabs button.on,.typeSwitch button.on{background:#fff;color:#0284c7;box-shadow:0 1px 5px #145aa21a}
+.extraSecondary,.secondary,.extraMini{background:#f0f8ff;color:#0284c7;border-color:#cfe3f8}
+.primary,.extraPrimary{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff}
+.sheetHead h3,.sheet label{color:#183b63}
+.field{background:#f7fbff}
+.lockPage{background:linear-gradient(160deg,#eaf4ff,#f8fbff)}
+.lockCard p,.lockCard label,.lockNote{color:#7892b2}
+.overlay{background:#102b4d70}
+.proofViewer img,.proofViewer iframe{background:#f2f8ff}
+.errorMsg{background:#fff0f0;color:#b42318}
+.empty,.extraEmpty{color:#8299b5}
+.textbtn{color:#0284c7}
+/* Meaning-based colors: income/credit/profit green; expense/due/loss red */
+.credit,.incomeText,.creditText,.profitText,.positiveText,.received,.amountIncome,.text-success,.txicon.received{color:#15803d!important}
+.due,.expenseText,.debitText,.lossText,.dueText,.arrearsText,.amountExpense,.text-danger,.txicon.given{color:#dc2626!important}
+.balanceText,.infoText,.text-info{color:#0284c7!important}
