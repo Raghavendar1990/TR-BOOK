@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Wallet, Plus, TrendingUp, TrendingDown, AlertCircle, X } from 'lucide-react';
+import { Wallet, Plus, TrendingUp, TrendingDown, AlertCircle, X, Languages } from 'lucide-react';
 
 const money = value => Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function SalaryManagerPanel({ data = {}, onSave, lang = 'en' }) {
+export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLanguage }) {
   const te = lang === 'te';
   const t = (a, b) => te ? a : b;
   const [salary, setSalary] = useState('');
@@ -55,7 +55,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en' }) {
     setOtherAmount(''); setSourceName(''); setFormError('');
   }
   return <section className="extraPanel salaryManager">
-    <div className="extraHeading"><div><h2>{t('Personal Salary & Expense Manager','Personal Salary & Expense Manager')}</h2><p>{t('మీ వ్యక్తిగత ఆదాయం మరియు ఖర్చులు','Your personal income and expenses')}</p></div><Wallet size={25}/></div>
+    <div className="extraHeading"><div><h2>{t('Personal Salary & Expense Manager','Personal Salary & Expense Manager')}</h2><p>{t('మీ వ్యక్తిగత ఆదాయం మరియు ఖర్చులు','Your personal income and expenses')}</p></div><div className="salaryHeaderActions"><button type="button" className="extraMini" onClick={onToggleLanguage} aria-label={t('భాష మార్చండి','Change language')} title={t('భాష మార్చండి','Change language')}><Languages size={18}/>{lang === 'en' ? 'తెలుగు' : 'English'}</button><Wallet size={25}/></div></div>
     <div className="financeResult">
       <div><small>{t('మొత్తం ఆదాయం','Total income')}</small><b>₹{money(income)}</b></div>
       <div><small>{t('మొత్తం ఖర్చులు','Total expenses')}</small><b>₹{money(expenses)}</b></div>
