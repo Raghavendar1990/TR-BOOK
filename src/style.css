@@ -1115,3 +1115,9 @@ button:not(.dangerButton):not(.removeProof):not(.deleteTx):not(.profilePhotoPrev
 @media(max-width:480px){
   .sheet{border-radius:20px 20px 0 0!important}
 }
+
+/* Business totals: restore strong contrast on the light business screen */
+.businessTotals{display:flex;gap:12px;margin:18px 0 10px;padding:0 4px;background:transparent}
+.businessTotals>div{flex:1;min-width:0;background:linear-gradient(145deg,#ffffff 0%,#eef5ff 100%);border:1px solid #d9e5fa;border-radius:16px;padding:14px 13px;box-shadow:0 4px 14px #334e8a12}
+.businessTotals small{display:block!important;color:#53658a!important;font-size:13px!important;font-weight:700;line-height:1.4;opacity:1!important}
+.businessTotals b{display:block;color:#24345d!important;font-size:21px!important;font-weight:800;margin-top:8px!important;opacity:1!important}
