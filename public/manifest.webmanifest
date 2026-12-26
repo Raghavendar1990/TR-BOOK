@@ -1,6 +1,6 @@
 {
-  "name": "Personal Account",
-  "short_name": "Personal Account",
+  "name": "Personal Accountant",
+  "short_name": "Personal Accountant",
   "description": "వ్యక్తిగత ఖాతాలు, చిట్టి మరియు లెక్కల యాప్",
   "start_url": "./",
   "scope": "./",
