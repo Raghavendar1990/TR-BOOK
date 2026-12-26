@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Wallet, Plus, TrendingUp, TrendingDown, AlertCircle, X, Languages } from 'lucide-react';
+import { Wallet, Plus, TrendingUp, TrendingDown, AlertCircle, X, Languages, MoreVertical, Pencil, Trash2, RotateCcw } from 'lucide-react';
 
 const money = value => Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -21,6 +21,14 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
   const [repayable, setRepayable] = useState(true);
   const [popup, setPopup] = useState(false);
   const [formError, setFormError] = useState('');
+  const [menuId, setMenuId] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [editAmount, setEditAmount] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editNote, setEditNote] = useState('');
+  const [showRecycle, setShowRecycle] = useState(false);
+  const recycleBin = Array.isArray(data.recycleBin) ? data.recycleBin : [];
   const entries = Array.isArray(data.entries) ? data.entries : [];
   const balance = useMemo(() => entries.reduce((sum, item) => sum + (item.kind === 'expense' ? -Number(item.amount) : Number(item.amount)), 0), [entries]);
   const income = entries.filter(item => item.kind !== 'expense').reduce((sum, item) => sum + Number(item.amount), 0);
@@ -33,6 +41,21 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
 
   function save(nextEntries, extra = {}) {
     onSave({ ...data, ...extra, entries: nextEntries });
+  }
+  function beginEdit(item) { setEditing(item.id); setEditAmount(String(item.amount)); setEditDate(item.date || today()); setEditCategory(item.category || ''); setEditNote(item.note || ''); setMenuId(null); }
+  function saveEdit() {
+    const amount = Number(editAmount);
+    if (!Number.isFinite(amount) || amount <= 0) return setFormError(t('సరైన మొత్తం నమోదు చేయండి','Enter a valid amount'));
+    const next = entries.map(item => item.id === editing ? { ...item, amount, date: editDate, ...(item.kind === 'expense' ? { category: editCategory.trim(), note: editNote.trim() } : { note: editNote.trim() || item.note }) } : item);
+    save(next); setEditing(null); setFormError('');
+  }
+  function deleteEntry(item) {
+    if (!window.confirm(t('ఈ లావాదేవీని తొలగించాలా?','Delete this transaction?'))) return;
+    save(entries.filter(entry => entry.id !== item.id), { recycleBin: [{ ...item, deletedAt: new Date().toISOString() }, ...recycleBin] });
+    setMenuId(null);
+  }
+  function restoreEntry(item) {
+    save([item, ...entries], { recycleBin: recycleBin.filter(entry => entry.id !== item.id) });
   }
   function addSalary() {
     const amount = Number(salary);
@@ -75,8 +98,10 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
     <button type="button" className="extraPrimary" onClick={addExpense}><TrendingDown size={17}/>{t('ఖర్చు సేవ్ చేయి','Save expense')}</button>
     {balance <= 0 && <><div className="sectionTitle"><h3>{t('అదనపు డబ్బు జోడించండి','Add extra money')}</h3></div><div className="extraTabs"><button type="button" className={source==='loan'?'on':''} onClick={()=>setSource('loan')}>{t('Loan / అప్పు','Loan')}</button><button type="button" className={source==='help'?'on':''} onClick={()=>setSource('help')}>{t('Friend Help','Friend Help')}</button></div><label>{source==='loan'?t('అప్పు ఇచ్చిన వ్యక్తి పేరు','Lender name'):t('సహాయం చేసిన వ్యక్తి పేరు','Friend name')}</label><input className="extraField" value={sourceName} onChange={e=>setSourceName(e.target.value)}/><label>{t('మొత్తం','Amount')}</label><input className="extraField" type="number" min="1" value={otherAmount} onChange={e=>setOtherAmount(e.target.value)}/>{source==='help'&&<label className="biometricToggle"><input type="checkbox" checked={repayable} onChange={e=>setRepayable(e.target.checked)}/><span><b>{t('తిరిగి చెల్లించాలి','Repay this help')}</b></span></label>}<button type="button" className="extraPrimary" onClick={addOtherMoney}><Plus size={17}/>{t('డబ్బు జోడించు','Add money')}</button></>}
     {formError&&<div className="errorMsg"><AlertCircle size={16}/>{formError}</div>}
-    <div className="sectionTitle"><h3>{t('లావాదేవీల హిస్టరీ','Transaction history')} <span>{entries.length}</span></h3></div>
-    <div className="history">{entries.map(item=><div className="tx" key={item.id}><div className="txicon">{item.kind==='expense'?<TrendingDown/>:<TrendingUp/>}</div><div className="txdetail"><b>{item.kind==='salary'?t('జీతం','Salary'):item.kind==='expense'?(item.category||t('ఖర్చు','Expense')):item.kind==='loan'?t('అప్పు: ','Loan: ')+item.sourceName:t('సహాయం: ','Help: ')+item.sourceName}</b><small>{item.date}{item.note?' • '+item.note:''}</small></div><b className={item.kind==='expense'?'due':'credit'}>{item.kind==='expense'?'−':'+'}₹{money(item.amount)}</b></div>)}{!entries.length&&<div className="empty">{t('ఇంకా ఎంట్రీలు లేవు','No entries yet')}</div>}</div>
+    <div className="sectionTitle"><h3>{t('లావాదేవీల హిస్టరీ','Transaction history')} <span>{entries.length}</span></h3><button type="button" className="textbtn" onClick={()=>setShowRecycle(v=>!v)}>{t('Recycle Bin','Recycle Bin')} ({recycleBin.length})</button></div>
+    <div className="history">{entries.map(item=><div className="tx" key={item.id}><div className="txicon">{item.kind==='expense'?<TrendingDown/>:<TrendingUp/>}</div><div className="txdetail"><b>{item.kind==='salary'?t('జీతం','Salary'):item.kind==='expense'?(item.category||t('ఖర్చు','Expense')):item.kind==='loan'?t('అప్పు: ','Loan: ')+item.sourceName:t('సహాయం: ','Help: ') + item.sourceName}</b><small>{item.date}{item.note?' • '+item.note:''}</small></div><b className={item.kind==='expense'?'due':'credit'}>{item.kind==='expense'?'−':'+'}₹{money(item.amount)}</b><div className="txActions" style={{position:'relative'}}><button type="button" className="iconbtn" aria-label="Transaction options" onClick={()=>setMenuId(menuId===item.id?null:item.id)}><MoreVertical size={19}/></button>{menuId===item.id&&<div className="txMenu" style={{position:'absolute',right:0,top:'100%',zIndex:5,background:'white',border:'1px solid #dbe3ef',borderRadius:10,padding:6,minWidth:120,boxShadow:'0 6px 20px #10204022'}}><button type="button" className="textbtn" onClick={()=>beginEdit(item)}><Pencil size={15}/> {t('Edit','Edit')}</button><button type="button" className="textbtn" style={{color:'#dc2626'}} onClick={()=>deleteEntry(item)}><Trash2 size={15}/> {t('Delete','Delete')}</button></div>}</div></div>)}{!entries.length&&<div className="empty">{t('ఇంకా ఎంట్రీలు లేవు','No entries yet')}</div>}</div>
+    {editing!==null&&<div className="overlay" onClick={()=>setEditing(null)}><div className="salaryLowPopup" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()} style={{display:'grid',gap:10,padding:20}}><b>{t('లావాదేవీ మార్చండి','Edit transaction')}</b><label>{t('మొత్తం','Amount')}</label><input className="extraField" type="number" min="1" value={editAmount} onChange={e=>setEditAmount(e.target.value)}/><label>{t('తేదీ','Date')}</label><input className="extraField" type="date" value={editDate} onChange={e=>setEditDate(e.target.value)}/>{entries.find(x=>x.id===editing)?.kind==='expense'&&<><label>{t('కేటగిరీ','Category')}</label><input className="extraField" value={editCategory} onChange={e=>setEditCategory(e.target.value)}/></>}<label>{t('వివరాలు','Description')}</label><input className="extraField" value={editNote} onChange={e=>setEditNote(e.target.value)}/><div style={{display:'flex',gap:8}}><button type="button" className="extraPrimary" onClick={saveEdit}>{t('Save','Save')}</button><button type="button" className="extraMini" onClick={()=>setEditing(null)}>{t('Cancel','Cancel')}</button></div></div></div>}
+    {showRecycle&&<div className="history"><div className="sectionTitle"><h3>{t('Recycle Bin','Recycle Bin')}</h3></div>{recycleBin.map(item=><div className="tx" key={item.id}><div className="txdetail"><b>{item.kind==='salary'?t('జీతం','Salary'):item.category||t('ఖర్చు','Expense')}</b><small>{item.date} • ₹{money(item.amount)}</small></div><button type="button" className="textbtn" onClick={()=>restoreEntry(item)}><RotateCcw size={15}/> {t('Restore','Restore')}</button></div>)}{!recycleBin.length&&<div className="empty">{t('ఖాళీగా ఉంది','Empty')}</div>}</div>}
     {popup&&<div className="overlay" onClick={()=>setPopup(false)}><div role="alertdialog" aria-modal="true" className="salaryLowPopup" onClick={e=>e.stopPropagation()}><div><AlertCircle size={19}/><b>LOW BALANCE</b></div><p>{t('మీ బ్యాలెన్స్ తక్కువగా ఉంది!','Your balance is low!')}</p><small>Available Balance: ₹{money(balance)}</small><button type="button" onClick={()=>setPopup(false)} aria-label="Close"><X size={14}/></button></div></div>}
   </section>;
 }
