@@ -79,13 +79,13 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
     setOtherAmount(''); setSourceName(''); setFormError('');
   }
   return <section className="extraPanel salaryManager">
-    <div className="extraHeading"><div><h2>{t('Personal Salary & Expense Manager','Personal Salary & Expense Manager')}</h2><p>{t('మీ వ్యక్తిగత ఆదాయం మరియు ఖర్చులు','Your personal income and expenses')}</p></div><div className="salaryHeaderActions"><button type="button" className="extraMini" onClick={onToggleLanguage} aria-label={t('భాష మార్చండి','Change language')} title={t('భాష మార్చండి','Change language')}><Languages size={18}/>{lang === 'en' ? 'తెలుగు' : 'English'}</button><Wallet size={25}/></div></div>
+    <div className="extraHeading"><div><h2>{t('Personal Salary & Expense Manager','Personal Salary & Expense Manager')}</h2><p>{t('మీ వ్యక్తిగత ఆదాయం మరియు ఖర్చులు','Your personal income and expenses')}</p></div><div className="salaryHeaderActions"><button type="button" className="extraPrimary" onClick={()=>setShowSalaryForm(v=>!v)}><Plus size={17}/>{t('Add Salary','Add Salary')}</button><Wallet size={25}/></div></div>
     <div className="financeResult">
       <div><small>{t('మొత్తం ఆదాయం','Total income')}</small><b>₹{money(income)}</b></div>
       <div><small>{t('మొత్తం ఖర్చులు','Total expenses')}</small><b>₹{money(expenses)}</b></div>
       <div className="fullWidth"><small>{t('అందుబాటులో ఉన్న బ్యాలెన్స్','Available balance')}</small><b>₹{money(balance)}</b></div>
     </div>
-    <div className="sectionTitle"><h3>{t('జీతం జోడించండి','Add salary')}</h3><button type="button" className="extraPrimary" onClick={()=>setShowSalaryForm(v=>!v)}><Plus size={17}/>{t('Add Salary','Add Salary')}</button></div>
+    <div className="sectionTitle"><h3>{t('జీతం జోడించండి','Add salary')}</h3></div>
     {showSalaryForm&&<div className="salaryForm">
       <label>{t('జీతం మొత్తం','Salary amount')}</label><input className="extraField" type="number" min="1" inputMode="decimal" value={salary} onChange={e=>setSalary(e.target.value)} placeholder="₹ 0"/>
       <label>{t('జీతం వచ్చిన తేదీ','Salary date')}</label><input className="extraField" type="date" value={salaryDate} onChange={e=>setSalaryDate(e.target.value)}/>
