@@ -32,7 +32,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
   const [alertTime, setAlertTime] = useState(data.alertTime || '09:00');
   const [expense, setExpense] = useState('');
   const [category, setCategory] = useState('');
-  const [selectedCategories, setSelectedCategories] = useState([t('ఇతరాలు','Others')]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
   const [creditCardBank, setCreditCardBank] = useState('');
   const [note, setNote] = useState('');
   const [otherAmount, setOtherAmount] = useState('');
@@ -113,7 +113,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
     if (selectedCategories.includes(t('క్రెడిట్ కార్డ్ బిల్లులు','Credit Card Bills')) && !creditCardBank) return setFormError(t('బ్యాంక్ పేరు ఎంచుకోండి','Select the bank name'));
     const categoryNames = selectedCategories.map(value => value === t('క్రెడిట్ కార్డ్ బిల్లులు','Credit Card Bills') ? value + ' - ' + creditCardBank : value);
     save([{ id: Date.now(), kind: 'expense', amount, date: today(), category: categoryNames.join(', '), categories: categoryNames, note: note.trim() }, ...entries]);
-    setExpense(''); setNote(''); setSelectedCategories([t('ఇతరాలు','Others')]); setCategory(''); setCreditCardBank(''); setFormError('');
+    setExpense(''); setNote(''); setSelectedCategories([]); setCategory(''); setCreditCardBank(''); setFormError('');
   }
   function addOtherMoney() {
     const amount = Number(otherAmount);
