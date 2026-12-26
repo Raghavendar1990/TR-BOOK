@@ -12,6 +12,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
   const [showSalaryForm, setShowSalaryForm] = useState(false);
   const [showIncomeMenu, setShowIncomeMenu] = useState(false);
   const [showOtherIncomeForm, setShowOtherIncomeForm] = useState(false);
+  const [alertEnabled, setAlertEnabled] = useState(Boolean(data.alertEnabled));
   const [alertLimit, setAlertLimit] = useState(String(data.alertLimit ?? ''));
   const [alertDate, setAlertDate] = useState(data.alertDate || today());
   const [alertTime, setAlertTime] = useState(data.alertTime || '09:00');
@@ -39,7 +40,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
   const limit = Number(data.alertLimit || 0);
 
   useEffect(() => {
-    if (entries.length === 0 || limit <= 0) return;
+    if (!data.alertEnabled || entries.length === 0 || limit <= 0) return;
     if (balance > limit) {
       if (data.lowBalanceAlertShown) onSave({ ...data, lowBalanceAlertShown: false });
       return;
@@ -48,7 +49,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
       setPopup(true);
       onSave({ ...data, lowBalanceAlertShown: true });
     }
-  }, [balance, limit, entries.length, data.lowBalanceAlertShown]);
+  }, [balance, limit, entries.length, data.alertEnabled, data.lowBalanceAlertShown]);
 
   function save(nextEntries, extra = {}) {
     onSave({ ...data, ...extra, entries: nextEntries });
@@ -76,7 +77,7 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
     const amount = Number(salary);
     if (!Number.isFinite(amount) || amount <= 0) return setFormError(t('సరైన జీతం నమోదు చేయండి','Enter a valid salary amount'));
     const item = { id: Date.now(), kind: 'salary', amount, date: salaryDate, note: t('నెలవారీ జీతం','Monthly salary') };
-    save([item, ...entries], { alertLimit: Number(alertLimit || 0), alertDate, alertTime });
+    save([item, ...entries], { alertEnabled, alertLimit: Number(alertLimit || 0), alertDate, alertTime, lowBalanceAlertShown: false });
     setSalary('');
     setFormError('');
   }
@@ -103,9 +104,10 @@ export function SalaryManagerPanel({ data = {}, onSave, lang = 'en', onToggleLan
     {showSalaryForm&&<div className="salaryForm">
       <label>{t('జీతం మొత్తం','Salary amount')}</label><input className="extraField" type="number" min="1" inputMode="decimal" value={salary} onChange={e=>setSalary(e.target.value)} placeholder="₹ 0"/>
       <label>{t('జీతం వచ్చిన తేదీ','Salary date')}</label><input className="extraField" type="date" value={salaryDate} onChange={e=>setSalaryDate(e.target.value)}/>
-      <label>{t('Low Balance Alert Limit','Low Balance Alert Limit')}</label><input className="extraField" type="number" min="0" value={alertLimit} onChange={e=>setAlertLimit(e.target.value)} placeholder={t('ఉదా: 5000','e.g. 5000')}/>
+      <label className="biometricToggle"><input type="checkbox" checked={alertEnabled} onChange={e=>setAlertEnabled(e.target.checked)}/><span><b>{t('Low Balance Alert (Optional)','Low Balance Alert (Optional)')}</b></span></label>
+      {alertEnabled&&<><label>{t('Low Balance Alert Limit','Low Balance Alert Limit')}</label><input className="extraField" type="number" min="0" value={alertLimit} onChange={e=>setAlertLimit(e.target.value)} placeholder={t('ఉదా: 5000','e.g. 5000')}/>
       <label>{t('అలర్ట్ తేదీ','Alert date')}</label><input className="extraField" type="date" value={alertDate} onChange={e=>setAlertDate(e.target.value)}/>
-      <label>{t('అలర్ట్ సమయం','Alert time')}</label><input className="extraField" type="time" value={alertTime} onChange={e=>setAlertTime(e.target.value)}/>
+      <label>{t('అలర్ట్ సమయం','Alert time')}</label><input className="extraField" type="time" value={alertTime} onChange={e=>setAlertTime(e.target.value)}/></>}
       <button type="button" className="extraPrimary" onClick={addSalary}>{t('జీతం సేవ్ చేయి','Save salary')}</button>
     </div>}
     <div className="sectionTitle"><h3>{t('ఖర్చు జోడించండి','Add expense')}</h3></div>
