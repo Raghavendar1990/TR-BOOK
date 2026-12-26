@@ -13,14 +13,14 @@ describe('TR ACCOUNTANT product identity and Drive key handling', () => {
     const android = read('../.github/workflows/android.yml');
     const portrait = read('../public/tr-book-portrait.svg');
 
-    expect(manifest.name).toBe('TR ACCOUNTANT');
-    expect(manifest.short_name).toBe('TR ACCOUNTANT');
+    expect(manifest.name).toBe('TR Personal Account');
+    expect(manifest.short_name).toBe('TR Personal Account');
     expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.svg' && icon.type === 'image/svg+xml')).toBe(true);
-    expect(html).toContain('<title>TR ACCOUNTANT</title>');
+    expect(html).toContain('<title>TR Personal Account</title>');
     expect(html).toContain('tr-accountant-icon.svg');
     expect(app).toContain("import.meta.env.BASE_URL+'tr-book-portrait.svg'");
     expect(app).toContain('tr-book-portrait.svg');
-    expect(android).toContain("app.set(ns + 'label', 'TR ACCOUNTANT')");
+    expect(android).toContain("app.set(ns + 'label', 'TR Personal Account')");
     expect(android).toContain('imagemagick');
     expect(android).toContain('convert public/tr-accountant-icon.jpg -auto-orient -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png');
     expect(android).toContain('identify -format');
