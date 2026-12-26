@@ -936,7 +936,7 @@ export default function App() {
       const extraEncrypted = localStorage.getItem(ENCRYPTED_EXTRA_KEY);
       if (extraEncrypted) { try { const decoded = await decryptValue(key, extraEncrypted); const cleaned = normalizeExtras(decoded); setExtras(cleaned); await encryptData(key, cleaned).then(value => localStorage.setItem(ENCRYPTED_EXTRA_KEY, value)); } catch { setExtras(defaultExtras); } } else setExtras(defaultExtras);
       setPeople(restored); setSessionKey(key); setLocked(false); setPinInput('');
-    } catch { setPinError(text('PIN తప్పు. మళ్లీ ప్రయత్నించండి','Incorrect PIN. Try again')); }
+    } catch { setPinInput(''); setPinError(text('PIN తప్పు. మళ్లీ ప్రయత్నించండి','Incorrect PIN. Try again')); }
   }
 
   async function unlockWithBiometric() {
