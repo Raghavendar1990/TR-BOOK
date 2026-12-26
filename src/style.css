@@ -1226,3 +1226,9 @@ body{background:#dceeff!important}
 .app{background:#e3f1ff!important;color:#183b63}
 .app main,.app .content,.app .page{background:transparent!important}
 .app .top,.app .bottom{background:#ffffff}
+
+
+/* Compact income and expense summary cards in Salary Manager. */
+.salaryManager .financeResult>div:not(.fullWidth){padding:7px 9px;border-radius:10px}
+.salaryManager .financeResult>div:not(.fullWidth) small{font-size:10px;line-height:1.2}
+.salaryManager .financeResult>div:not(.fullWidth) b{font-size:15px;margin:3px 0 0;line-height:1.2}
