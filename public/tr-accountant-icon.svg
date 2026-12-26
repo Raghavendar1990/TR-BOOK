@@ -1,10 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="TR Personal Account">
-  <title>TR Personal Account</title>
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#09162f"/><stop offset="1" stop-color="#142b52"/></linearGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-  <rect width="512" height="512" rx="104" fill="url(#bg)"/>
-  <rect x="54" y="54" width="404" height="404" rx="76" fill="none" stroke="#456184" stroke-width="3"/>
-  <rect x="105" y="82" width="302" height="280" rx="54" fill="#0c1d3b" stroke="url(#accent)" stroke-width="9"/>
-  <text x="256" y="275" fill="url(#accent)" font-family="Arial, sans-serif" font-size="150" font-weight="800" text-anchor="middle" letter-spacing="-8">TR</text>
-  <path d="M151 310h210" stroke="#dbeafe" stroke-width="8" stroke-linecap="round"/>
-  <text x="256" y="414" fill="#ffffff" font-family="Arial, sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing=".5">PERSONAL ACCOUNT</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="TR Personal Accountant">
+<title>TR Personal Accountant</title>
+<defs>
+ <radialGradient id="bg" cx="32%" cy="22%" r="95%"><stop offset="0" stop-color="#075cff"/><stop offset=".48" stop-color="#071d91"/><stop offset="1" stop-color="#02083f"/></radialGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00f7ff"/><stop offset=".55" stop-color="#087cff"/><stop offset="1" stop-color="#00eaff"/></linearGradient>
+ <linearGradient id="letters" x1=".15" y1="0" x2=".75" y2="1"><stop stop-color="#00f6ff"/><stop offset=".48" stop-color="#087cff"/><stop offset=".78" stop-color="#d000ff"/><stop offset="1" stop-color="#ff19ce"/></linearGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="5" y="5" width="502" height="502" rx="104" fill="url(#bg)" stroke="url(#edge)" stroke-width="8" filter="url(#glow)"/>
+<path d="M212 174 Q354 75 457 188 Q475 210 444 264" fill="none" stroke="url(#edge)" stroke-width="9" stroke-linecap="round"/>
+<path d="M62 348 Q45 395 128 416" fill="none" stroke="url(#edge)" stroke-width="9" stroke-linecap="round"/>
+<text x="256" y="352" text-anchor="middle" font-family="Arial,sans-serif" font-size="226" font-weight="900" font-style="italic" letter-spacing="-19" fill="url(#letters)" stroke="#fff" stroke-width="5" paint-order="stroke fill" filter="url(#glow)">TR</text>
+<path d="M135 390 H185 M327 390 H377" stroke="#00f4ff" stroke-width="6" stroke-linecap="round"/>
+<text x="256" y="407" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="800" font-style="italic" fill="#fff" letter-spacing=".3">PERSONAL ACCOUNTANT</text>
+<path d="M146 438 Q256 411 366 438" fill="none" stroke="url(#edge)" stroke-width="5"/>
 </svg>
