@@ -207,7 +207,7 @@ if not email_label:
     raise SystemExit("ProfileTools patch failed: Email field label not found")
 change_button = '<button type="button" className="profileEmailChangeButton" onClick={()=>window.dispatchEvent(new Event("tr-profile-email-change"))}>Change</button>'
 if "profileEmailChangeButton" not in s:
-    email_input = re.search(r"<input\\b(?=[^>]*(?:type=[\\\"']email[\\\"']|autoComplete=[\\\"']email[\\\"']))[^>]*/?>", s[email_label.end():], re.I)
+    email_input = re.search(r"<input[^>]*>", s[email_label.end():], re.I)
     if not email_input:
         raise SystemExit("ProfileTools patch failed: Email input not found after label")
     insert_at = email_label.end() + email_input.end()
