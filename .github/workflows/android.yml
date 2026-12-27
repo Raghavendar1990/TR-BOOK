@@ -161,6 +161,59 @@ jobs:
           retention-days: 1
       - name: Sync Capacitor Android
         run: npx cap sync android
+      - name: Configure native Google Sign-In activity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if len(candidates) != 1:
+              raise SystemExit(f"Expected one generated MainActivity.java, found {len(candidates)}")
+          path = candidates[0]
+          source = path.read_text()
+          package_match = re.search(r"^package\\s+([\\w.]+);", source, re.M)
+          if not package_match:
+              raise SystemExit("Could not determine MainActivity package")
+          package = package_match.group(1)
+          path.write_text(f"""package {package};
+
+          import android.content.Intent;
+          import android.util.Log;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginHandle;
+          import ee.forgr.capacitor.social.login.GoogleProvider;
+          import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
+          import ee.forgr.capacitor.social.login.SocialLoginPlugin;
+
+          public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {{
+              @Override
+              public void onActivityResult(int requestCode, int resultCode, Intent data) {{
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode >= GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MIN &&
+                      requestCode < GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MAX) {{
+                      PluginHandle handle = getBridge().getPlugin("SocialLogin");
+                      if (handle == null) {{
+                          Log.i("Google Activity Result", "SocialLogin plugin handle is null");
+                          return;
+                      }}
+                      Plugin plugin = handle.getInstance();
+                      if (!(plugin instanceof SocialLoginPlugin)) {{
+                          Log.i("Google Activity Result", "SocialLogin plugin instance has unexpected type");
+                          return;
+                      }}
+                      ((SocialLoginPlugin) plugin).handleGoogleLoginIntent(requestCode, data);
+                  }}
+              }}
+
+              @Override
+              public void IHaveModifiedTheMainActivityForTheUseWithSocialLoginPlugin() {{}}
+          }}
+          """)
+          print(f"Configured native Google Sign-In in {path}")
+          PY
+      - name: Record Android signing fingerprints
+        run: cd android && ./gradlew signingReport
       - name: Assemble APK
         run: cd android && ./gradlew assembleDebug
       - name: Verify APK signature and size
