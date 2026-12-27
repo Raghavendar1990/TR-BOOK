@@ -110,7 +110,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       const key = await getOrCreateDriveEncryptionKey(accessToken);
       setEncryptionKey(key);
       await listBackups(accessToken);
-      setStatus(t('Google Drive అనుమతి విజయవంతంగా పొందబడింది','Google Drive connected with your permission'));
+      setStatus('');
     } catch (error) {
       setToken('');
       setStatus(error.message || t('Google Drive కనెక్షన్ విఫలమైంది','Could not connect to Google Drive'));
