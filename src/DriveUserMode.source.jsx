@@ -227,11 +227,6 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
         </select>
       </>
     )}
-    <label>{t('Drive బ్యాకప్‌లు','Drive backups')}</label>
-    <select className="field" value={selectedId} onChange={event => setSelectedId(event.target.value)} disabled={!token || busy}>
-      <option value="">{t('బ్యాకప్ ఎంచుకోండి','Select a backup')}</option>
-      {backups.map(file => <option key={file.id} value={file.id}>{file.name} • {file.modifiedTime ? new Date(file.modifiedTime).toLocaleString() : ''}</option>)}
-    </select>
     {busy && <p className="lockNote">{t('దయచేసి వేచి ఉండండి…','Please wait…')}</p>}
     {status && <p className="lockNote" role="status">{status}</p>}
   </section>;
