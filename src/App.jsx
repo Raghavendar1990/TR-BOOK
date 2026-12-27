@@ -6,6 +6,7 @@ import {
   Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, BookOpen, AlertCircle, Fingerprint
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { BiometricAuth, AndroidBiometryStrength } from '@aparajita/capacitor-biometric-auth';
@@ -28,6 +29,7 @@ const LEGACY_KEY = 'trbook-data';
 const EXTRA_KEY = 'trbook-extra-data';
 const CHITTI_PLAN2_KEY = 'tr-accountant-chitti-plan2-v1';
 let googleLoginLoader;
+let nativeGoogleLoginInitialized = false;
 function loadGoogleLogin() {
   if (window.google?.accounts?.oauth2) return Promise.resolve(window.google);
   if (!googleLoginLoader) googleLoginLoader = new Promise((resolve, reject) => {
@@ -306,17 +308,36 @@ export default function App() {
     }
     setGmailBusy(true); setGmailStatus('');
     try {
-      const google = await loadGoogleLogin();
-      const accessToken = await new Promise((resolve, reject) => {
-        const client = google.accounts.oauth2.initTokenClient({
-          client_id: clientId, scope: 'openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata',
-          callback: response => response.error || !response.access_token
-            ? reject(new Error(response.error_description || response.error || 'Google Login failed'))
-            : resolve(response.access_token),
-          error_callback: error => reject(new Error(error?.message || 'Google Login failed'))
+      let accessToken = '';
+      if (native) {
+        if (!nativeGoogleLoginInitialized) {
+          await SocialLogin.initialize({ google: { webClientId: clientId, mode: 'online' } });
+          nativeGoogleLoginInitialized = true;
+        }
+        const login = await SocialLogin.login({
+          provider: 'google',
+          options: {
+            scopes: [
+              'https://www.googleapis.com/auth/drive.file',
+              'https://www.googleapis.com/auth/drive.appdata'
+            ]
+          }
         });
-        client.requestAccessToken({ prompt: allowEmailChange ? 'select_account consent' : 'select_account' });
-      });
+        accessToken = login?.result?.accessToken || '';
+        if (!accessToken) throw new Error('Google Sign-In completed without a Drive access token. Check the Android OAuth SHA-1 and requested Drive permissions.');
+      } else {
+        const google = await loadGoogleLogin();
+        accessToken = await new Promise((resolve, reject) => {
+          const client = google.accounts.oauth2.initTokenClient({
+            client_id: clientId, scope: 'openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata',
+            callback: response => response.error || !response.access_token
+              ? reject(new Error(response.error_description || response.error || 'Google Login failed'))
+              : resolve(response.access_token),
+            error_callback: error => reject(new Error(error?.message || 'Google Login failed'))
+          });
+          client.requestAccessToken({ prompt: allowEmailChange ? 'select_account consent' : 'select_account' });
+        });
+      }
       setGoogleAccessToken(accessToken);
       const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } });
       if (!response.ok) throw new Error('Could not read Google account details');
