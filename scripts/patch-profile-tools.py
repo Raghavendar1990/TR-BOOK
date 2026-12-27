@@ -199,4 +199,21 @@ s = s.replace('type="number" value={emi.r}', 'type="number" min="0" value={emi.r
 s = s.replace('type="number" value={emi.m}', 'type="number" min="0" step="1" max="600" value={emi.m}')
 s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0))}', '₹{money(emiResult.totalPayment)}')
 s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0)-Math.max(0,Number(emi.p)||0))}', '₹{money(emiResult.totalInterest)}')
+
+# Add a verified Google-account change action beside the existing Email field.
+if "onChangeEmail" not in s:
+    import re
+    signature = re.search(r"(function\\s+ProfilePanel\\s*\\(\\s*\\{)([^}]*)(\\}\\s*\\))", s)
+    if not signature:
+        signature = re.search(r"(const\\s+ProfilePanel\\s*=\\s*\\(\\s*\\{)([^}]*)(\\}\\s*\\)\\s*=>)", s)
+    if not signature:
+        raise SystemExit("ProfileTools patch failed: ProfilePanel signature not found")
+    args = signature.group(2).strip()
+    s = s[:signature.start()] + signature.group(1) + args + (", " if args and not args.endswith(",") else " ") + "onChangeEmail" + signature.group(3) + s[signature.end():]
+email_label = re.search(r"(<label[^>]*>(?:(?!</label>).)*(?:Email|ఇమెయిల్|ఈమెయిల్)(?:(?!</label>).)*</label>)", s, re.I)
+if not email_label:
+    raise SystemExit("ProfileTools patch failed: Email field label not found")
+change_button = '<button type="button" className="profileEmailChangeButton" onClick={onChangeEmail}>Change</button>'
+if "profileEmailChangeButton" not in s:
+    s = s[:email_label.end()] + change_button + s[email_label.end():]
 p.write_text(s, encoding='utf-8')
