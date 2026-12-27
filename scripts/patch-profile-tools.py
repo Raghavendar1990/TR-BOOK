@@ -200,16 +200,12 @@ s = s.replace('type="number" value={emi.m}', 'type="number" min="0" step="1" max
 s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0))}', '₹{money(emiResult.totalPayment)}')
 s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0)-Math.max(0,Number(emi.p)||0))}', '₹{money(emiResult.totalInterest)}')
 
-# Add a Change action beside the Email field; App.jsx handles the shared Google sign-in event.
-import re
-email_label = re.search(r"(<label[^>]*>(?:(?!</label>).)*(?:Email|ఇమెయిల్|ఈమెయిల్)(?:(?!</label>).)*</label>)", s, re.I)
-if not email_label:
-    raise SystemExit("ProfileTools patch failed: Email field label not found")
+# Add the Change action after the complete Email input. Match its stable placeholder,
+# not the whole JSX tag: the arrow in onChange (=>) contains a '>' character.
 change_button = '<button type="button" className="profileEmailChangeButton" onClick={()=>window.dispatchEvent(new Event("tr-profile-email-change"))}>Change</button>'
+email_placeholder = 'placeholder="name@example.com"/>'
 if "profileEmailChangeButton" not in s:
-    email_input = re.search(r"<input[^>]*type=[^>]*email[^>]*/?>", s[email_label.end():], re.I)
-    if not email_input:
-        raise SystemExit("ProfileTools patch failed: Email input not found after label")
-    insert_at = email_label.end() + email_input.end()
-    s = s[:insert_at] + change_button + s[insert_at:]
+    if email_placeholder not in s:
+        raise SystemExit("ProfileTools patch failed: Email input placeholder not found")
+    s = s.replace(email_placeholder, email_placeholder + change_button, 1)
 p.write_text(s, encoding='utf-8')
