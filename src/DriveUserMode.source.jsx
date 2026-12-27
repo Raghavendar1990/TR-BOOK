@@ -48,7 +48,7 @@ async function driveRequest(url, token, options = {}) {
   return response;
 }
 
-export function DriveBackupPanel({ backupData, onRestore, clientId = '', expectedEmail = '', lang = 'te' }) {
+export function DriveBackupPanel({ backupData, onRestore, clientId = '', expectedEmail = '', sharedAccessToken = '', onGoogleLogin, lang = 'te' }) {
   const te = lang === 'te';
   const t = (teText, enText) => te ? teText : enText;
   const [token, setToken] = useState('');
@@ -86,35 +86,16 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   }
 
   async function connectDrive() {
-    if (!expectedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(expectedEmail)) {
-      setStatus(t('ముందుగా ఇదే Gmail ఖాతాతో Login చేయండి','Sign in to your Gmail account first'));
-      return;
-    }
-    if (!clientId) {
-      setStatus(t('Google OAuth Client ID సెటప్ కాలేదు. GitHub Actions Variablesలో VITE_GOOGLE_CLIENT_ID జోడించాలి.',
-        'Google OAuth Client ID is not configured. Add VITE_GOOGLE_CLIENT_ID to GitHub Actions Variables.'));
+    if (!expectedEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(expectedEmail)) {
+      setStatus(t('ముందుగా Profileలో Gmail ID నమోదు చేయండి','Add a Gmail address in Profile first'));
       return;
     }
     setBusy(true);
     setStatus('');
     try {
-      const google = await loadGoogleIdentity();
-      const accessToken = await new Promise((resolve, reject) => {
-        const client = google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: 'openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata',
-          include_granted_scopes: true,
-          callback: response => {
-            if (response.error || !response.access_token) {
-              reject(new Error(response.error_description || response.error || 'Google Drive authorization was not granted'));
-              return;
-            }
-            resolve(response.access_token);
-          },
-          error_callback: error => reject(new Error(error?.message || 'Google Drive authorization failed'))
-        });
-        client.requestAccessToken({ prompt: 'consent' });
-      });
+      // Use the same Google OAuth session as the header and Profile controls.
+      const accessToken = sharedAccessToken || await onGoogleLogin?.();
+      if (!accessToken) throw new Error(t('Google Login పూర్తి కాలేదు','Google sign-in did not complete'));
       const identityResponse = await driveRequest('https://www.googleapis.com/oauth2/v3/userinfo', accessToken);
       const identity = await identityResponse.json();
       if (!identity.email || !identity.email_verified || identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()) {
