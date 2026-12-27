@@ -27,6 +27,19 @@ const ENCRYPTED_KEY = 'trbook-secure-ledger';
 const LEGACY_KEY = 'trbook-data';
 const EXTRA_KEY = 'trbook-extra-data';
 const CHITTI_PLAN2_KEY = 'tr-accountant-chitti-plan2-v1';
+let googleLoginLoader;
+function loadGoogleLogin() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve(window.google);
+  if (!googleLoginLoader) googleLoginLoader = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = () => window.google?.accounts?.oauth2 ? resolve(window.google) : reject(new Error('Google Login unavailable'));
+    script.onerror = () => reject(new Error('Google Login could not load'));
+    document.head.appendChild(script);
+  }).catch(error => { googleLoginLoader = null; throw error; });
+  return googleLoginLoader;
+}
 try { localStorage.removeItem('tr-accountant-chitti-version'); } catch {}
 const extrasForBackup = value => { let chittiPlan2 = []; try { chittiPlan2 = JSON.parse(localStorage.getItem(CHITTI_PLAN2_KEY) || '[]'); if (!Array.isArray(chittiPlan2)) chittiPlan2 = []; } catch {} const clean = { ...(value || {}), chittiPlan2 }; delete clean.chitties; return clean; };
 const ENCRYPTED_EXTRA_KEY = 'trbook-secure-extra';
@@ -273,10 +286,50 @@ export default function App() {
 
   // Lock is required only on a cold launch/restart; minimizing or switching apps keeps the session open.
 
+  async function connectGmail() {
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+    const expectedEmail = (extras.profile?.email || '').trim().toLowerCase();
+    if (!clientId) {
+      setGmailStatus(text('Google OAuth Client ID సెటప్ కాలేదు. GitHub Actions Variablesలో VITE_GOOGLE_CLIENT_ID జోడించాలి.','Google OAuth Client ID is not configured. Add VITE_GOOGLE_CLIENT_ID to GitHub Actions Variables.'));
+      setGmailInfoOpen(true); return;
+    }
+    if (!expectedEmail) {
+      setGmailStatus(text('ముందుగా Profileలో Gmail ID నమోదు చేయండి','Add your Gmail ID in Profile first'));
+      setGmailInfoOpen(true); return;
+    }
+    setGmailBusy(true); setGmailStatus('');
+    try {
+      const google = await loadGoogleLogin();
+      const accessToken = await new Promise((resolve, reject) => {
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: clientId, scope: 'openid email',
+          callback: response => response.error || !response.access_token
+            ? reject(new Error(response.error_description || response.error || 'Google Login failed'))
+            : resolve(response.access_token),
+          error_callback: error => reject(new Error(error?.message || 'Google Login failed'))
+        });
+        client.requestAccessToken({ prompt: 'select_account' });
+      });
+      const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } });
+      if (!response.ok) throw new Error('Could not read Google account details');
+      const identity = await response.json();
+      const accountEmail = (identity.email || '').trim().toLowerCase();
+      if (!identity.email_verified || !accountEmail) throw new Error('Use a verified Google account');
+      if (accountEmail !== expectedEmail) throw new Error(text('Profileలో ఉన్న Gmail IDతోనే Login చేయండి','Sign in with the same Gmail address saved in your Profile'));
+      const updatedProfile = { ...extras.profile, gmailConnected: true, gmailAccountEmail: accountEmail, gmailPhoto: identity.picture || '' };
+      const saved = await saveExtras({ ...extras, profile: updatedProfile });
+      if (!saved) throw new Error('Could not save Gmail login status');
+      setGmailStatus(text('Gmail Login విజయవంతమైంది','Gmail login successful'));
+    } catch (error) {
+      const message = error?.message || text('Gmail Login విఫలమైంది','Gmail login failed');
+      setGmailStatus(message); setNotice(message);
+    } finally { setGmailBusy(false); setGmailInfoOpen(true); }
+  }
+
   async function signOutGmail() {
     try {
       setGmailBusy(true);
-      const updatedProfile = { ...extras.profile, gmailConnected: false, gmailPhoto: '' };
+      const updatedProfile = { ...extras.profile, gmailConnected: false, gmailAccountEmail: '', gmailPhoto: '' };
       const saved = await saveExtras({ ...extras, profile: updatedProfile });
       if (!saved) throw new Error('Could not update Gmail sign-in status');
       setGmailStatus(text('Gmail నుంచి Logout అయ్యారు','Signed out from Gmail in this app'));
@@ -980,7 +1033,7 @@ export default function App() {
   if (locked) return <div className="lockPage"><div className="lockCard"><img className="lockLogoImg" src={import.meta.env.BASE_URL + 'tr-accountant-icon.jpg'} alt="Personal Accountant"/><h1>Personal Accountant</h1><p>{text('మీ ఖాతాలను చూడడానికి unlock చేయండి','Unlock to view your ledger')}</p><form onSubmit={e=>{e.preventDefault();unlockWithPin();}}><label>{text('PIN','PIN')}</label><input autoFocus inputMode="numeric" type="password" maxLength={8} value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\D/g,''))} placeholder="••••"/><button className="primary" type="submit"><LockKeyhole size={18}/>{text('PIN ద్వారా Unlock','Unlock with PIN')}</button></form>{lockConfig?.biometric&&native&&<button className="primary unlockBio" onClick={unlockWithBiometric}><Fingerprint size={18}/>{text('Fingerprint ద్వారా Unlock','Unlock with fingerprint')}</button>}{pinError&&<div className="errorMsg"><AlertCircle size={16}/>{pinError}</div>}<small className="lockNote">{text('ఈ డివైస్‌లో మీ లావాదేవీలు encrypt చేసి సేవ్ చేయబడతాయి','Your ledger is stored encrypted on this device')}</small></div></div>;
 
   return <div className="app">
-    <header className="top"><button type="button" className="iconbtn menuTrigger" onClick={()=>setMenuOpen(true)} aria-label="Open navigation menu" title="Menu"><Menu size={23}/></button><div className="topActions"><div className="headerGmailWrap" style={{position:"relative"}}><button type="button" className="iconbtn headerGmailButton" onClick={()=>setGmailInfoOpen(value=>!value)} title={extras.profile?.gmailConnected ? (extras.profile?.email || "Google account") : text("లాగిన్ చేయండి","Login")} aria-label={extras.profile?.gmailConnected ? (extras.profile?.email || "Google account") : text("లాగిన్ చేయండి","Login")} style={{display:"flex",alignItems:"center",gap:7,padding:"0 9px",width:"auto",maxWidth:190,whiteSpace:"nowrap"}}><svg className="headerGoogleG" width="22" height="22" viewBox="0 0 48 48" role="img" aria-label="Google"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.6 16.1 44 24 44z"/><path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18z"/><path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16.1 4 9.2 8.4 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg><span style={{fontSize:12,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",maxWidth:145}}>{extras.profile?.gmailConnected ? (extras.profile?.email || text("Gmail కనెక్ట్ అయింది","Gmail connected")) : text("లాగిన్","Login")}</span></button>{gmailInfoOpen&&<div className="profileOptionsMenu" style={{position:"absolute",right:0,top:"calc(100% + 8px)",zIndex:50,minWidth:190,padding:"10px 12px",whiteSpace:"nowrap"}}><small>{extras.profile?.gmailConnected ? (extras.profile?.email||text('Gmail కనెక్ట్ అయింది','Gmail connected')) : text('Gmail కనెక్ట్ కాలేదు','Gmail not connected')}</small></div>}</div><button type="button" className="iconbtn" onClick={()=>setLang(current=>current==='en'?secondaryLanguage:'en')} title="Language" aria-label="Language"><Languages size={19}/></button></div></header>
+    <header className="top"><button type="button" className="iconbtn menuTrigger" onClick={()=>setMenuOpen(true)} aria-label="Open navigation menu" title="Menu"><Menu size={23}/></button><div className="topActions"><div className="headerGmailWrap" style={{position:"relative"}}><button type="button" className="iconbtn headerGmailButton" onClick={()=>extras.profile?.gmailConnected ? setGmailInfoOpen(value=>!value) : connectGmail()} disabled={gmailBusy} title={extras.profile?.gmailConnected ? (extras.profile?.gmailAccountEmail || extras.profile?.email || "Google account") : text("లాగిన్ చేయండి","Login")} aria-label={extras.profile?.gmailConnected ? (extras.profile?.gmailAccountEmail || extras.profile?.email || "Google account") : text("లాగిన్ చేయండి","Login")} style={{display:"flex",alignItems:"center",gap:7,padding:"0 9px",width:"auto",maxWidth:190,whiteSpace:"nowrap"}}><svg className="headerGoogleG" width="22" height="22" viewBox="0 0 48 48" role="img" aria-label="Google"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.6 16.1 44 24 44z"/><path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18z"/><path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16.1 4 9.2 8.4 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg><span style={{fontSize:12,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",maxWidth:145}}>{extras.profile?.gmailConnected ? (extras.profile?.gmailAccountEmail || extras.profile?.email || text("Gmail కనెక్ట్ అయింది","Gmail connected")) : text("లాగిన్","Login")}</span></button>{gmailInfoOpen&&<div className="profileOptionsMenu" style={{position:"absolute",right:0,top:"calc(100% + 8px)",zIndex:50,minWidth:190,padding:"10px 12px",whiteSpace:"nowrap"}}><small>{extras.profile?.gmailConnected ? (extras.profile?.gmailAccountEmail || extras.profile?.email || text('Gmail కనెక్ట్ అయింది','Gmail connected')) : (gmailStatus || text('Gmail కనెక్ట్ కాలేదు','Gmail not connected'))}</small></div>}</div><button type="button" className="iconbtn" onClick={()=>setLang(current=>current==='en'?secondaryLanguage:'en')} title="Language" aria-label="Language"><Languages size={19}/></button></div></header>
     {tab==='business'&&<BusinessPanel data={extras.business||{}} lang={lang} onSave={business=>saveExtras({...extras,business})}/>}
     {tab==='salary'&&<SalaryManagerPanel data={extras.personalSalary||{}} lang={lang} onToggleLanguage={()=>setLang(current=>current==='en'?secondaryLanguage:'en')} onSave={personalSalary=>saveExtras({...extras,personalSalary})}/>}{tab==='home'&&<>
       <section className="hero"><div className="heroTop"><span>{text('మొత్తం బాకీ','Total outstanding')}</span><Wallet size={20}/></div><h1>₹{formatMoney(people.reduce((sum,p)=>sum+Math.max(balance(p),0),0))}</h1><div className="heroStats"><div><small>{text('మొత్తం ఇచ్చినవి','Gross given')}</small><b>₹{formatMoney(totals.given)}</b></div><div><small>{text('మొత్తం తిరిగి వచ్చినవి','Gross received')}</small><b>₹{formatMoney(totals.received)}</b></div></div></section>
