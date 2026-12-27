@@ -160,6 +160,12 @@ export default function App() {
   const [googleAccessToken, setGoogleAccessToken] = useState('');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   useEffect(()=>{
+    const changeEmail=()=>connectGmail(true);
+    window.addEventListener('tr-profile-email-change',changeEmail);
+    return ()=>window.removeEventListener('tr-profile-email-change',changeEmail);
+  },[extras.profile?.email]);
+
+  useEffect(()=>{
     if(!profileMenuOpen) return;
     const closeProfileMenu=e=>{
       if(!e.target.closest?.('.profileTitleActions')) setProfileMenuOpen(false);
