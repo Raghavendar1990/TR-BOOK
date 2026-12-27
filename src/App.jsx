@@ -323,7 +323,7 @@ export default function App() {
     } catch (error) {
       const message = error?.message || text('Gmail Login విఫలమైంది','Gmail login failed');
       setGmailStatus(message); setNotice(message);
-    } finally { setGmailBusy(false); setGmailInfoOpen(true); }
+    } finally { setGmailBusy(false); if (!allowEmailChange) setGmailInfoOpen(true); }
   }
 
   async function signOutGmail() {
