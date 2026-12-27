@@ -1474,3 +1474,9 @@ body{background:#dceeff!important}
 
 .profileEmailChangeButton{display:inline-flex;align-items:center;justify-content:center;margin-left:10px;padding:4px 12px;min-height:28px;border:1px solid #b9d5f4;border-radius:8px;background:#e5f1ff;color:#1763a4;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}
 .profileEmailChangeButton:active{background:#d7eaff}
+
+.profileEditMode input[type="email"],.profileEditMode input[autocomplete="email"]{display:inline-block!important;width:calc(100% - 86px)!important;vertical-align:middle;margin-right:6px}
+.profileEmailChangeButton{margin-left:0!important;vertical-align:middle;min-height:38px;padding:6px 10px;font-size:13px}
+.driveBackupEmailLine{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 8px;border:1px solid #c5dcf5;border-radius:10px;background:#e5f1ff;color:#1763a4;font-size:13px;font-weight:700}
+.driveBackupEmailLine span{min-width:0;flex:1;overflow-wrap:anywhere}
+.driveBackupEmailLine button{flex:0 0 auto;border:1px solid #b9d5f4;border-radius:8px;background:#f3f8ff;color:#1763a4;padding:5px 10px;font:inherit;font-weight:700}
