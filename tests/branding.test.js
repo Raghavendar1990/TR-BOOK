@@ -18,8 +18,9 @@ describe('Personal Accountant product identity and Drive key handling', () => {
     expect(manifest.icons.some(icon => icon.src === 'tr-accountant-icon.jpg' && icon.type === 'image/jpeg')).toBe(true);
     expect(html).toContain('<title>Personal Accountant</title>');
     expect(html).toContain('tr-accountant-icon.jpg');
-    expect(app).toContain("import.meta.env.BASE_URL+'tr-book-portrait.svg'");
-    expect(app).toContain('tr-book-portrait.svg');
+    expect(app).toContain("import.meta.env.BASE_URL + 'tr-accountant-icon.jpg'");
+    expect(app).toContain('className="drawerPhotoButton"');
+    expect(app).toContain('className="drawerProfilePhoto"');
     expect(android).toContain("app.set(ns + 'label', 'Personal Accountant')");
     expect(android).toContain('imagemagick');
     expect(android).toContain('convert -background none public/tr-accountant-icon.jpg -resize 512x512^ -gravity center -extent 512x512 /tmp/tr-book-icon.png');
@@ -74,10 +75,18 @@ describe('Personal Accountant product identity and Drive key handling', () => {
     expect(crypto).toContain("name: 'AES-GCM'");
   });
 
-  it('opens profile editing from the header shortcut without a Gmail sign-in flow', () => {
+  it('opens the Profile page from the single drawer photo/profile control', () => {
     const app = read('../src/App.jsx');
-    expect(app).toContain('className="iconbtn headerGmailButton"');
-    expect(app).toContain("onClick={()=>{setTab('profile');setProfileEditing(true);}}");
+    const start = app.indexOf('className="drawerPhotoButton"');
+    const end = app.indexOf('</button>', start);
+    const control = app.slice(start, end);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(control).toContain('setTab(\'profile\')');
+    expect(control).toContain('setMenuOpen(false)');
+    expect(control).toContain('setProfilePhotoPreviewOpen(false)');
+    expect(control).toContain('e.stopPropagation()');
+    expect(control).toContain('extras.profile?.photo');
+    expect(control).toContain('<UserRound');
     expect(app).not.toContain('signInWithGmail()');
   });
 
