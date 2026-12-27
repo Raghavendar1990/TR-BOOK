@@ -171,7 +171,7 @@ jobs:
               raise SystemExit(f"Expected one generated MainActivity.java, found {len(candidates)}")
           path = candidates[0]
           source = path.read_text()
-          package_match = re.search(r"^package\\s+([\\w.]+);", source, re.M)
+          package_match = re.search(r"^package\s+([\w.]+);", source, re.M)
           if not package_match:
               raise SystemExit("Could not determine MainActivity package")
           package = package_match.group(1)
