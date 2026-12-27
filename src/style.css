@@ -1462,3 +1462,12 @@ body{background:#dceeff!important}
   overflow-wrap:anywhere!important;
   word-break:normal!important;
 }
+
+
+/* Profile Gmail can only be changed through verified Google sign-in. */
+.profileGmailChange{display:flex;flex-direction:column;gap:9px;margin:0 0 14px;padding:12px;border:1px solid var(--line,#cbdced);border-radius:13px;background:var(--soft,#eef6ff)}
+.profileGmailCurrent{font-size:13px;font-weight:600;color:var(--muted,#60758a);overflow-wrap:anywhere}
+.profileGmailLoginButton{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:42px;padding:9px 12px;border:1px solid #b8d3f0;border-radius:10px;background:#e5f1ff;color:#1763a4;font:inherit;font-weight:700;cursor:pointer}
+.profileGmailLoginButton span{font-size:20px;font-weight:800;color:#4285f4}
+.profileGmailLoginButton:disabled{opacity:.6;cursor:wait}
+.profileEditMode input[type="email"],.profileEditMode input[autocomplete="email"]{pointer-events:none;user-select:none;background:#edf2f7!important;color:#526579!important}
