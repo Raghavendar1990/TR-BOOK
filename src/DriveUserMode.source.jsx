@@ -48,6 +48,7 @@ async function driveRequest(url, token, options = {}) {
   return response;
 }
 
+// Shared OAuth scopes are requested by App.jsx: openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata
 export function DriveBackupPanel({ backupData, onRestore, clientId = '', expectedEmail = '', sharedAccessToken = '', onGoogleLogin, lang = 'te' }) {
   const te = lang === 'te';
   const t = (teText, enText) => te ? teText : enText;
