@@ -176,12 +176,17 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
 
   async function restoreSelected() {
     if (!token) { setStatus(t('ముందుగా Google Drive Connect చేయండి','Connect Google Drive first')); return; }
-    if (!selectedId) { setStatus(t('Restore చేయడానికి బ్యాకప్ ఎంచుకోండి','Select a backup to restore')); return; }
+    let restoreId = selectedId;
+    if (!restoreId) {
+      const available = await listBackups(token);
+      restoreId = available?.[0]?.id || '';
+    }
+    if (!restoreId) { setStatus(t('Driveలో బ్యాకప్ లేదు','No backup found in Google Drive')); return; }
     if (!encryptionKey) { setStatus(t('ఎన్‌క్రిప్షన్ కీ సిద్ధంగా లేదు. మళ్లీ Google Drive Connect చేయండి','Encryption key is unavailable. Reconnect Google Drive')); return; }
     setBusy(true);
     setStatus('');
     try {
-      const response = await driveRequest('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(selectedId) + '?alt=media', token);
+      const response = await driveRequest('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(restoreId) + '?alt=media', token);
       const envelope = await response.json();
       const value = await decryptDriveBackupWithKey(envelope, encryptionKey);
       if (!isValidBackup(value) || !['TR ACCOUNTANT', 'TR BOOK'].includes(value.app)) {
@@ -197,34 +202,19 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     }
   }
 
-  return <section className="extraPanel driveBackupPanel">
-    <div className="extraHeading">
-      <div><h3>{t('Google Drive Backup / Restore','Google Drive Backup / Restore')}</h3></div>
-      <ShieldCheck size={22}/>
-    </div>
+  return <section className="driveBackupPanel driveBackupRows">
     {!token ? (
-      <button className="primary" type="button" onClick={connectDrive} disabled={busy}>
-        <Cloud size={17}/>{t('Gmail Login','Login with Gmail')}
+      <button className="settingrow" type="button" onClick={connectDrive} disabled={busy}>
+        <Cloud size={19}/><div><b>{t('Gmail Login','Gmail Login')}</b></div><span>›</span>
       </button>
     ) : (
       <>
-        <div className="settingrow">
-          <Cloud size={19}/>
-          <div><b>{t('Google Drive కనెక్ట్ అయింది','Google Drive connected')}</b></div>
-        </div>
-        <div className="extraTabs driveTextActions">
-          <button type="button" onClick={createBackup} disabled={busy}>
-            <CloudUpload size={16}/>{t('Backup Now','Backup Now')}
-          </button>
-          <button type="button" onClick={restoreSelected} disabled={busy || !selectedId}>
-            <CloudDownload size={16}/>{t('Restore Now','Restore Now')}
-          </button>
-        </div>
-        <label>{t('Drive బ్యాకప్‌లు','Drive backups')}</label>
-        <select className="field" value={selectedId} onChange={event => setSelectedId(event.target.value)} disabled={busy}>
-          <option value="">{t('బ్యాకప్ ఎంచుకోండి','Select a backup')}</option>
-          {backups.map(file => <option key={file.id} value={file.id}>{file.name} • {file.modifiedTime ? new Date(file.modifiedTime).toLocaleString() : ''}</option>)}
-        </select>
+        <button className="settingrow" type="button" onClick={createBackup} disabled={busy}>
+          <CloudUpload size={19}/><div><b>{t('Backup Now','Backup Now')}</b></div><span>›</span>
+        </button>
+        <button className="settingrow" type="button" onClick={restoreSelected} disabled={busy}>
+          <CloudDownload size={19}/><div><b>{t('Restore Now','Restore Now')}</b></div><span>›</span>
+        </button>
       </>
     )}
     {busy && <p className="lockNote">{t('దయచేసి వేచి ఉండండి…','Please wait…')}</p>}
