@@ -212,7 +212,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
           <Cloud size={19}/>
           <div><b>{t('Google Drive కనెక్ట్ అయింది','Google Drive connected')}</b></div>
         </div>
-        <div className="extraTabs">
+        <div className="extraTabs driveTextActions">
           <button type="button" onClick={createBackup} disabled={busy}>
             <CloudUpload size={16}/>{t('Backup Now','Backup Now')}
           </button>
