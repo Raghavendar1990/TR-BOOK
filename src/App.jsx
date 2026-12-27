@@ -315,7 +315,7 @@ export default function App() {
             : resolve(response.access_token),
           error_callback: error => reject(new Error(error?.message || 'Google Login failed'))
         });
-        client.requestAccessToken({ prompt: 'select_account' });
+        client.requestAccessToken({ prompt: allowEmailChange ? 'select_account consent' : 'select_account' });
       });
       setGoogleAccessToken(accessToken);
       const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } });
