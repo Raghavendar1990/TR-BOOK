@@ -1430,3 +1430,35 @@ body{background:#dceeff!important}
 .driveBackupRows .lockNote{margin:4px 8px 10px;font-size:12px}
 
 .driveAutoSettings{margin:0 0 12px 42px;padding:10px 12px;border-left:2px solid #d9e8f5;background:#f8fbff;border-radius:0 10px 10px 0}.driveAutoSettings label{display:block;margin:10px 0 5px;font-size:12px;color:#70859d;font-weight:600}.driveAutoSettings .field{height:38px;font-size:14px}.driveAutoSettings .driveAutoToggle{display:flex;align-items:center;gap:8px;margin-top:2px;color:#263b35}.driveAutoSettings .secondary{width:auto;min-width:88px;height:36px;padding:0 14px;margin-top:12px;border-radius:9px}
+
+
+/* Gmail account popup: override compact profile-menu rules. */
+.app>.top .topActions .gmailAccountPopup{
+  position:fixed!important;
+  right:12px!important;
+  top:calc(env(safe-area-inset-top, 0px) + 72px)!important;
+  z-index:9999!important;
+  display:block!important;
+  flex:none!important;
+  flex-direction:initial!important;
+  width:min(300px, calc(100vw - 24px))!important;
+  min-width:min(260px, calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  min-height:0!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  padding:12px 14px!important;
+  overflow:visible!important;
+  white-space:normal!important;
+}
+.app>.top .topActions .gmailAccountPopup small{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  font-size:14px!important;
+  line-height:1.45!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
