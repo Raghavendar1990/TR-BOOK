@@ -1416,3 +1416,9 @@ body{background:#dceeff!important}
 .app .calculatorToolsWrap,.app .salaryManager{
   scroll-padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px));
 }
+
+/* Compact text-style actions for Google Drive backup */
+.driveTextActions{display:flex;align-items:center;justify-content:flex-start;gap:18px;background:transparent;padding:0;margin:8px 0 10px;border-radius:0}
+.driveTextActions button{flex:0 0 auto;width:auto;min-height:28px;padding:2px 0;border:0;background:transparent;border-radius:0;box-shadow:none;color:#1769aa;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:flex-start;gap:5px}
+.driveTextActions button:disabled{opacity:.45}
+.driveBackupPanel .field{height:38px;font-size:13px;border-radius:9px}
