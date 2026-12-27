@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck, Clock } from 'lucide-react';
 import { buildDriveMultipartBody, createDriveEncryptionKey, decryptDriveBackupWithKey, encryptDriveBackupWithKey, bytesToBase64 } from './driveCrypto.js';
 import { isValidBackup } from './ledger.js';
@@ -113,6 +113,29 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    if (!sharedAccessToken) return;
+    let active = true;
+    (async () => {
+      try {
+        const identityResponse = await driveRequest('https://www.googleapis.com/oauth2/v3/userinfo', sharedAccessToken);
+        const identity = await identityResponse.json();
+        if (!identity.email || !identity.email_verified || identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()) {
+          throw new Error(t('ప్రొఫైల్‌లోని Gmail ఖాతానే ఎంచుకోండి','Choose the same verified Gmail account used for this profile'));
+        }
+        const key = await getOrCreateDriveEncryptionKey(sharedAccessToken);
+        if (!active) return;
+        setToken(sharedAccessToken);
+        setEncryptionKey(key);
+        await listBackups(sharedAccessToken);
+        if (active) setStatus('');
+      } catch (error) {
+        if (active) { setToken(''); setEncryptionKey(null); setStatus(error.message || t('Google Drive కనెక్షన్ విఫలమైంది','Could not connect to Google Drive')); }
+      }
+    })();
+    return () => { active = false; };
+  }, [sharedAccessToken, expectedEmail]);
 
   async function getOrCreateDriveEncryptionKey(accessToken = token) {
     const keyName = 'tr-personal-account-drive-key-v1.json';
