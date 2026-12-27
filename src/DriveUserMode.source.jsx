@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck } from 'lucide-react';
+import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck, Clock } from 'lucide-react';
 import { buildDriveMultipartBody, createDriveEncryptionKey, decryptDriveBackupWithKey, encryptDriveBackupWithKey, bytesToBase64 } from './driveCrypto.js';
 import { isValidBackup } from './ledger.js';
 
@@ -57,6 +57,20 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   const [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const [autoOpen, setAutoOpen] = useState(false);
+  const [autoEnabled, setAutoEnabled] = useState(() => localStorage.getItem('tr-drive-auto-enabled') === 'true');
+  const [autoFrequency, setAutoFrequency] = useState(() => localStorage.getItem('tr-drive-auto-frequency') || 'daily');
+  const [autoDay, setAutoDay] = useState(() => localStorage.getItem('tr-drive-auto-day') || '1');
+  const [autoTime, setAutoTime] = useState(() => localStorage.getItem('tr-drive-auto-time') || '21:00');
+
+  function saveAutoBackupSettings() {
+    localStorage.setItem('tr-drive-auto-enabled', String(autoEnabled));
+    localStorage.setItem('tr-drive-auto-frequency', autoFrequency);
+    localStorage.setItem('tr-drive-auto-day', autoDay);
+    localStorage.setItem('tr-drive-auto-time', autoTime);
+    setAutoOpen(false);
+    setStatus(t('Auto Backup సెట్టింగ్స్ సేవ్ అయ్యాయి','Auto Backup settings saved'));
+  }
 
   async function listBackups(accessToken = token) {
     if (!accessToken) return;
@@ -210,11 +224,32 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     ) : (
       <>
         <button className="settingrow" type="button" onClick={createBackup} disabled={busy}>
-          <CloudUpload size={19}/><div><b>{t('Backup Now','Backup Now')}</b></div><span>›</span>
+          <CloudUpload size={19}/><div><b>{t('Backup','Backup')}</b></div><span>›</span>
         </button>
         <button className="settingrow" type="button" onClick={restoreSelected} disabled={busy}>
-          <CloudDownload size={19}/><div><b>{t('Restore Now','Restore Now')}</b></div><span>›</span>
+          <CloudDownload size={19}/><div><b>{t('Restore','Restore')}</b></div><span>›</span>
         </button>
+        <button className="settingrow" type="button" onClick={() => setAutoOpen(value => !value)}>
+          <Clock size={19}/><div><b>{t('Auto Backup','Auto Backup')}</b><small>{autoEnabled ? t('ఆన్','On') : t('ఆఫ్','Off')}</small></div><span>›</span>
+        </button>
+        {autoOpen && (
+          <div className="driveAutoSettings">
+            <label className="driveAutoToggle"><input type="checkbox" checked={autoEnabled} onChange={event => setAutoEnabled(event.target.checked)}/>{t('Automatic Backup ON','Automatic Backup ON')}</label>
+            <label>{t('ఎంత తరచుగా?','Frequency')}</label>
+            <select className="field" value={autoFrequency} onChange={event => setAutoFrequency(event.target.value)}>
+              <option value="daily">{t('Daily','Daily')}</option><option value="weekly">{t('Weekly','Weekly')}</option>
+            </select>
+            {autoFrequency === 'weekly' && <>
+              <label>{t('వారం రోజు','Day of week')}</label>
+              <select className="field" value={autoDay} onChange={event => setAutoDay(event.target.value)}>
+                {['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((day,index) => <option key={day} value={String(index)}>{t(['ఆదివారం','సోమవారం','మంగళవారం','బుధవారం','గురువారం','శుక్రవారం','శనివారం'][index],day)}</option>)}
+              </select>
+            </>}
+            <label>{t('బ్యాకప్ సమయం','Backup time')}</label>
+            <input className="field" type="time" value={autoTime} onChange={event => setAutoTime(event.target.value)}/>
+            <button className="secondary" type="button" onClick={saveAutoBackupSettings}>{t('Save','Save')}</button>
+          </div>
+        )}
       </>
     )}
     {busy && <p className="lockNote">{t('దయచేసి వేచి ఉండండి…','Please wait…')}</p>}
