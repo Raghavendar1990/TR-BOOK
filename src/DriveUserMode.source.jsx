@@ -224,7 +224,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     ) : (
       <>
         <button className="settingrow" type="button" onClick={createBackup} disabled={busy}>
-          <CloudUpload size={19}/><div><b>{t('Backup','Backup')}</b></div><span>›</span>
+          <CloudUpload size={19}/><div><b>{t('Backup Now','Backup Now')}</b></div><span>›</span>
         </button>
         <button className="settingrow" type="button" onClick={restoreSelected} disabled={busy}>
           <CloudDownload size={19}/><div><b>{t('Restore','Restore')}</b></div><span>›</span>
