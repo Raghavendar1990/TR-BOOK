@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck, RefreshCw, LogOut } from 'lucide-react';
+import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck } from 'lucide-react';
 import { buildDriveMultipartBody, createDriveEncryptionKey, decryptDriveBackupWithKey, encryptDriveBackupWithKey, bytesToBase64 } from './driveCrypto.js';
 import { isValidBackup } from './ledger.js';
 
@@ -143,7 +143,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     return raw;
   }
   async function createBackup() {
-    if (!token) { setStatus(t('ముందుగా Google Drive Connect చేయండి','Connect Google Drive first')); return; }
+    if (!token) { setStatus(t('ముందుగా Gmail Login చేయండి','Login with Gmail first')); return; }
     if (!encryptionKey) { setStatus(t('ఎన్‌క్రిప్షన్ కీ సిద్ధంగా లేదు. మళ్లీ Google Drive Connect చేయండి','Encryption key is unavailable. Reconnect Google Drive')); return; }
     setBusy(true);
     setStatus('');
@@ -202,22 +202,31 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       <div><h3>{t('Google Drive Backup / Restore','Google Drive Backup / Restore')}</h3></div>
       <ShieldCheck size={22}/>
     </div>
-    <div className="settingrow">
-      <Cloud size={19}/>
-      <div><b>{token ? t('Google Drive కనెక్ట్ అయింది','Google Drive connected') : t('Google Drive ఇంకా కనెక్ట్ కాలేదు','Google Drive not connected')}</b> </div>
-    </div>
-    {!token
-      ? <button className="primary" type="button" onClick={connectDrive} disabled={busy}><Cloud size={17}/>{t('Google Drive Connect','Connect Google Drive')}</button>
-      : <div className="extraTabs">
-          <button type="button" onClick={() => listBackups().then(() => setStatus(t('బ్యాకప్ జాబితా నవీకరించబడింది','Backup list refreshed'))).catch(error => setStatus(error.message))} disabled={busy}><RefreshCw size={15}/>{t('Refresh','Refresh')}</button>
-          <button type="button" onClick={() => { setToken(''); setEncryptionKey(null); setBackups([]); setSelectedId(''); setStatus(t('ఈ సెషన్ నుంచి Drive డిస్‌కనెక్ట్ అయింది','Drive disconnected for this session')); }} disabled={busy}><LogOut size={15}/>{t('Disconnect','Disconnect')}</button>
-        </div>}
-
-     
-    <div className="extraTabs">
-      <button type="button" onClick={createBackup} disabled={busy || !token}><CloudUpload size={16}/>{t('Backup Now','Backup Now')}</button>
-      <button type="button" onClick={restoreSelected} disabled={busy || !token || !selectedId}><CloudDownload size={16}/>{t('Restore Selected','Restore Selected')}</button>
-    </div>
+    {!token ? (
+      <button className="primary" type="button" onClick={connectDrive} disabled={busy}>
+        <Cloud size={17}/>{t('Gmail Login','Login with Gmail')}
+      </button>
+    ) : (
+      <>
+        <div className="settingrow">
+          <Cloud size={19}/>
+          <div><b>{t('Google Drive కనెక్ట్ అయింది','Google Drive connected')}</b></div>
+        </div>
+        <div className="extraTabs">
+          <button type="button" onClick={createBackup} disabled={busy}>
+            <CloudUpload size={16}/>{t('Backup Now','Backup Now')}
+          </button>
+          <button type="button" onClick={restoreSelected} disabled={busy || !selectedId}>
+            <CloudDownload size={16}/>{t('Restore Now','Restore Now')}
+          </button>
+        </div>
+        <label>{t('Drive బ్యాకప్‌లు','Drive backups')}</label>
+        <select className="field" value={selectedId} onChange={event => setSelectedId(event.target.value)} disabled={busy}>
+          <option value="">{t('బ్యాకప్ ఎంచుకోండి','Select a backup')}</option>
+          {backups.map(file => <option key={file.id} value={file.id}>{file.name} • {file.modifiedTime ? new Date(file.modifiedTime).toLocaleString() : ''}</option>)}
+        </select>
+      </>
+    )}
     <label>{t('Drive బ్యాకప్‌లు','Drive backups')}</label>
     <select className="field" value={selectedId} onChange={event => setSelectedId(event.target.value)} disabled={!token || busy}>
       <option value="">{t('బ్యాకప్ ఎంచుకోండి','Select a backup')}</option>
