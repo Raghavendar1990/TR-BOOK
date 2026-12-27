@@ -86,32 +86,15 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   }
 
   async function connectDrive() {
-    if (!expectedEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(expectedEmail)) {
-      setStatus(t('ముందుగా Profileలో Gmail ID నమోదు చేయండి','Add a Gmail address in Profile first'));
+    if (token) {
+      setStatus(t('Google Drive ఇప్పటికే కనెక్ట్ అయింది','Google Drive is already connected'));
       return;
     }
-    setBusy(true);
-    setStatus('');
-    try {
-      // Use the same Google OAuth session as the header and Profile controls.
-      const accessToken = sharedAccessToken || await onGoogleLogin?.();
-      if (!accessToken) throw new Error(t('Google Login పూర్తి కాలేదు','Google sign-in did not complete'));
-      const identityResponse = await driveRequest('https://www.googleapis.com/oauth2/v3/userinfo', accessToken);
-      const identity = await identityResponse.json();
-      if (!identity.email || !identity.email_verified || identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()) {
-        throw new Error(t('ప్రొఫైల్‌లోని Gmail ఖాతానే ఎంచుకోండి','Choose the same verified Gmail account used for this profile'));
-      }
-      setToken(accessToken);
-      const key = await getOrCreateDriveEncryptionKey(accessToken);
-      setEncryptionKey(key);
-      await listBackups(accessToken);
-      setStatus('');
-    } catch (error) {
-      setToken('');
-      setStatus(error.message || t('Google Drive కనెక్షన్ విఫలమైంది','Could not connect to Google Drive'));
-    } finally {
-      setBusy(false);
+    if (!sharedAccessToken) {
+      await onGoogleLogin?.();
+      return; // sharedAccessToken effect completes Drive setup after the common login
     }
+    setStatus(t('Google Drive కనెక్షన్ సిద్ధమవుతోంది…','Google Drive connection is being prepared…'));
   }
 
   useEffect(() => {
