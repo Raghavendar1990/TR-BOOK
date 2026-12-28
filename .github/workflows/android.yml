@@ -181,7 +181,7 @@ jobs:
           }
           """
           if "details.useVersion(\"1.8.0\")" not in source:
-              path.write_text(source + "\\n" + rule)
+              path.write_text(source + "\n" + rule)
           print("Pinned androidx.browser:browser to 1.8.0")
           PY
       - name: Configure native Google Sign-In activity
