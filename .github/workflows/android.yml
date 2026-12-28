@@ -161,6 +161,29 @@ jobs:
           retention-days: 1
       - name: Sync Capacitor Android
         run: npx cap sync android
+      - name: Pin AndroidX Browser to AGP 8.7 compatible version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/build.gradle")
+          source = path.read_text()
+          rule = """
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy.eachDependency { details ->
+                      if (details.requested.group == "androidx.browser" &&
+                          details.requested.name == "browser") {
+                          details.useVersion("1.8.0")
+                          details.because("1.9.0 requires AGP 8.9.1 and compileSdk 36; this project uses AGP 8.7.2")
+                      }
+                  }
+              }
+          }
+          """
+          if "details.useVersion(\"1.8.0\")" not in source:
+              path.write_text(source + "\\n" + rule)
+          print("Pinned androidx.browser:browser to 1.8.0")
+          PY
       - name: Configure native Google Sign-In activity
         run: |
           python3 - <<'PY'
