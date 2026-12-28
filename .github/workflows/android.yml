@@ -178,7 +178,11 @@ jobs:
           path.write_text(f"""package {package};
 
           import android.content.Intent;
+          import android.os.Bundle;
+          import android.graphics.Color;
           import android.util.Log;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
           import com.getcapacitor.Plugin;
           import com.getcapacitor.PluginHandle;
@@ -187,6 +191,19 @@ jobs:
           import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 
           public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {{
+              @Override
+              public void onCreate(Bundle savedInstanceState) {{
+                  // Keep Android system bars outside the app content area.
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.rgb(230, 243, 255));
+                  getWindow().setNavigationBarColor(Color.rgb(230, 243, 255));
+                  WindowInsetsControllerCompat insetsController =
+                      WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  insetsController.setAppearanceLightStatusBars(true);
+                  insetsController.setAppearanceLightNavigationBars(true);
+              }}
+
               @Override
               public void onActivityResult(int requestCode, int resultCode, Intent data) {{
                   super.onActivityResult(requestCode, resultCode, data);
