@@ -1312,8 +1312,9 @@ body{background:#dceeff!important}
 .app .loanAddButton svg{color:#0284c7!important;stroke:#0284c7!important}
 
 
+/* Keep app content below Android's status/notification bar safe area. */
+.app{padding-top:env(safe-area-inset-top, 0px)!important}
 /* Compact top controls: remove header card and align actions to the right */
-.app{padding-top:0!important}
 .app>.top{
   height:40px!important;
   min-height:40px!important;
