@@ -155,6 +155,7 @@ export default function App() {
   const [proof, setProof] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  useEffect(() => { if (!notice) return; const timeout = setTimeout(() => setNotice(''), 2000); return () => clearTimeout(timeout); }, [notice]);
   const [proofPreview, setProofPreview] = useState(null);
   const [gmailBusy, setGmailBusy] = useState(false);
   const [gmailStatus, setGmailStatus] = useState('');
