@@ -105,8 +105,8 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       try {
         const identityResponse = await driveRequest('https://www.googleapis.com/oauth2/v3/userinfo', sharedAccessToken);
         const identity = await identityResponse.json();
-        if (!identity.email || !identity.email_verified || identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()) {
-          throw new Error(t('ప్రొఫైల్‌లోని Gmail ఖాతానే ఎంచుకోండి','Choose the same verified Gmail account used for this profile'));
+        if (!identity.email || !identity.email_verified || (expectedEmail && identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase())) {
+          throw new Error(t('ధృవీకరించిన Google ఖాతాను ఎంచుకోండి','Choose the verified Google account connected to Drive'));
         }
         const key = await getOrCreateDriveEncryptionKey(sharedAccessToken);
         if (!active) return;
@@ -145,7 +145,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     return raw;
   }
   async function createBackup() {
-    if (!token) { setStatus(t('ముందుగా Gmail Login చేయండి','Login with Gmail first')); return; }
+    if (!token) { setStatus(t('ముందుగా Google Drive కనెక్ట్ చేయండి','Connect Google Drive first')); return; }
     if (!encryptionKey) { setStatus(t('ఎన్‌క్రిప్షన్ కీ సిద్ధంగా లేదు. మళ్లీ Google Drive Connect చేయండి','Encryption key is unavailable. Reconnect Google Drive')); return; }
     setBusy(true);
     setStatus('');
@@ -208,7 +208,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     {expectedEmail && <div className="driveBackupEmailLine"><span>{expectedEmail}</span><button type="button" onClick={()=>onGoogleLogin?.(true)} disabled={busy}>{t('Change','Change')}</button></div>}
     {!token ? (
       <button className="settingrow" type="button" onClick={connectDrive} disabled={busy}>
-        <Cloud size={19}/><div><b>{t('Gmail Login','Gmail Login')}</b></div><span>›</span>
+        <Cloud size={19}/><div><b>{t('Connect Google Drive','Connect Google Drive')}</b></div><span>›</span>
       </button>
     ) : (
       <>
