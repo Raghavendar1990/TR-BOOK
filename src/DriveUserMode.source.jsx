@@ -105,8 +105,8 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       try {
         const identityResponse = await driveRequest('https://www.googleapis.com/oauth2/v3/userinfo', sharedAccessToken);
         const identity = await identityResponse.json();
-        if (!identity.email || !identity.email_verified || (expectedEmail && identity.email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase())) {
-          throw new Error(t('ధృవీకరించిన Google ఖాతాను ఎంచుకోండి','Choose the verified Google account connected to Drive'));
+        if (!identity.email || !identity.email_verified) {
+          throw new Error(t('ధృవీకరించిన Google ఖాతాను ఎంచుకోండి','Choose a verified Google account to connect Drive'));
         }
         const key = await getOrCreateDriveEncryptionKey(sharedAccessToken);
         if (!active) return;
