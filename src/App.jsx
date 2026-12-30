@@ -156,9 +156,17 @@ export default function App() {
   });
   const [tab, setTab] = useState(() => {
     try {
+      // Restore the exact page that was open before a browser refresh.
+      const lastScreen = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}');
+      if (typeof lastScreen.tab === 'string' && lastScreen.tab.trim()) return lastScreen.tab;
       const saved = localStorage.getItem('tr-accountant-default-page');
       return defaultTabOptions.includes(saved) ? saved : 'home';
-    } catch { return 'home'; }
+    } catch {
+      try {
+        const saved = localStorage.getItem('tr-accountant-default-page');
+        return defaultTabOptions.includes(saved) ? saved : 'home';
+      } catch { return 'home'; }
+    }
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [calculatorFullscreen, setCalculatorFullscreen] = useState(false);
