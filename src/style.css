@@ -1481,3 +1481,47 @@ body{background:#dceeff!important}
 .driveBackupEmailLine{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 8px;border:1px solid #c5dcf5;border-radius:10px;background:#e5f1ff;color:#1763a4;font-size:13px;font-weight:700}
 .driveBackupEmailLine span{min-width:0;flex:1;overflow-wrap:anywhere}
 .driveBackupEmailLine button{flex:0 0 auto;border:1px solid #b9d5f4;border-radius:8px;background:#f3f8ff;color:#1763a4;padding:5px 10px;font:inherit;font-weight:700}
+
+
+/* Registration screen: light blue and white, with readable mobile typography. */
+.registrationPage{
+  background:linear-gradient(180deg,#e7f3ff 0%,#dceeff 100%)!important;
+  color:#173b5d!important;
+  padding:calc(env(safe-area-inset-top,0px) + 22px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)!important;
+  box-sizing:border-box;
+}
+.registrationCard{
+  width:min(100%,460px)!important;
+  margin:0 auto!important;
+  padding:24px 22px!important;
+  background:#fff!important;
+  border:1px solid #d4e6f7!important;
+  border-radius:22px!important;
+  box-shadow:0 12px 36px rgba(35,92,145,.12)!important;
+  color:#173b5d!important;
+}
+.registrationCard h1{font-size:25px!important;line-height:1.25!important;color:#173b5d!important;margin:10px 0 6px!important}
+.registrationCard p{font-size:16px!important;line-height:1.45!important;color:#71849a!important}
+.registrationCard label{display:block!important;margin:14px 0 7px!important;font-size:16px!important;line-height:1.35!important;font-weight:650!important;color:#526b84!important}
+.registrationCard .field,
+.registrationCard input:not(.field){
+  min-height:48px!important;
+  padding:11px 13px!important;
+  border:1px solid #d5e1eb!important;
+  border-radius:12px!important;
+  background:#f9fcff!important;
+  color:#263f57!important;
+  font-size:16px!important;
+  line-height:1.4!important;
+  box-sizing:border-box!important;
+}
+.registrationCard .field::placeholder{color:#9aabba!important}
+.registrationCard .field:focus{border-color:#299bd4!important;outline:2px solid rgba(41,155,212,.16)!important}
+.registrationCard .primary{min-height:48px!important;font-size:16px!important;margin-top:20px!important}
+.registrationCard .lockNote{display:block!important;margin-top:14px!important;font-size:13px!important;line-height:1.5!important;color:#73869a!important}
+.registrationCard .lockNote:first-of-type{margin:8px 0!important;color:#b04444!important;font-size:13px!important}
+@media(max-width:480px){
+  .registrationPage{padding-left:14px!important;padding-right:14px!important}
+  .registrationCard{padding:21px 18px!important;border-radius:18px!important}
+  .registrationCard h1{font-size:23px!important}
+}
