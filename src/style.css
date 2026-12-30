@@ -1564,3 +1564,10 @@ body{background:#dceeff!important}
 .app, .app * { font-family: var(--pa-font-family, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif) !important; }
 .displaySettingRow { align-items:center; }
 .displaySettingRow .extraField { margin-top:8px; }
+
+/* Screen zoom slider control */
+.zoomSettingRow .zoomSettingContent { flex:1; min-width:0; }
+.zoomSettingHeading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.zoomSettingHeading strong { color:var(--accent, #1688bd); font-variant-numeric:tabular-nums; }
+.zoomSlider { display:block; width:100%; height:30px; margin:10px 0 0; padding:0; accent-color:#1688bd; cursor:pointer; touch-action:pan-y; }
+.zoomSliderLabels { display:flex; justify-content:space-between; color:var(--muted, #6b7f91); font-size:12px; }
