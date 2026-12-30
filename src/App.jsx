@@ -152,13 +152,16 @@ export default function App() {
     try { const saved = localStorage.getItem('tr-accountant-default-page'); return defaultTabOptions.includes(saved) ? saved : 'home'; } catch { return 'home'; }
   });
   const [active, setActive] = useState(() => {
+    if (native) return null;
     try { const saved = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}'); return saved.active || null; } catch { return null; }
   });
   const [tab, setTab] = useState(() => {
     try {
-      // Restore the exact page that was open before a browser refresh.
-      const lastScreen = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}');
-      if (typeof lastScreen.tab === 'string' && lastScreen.tab.trim()) return lastScreen.tab;
+      // Browser only: restore the last page after a web refresh. APK keeps its normal startup page.
+      if (!native) {
+        const lastScreen = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}');
+        if (typeof lastScreen.tab === 'string' && lastScreen.tab.trim()) return lastScreen.tab;
+      }
       const saved = localStorage.getItem('tr-accountant-default-page');
       return defaultTabOptions.includes(saved) ? saved : 'home';
     } catch {
@@ -216,6 +219,8 @@ export default function App() {
 
   // Keep the last open screen when Android backgrounds or recreates the WebView.
   useEffect(() => {
+    // Persist refresh position only in the web app; do not change APK startup behavior.
+    if (native) return;
     try {
       localStorage.setItem('tr-accountant-last-screen', JSON.stringify({
         tab, active: active ? { id: active.id } : null,
