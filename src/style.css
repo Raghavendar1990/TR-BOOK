@@ -1549,3 +1549,13 @@ body{background:#dceeff!important}
   border-color:#7B3FC6!important;
   outline:2px solid rgba(123,63,198,.16)!important;
 }
+
+
+/* Shared Google account connection state */
+.headerGmailButton.isConnected{background:rgba(52,168,83,.10);border:1px solid rgba(52,168,83,.35);border-radius:12px}
+.profileGoogleConnected{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:11px 13px;border:1px solid #b9dfc5;border-radius:13px;background:#effaf2;color:#176b35}
+.profileGoogleMark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;font-weight:800;color:#4285f4}
+.profileGoogleConnected>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.profileGoogleConnected b{font-size:13px}
+.profileGoogleConnected small{font-size:12px;overflow-wrap:anywhere;color:#39764c}
+.profileGoogleCheck{font-weight:800;font-size:18px}
