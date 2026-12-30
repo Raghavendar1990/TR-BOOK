@@ -1583,3 +1583,4 @@ html, body, #root { width:100%; max-width:100%; overflow-x:clip; }
   .app .extraPanel, .app .settingrow, .app .profileCardShell { overflow-wrap:anywhere; }
   .app .extraPanel { box-sizing:border-box; }
 }
+.lockCard .field{font-size:16px;letter-spacing:normal;text-align:left}
