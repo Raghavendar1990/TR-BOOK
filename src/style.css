@@ -1525,3 +1525,27 @@ body{background:#dceeff!important}
   .registrationCard{padding:21px 18px!important;border-radius:18px!important}
   .registrationCard h1{font-size:23px!important}
 }
+
+
+/* Registration page — PhonePe-inspired purple theme (not dark blue). */
+.registrationPage{
+  background:linear-gradient(160deg,#F4EAFE 0%,#E8D7FA 52%,#F8F3FD 100%)!important;
+  color:#3B1768!important;
+}
+.registrationCard{
+  border-color:#E2CEF5!important;
+  box-shadow:0 12px 36px rgba(95,37,159,.16)!important;
+  color:#3B1768!important;
+}
+.registrationCard h1{color:#4B1B78!important}
+.registrationCard .lockLogo{
+  background:linear-gradient(135deg,#5F259F,#7B3FC6)!important;
+}
+.registrationCard .primary{
+  background:linear-gradient(110deg,#5F259F,#7B3FC6)!important;
+  color:#fff!important;
+}
+.registrationCard .field:focus{
+  border-color:#7B3FC6!important;
+  outline:2px solid rgba(123,63,198,.16)!important;
+}
