@@ -303,6 +303,7 @@ export default function App() {
       setGmailInfoOpen(true); return;
     }
     setGmailBusy(true); setGmailStatus('');
+    let connected = false;
     try {
       let accessToken = '';
       if (native) {
@@ -322,19 +323,31 @@ export default function App() {
           }
         });
         accessToken = login?.result?.accessToken || '';
-        if (!accessToken) throw new Error('Google Sign-In completed without a Drive access token. Check the Android OAuth SHA-1 and requested Drive permissions.');
+        if (!accessToken) {
+          const cancelled = login?.result?.responseType === 'cancel' || login?.result?.cancelled === true;
+          if (cancelled) return '';
+          throw new Error('Google Sign-In completed without a Drive access token. Check the Android OAuth SHA-1 and requested Drive permissions.');
+        }
       } else {
         const google = await loadGoogleLogin();
         accessToken = await new Promise((resolve, reject) => {
           const client = google.accounts.oauth2.initTokenClient({
             client_id: clientId, scope: 'openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata',
-            callback: response => response.error || !response.access_token
-              ? reject(new Error(response.error_description || response.error || 'Google Login failed'))
-              : resolve(response.access_token),
-            error_callback: error => reject(new Error(error?.message || 'Google Login failed'))
+            callback: response => {
+              if (response.error === 'popup_closed_by_user' || response.error === 'access_denied') return resolve('');
+              if (response.error || !response.access_token) return reject(new Error(response.error_description || response.error || 'Google Login failed'));
+              resolve(response.access_token);
+            },
+            error_callback: error => {
+              const kind = String(error?.type || error?.error || '').toLowerCase();
+              const message = String(error?.message || '').toLowerCase();
+              if (kind.includes('popup_closed') || kind.includes('access_denied') || message.includes('popup window closed') || message.includes('popup closed')) return resolve('');
+              reject(new Error(error?.message || 'Google Login failed'));
+            }
           });
           client.requestAccessToken({ prompt: allowEmailChange ? 'select_account consent' : 'select_account' });
         });
+        if (!accessToken) return '';
       }
       setGoogleAccessToken(accessToken);
       const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } });
@@ -347,13 +360,26 @@ export default function App() {
       if (!saved) throw new Error('Could not save Gmail login status');
       setGmailStatus(text('Google Drive కనెక్షన్ విజయవంతమైంది','Google Drive account connected'));
       setGmailInfoOpen(false);
+      connected = true;
       return accessToken;
     } catch (error) {
-      const message = error?.message || text('Google Drive కనెక్షన్ విఫలమైంది','Google Drive connection failed');
+      const kind = String(error?.code || error?.type || error?.error || '').toLowerCase();
+      const message = String(error?.message || '');
+      const cancelled = kind.includes('popup_closed') || kind.includes('access_denied') || /popup window closed|popup closed|user cancelled|user canceled|sign.?in cancelled|sign.?in canceled/i.test(message);
       setGoogleAccessToken('');
-      setGmailStatus(message); setNotice(message);
+      if (!cancelled) {
+        const notice = message || text('Google Drive కనెక్షన్ విఫలమైంది','Google Drive connection failed');
+        setGmailStatus(notice);
+        setNotice(notice);
+      } else {
+        setGmailStatus('');
+        setGmailInfoOpen(false);
+      }
       return '';
-    } finally { setGmailBusy(false); if (!allowEmailChange) setGmailInfoOpen(true); }
+    } finally {
+      setGmailBusy(false);
+      if (connected && !allowEmailChange) setGmailInfoOpen(true);
+    }
   }
 
   async function signOutGmail() {
