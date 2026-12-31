@@ -1,6 +1,6 @@
 {
   "appId": "com.trpersonalaccount.app",
-  "appName": "TR Personal Accountant",
+  "appName": "TR-personalAccountant",
   "webDir": "dist",
   "bundledWebRuntime": false
 }
