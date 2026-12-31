@@ -1,4 +1,4 @@
-# TR Personal Accountant
+# TR-personalAccountant
 
 A mobile-first personal ledger with a Khatabook-inspired flow (original implementation and styling).
 
@@ -24,11 +24,11 @@ The Web build is ready to deploy, but GitHub Pages must be enabled once in repos
 
 1. Open **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Push to `main` or rerun **TR Personal Accountant Web Deploy**.
+3. Push to `main` or rerun **TR-personalAccountant Web Deploy**.
 
 If you want the workflow to enable Pages automatically, add a repository secret named `PAGES_ENABLEMENT_TOKEN` containing a GitHub token with repository administration and Pages write permissions. The workflow uses it only for Pages setup; it never prints the token. This is optional—manual setup above is sufficient when Pages is already enabled. A private repository still requires a supported paid plan, and the hosted Pages site is public.
 
-This repository is currently public temporarily so GitHub Free can host the Pages build. The published website is public. After the app is fully verified, do not switch this repository to Private until hosting has been moved to a provider/plan that supports the required deployment; GitHub Free requires a public repository for Pages. TR Personal Accountant stores ledger data locally in the browser/device. Google Drive backup is optional and user-authorized; it is not automatic real-time cloud sync.
+This repository is currently public temporarily so GitHub Free can host the Pages build. The published website is public. After the app is fully verified, do not switch this repository to Private until hosting has been moved to a provider/plan that supports the required deployment; GitHub Free requires a public repository for Pages. TR-personalAccountant stores ledger data locally in the browser/device. Google Drive backup is optional and user-authorized; it is not automatic real-time cloud sync.
 
 ## Development
 ```bash
@@ -53,8 +53,8 @@ Ledger data is stored locally first. Optional Google Drive backups are AES-GCM e
 - Profile fields include photo, name, mobile, address, DOB, automatically calculated age, gender and email. Profile and Chitti data are included in local JSON backup and encrypted with ledger data when PIN protection is enabled.
 - New local backups are stored in the app-private `TR BOOK/backup.json` path using AES-256-GCM with a user-chosen passphrase (minimum 12 characters), PBKDF2-SHA-256 (310,000 iterations), a random 16-byte salt and 12-byte IV. The passphrase is never stored by the app. Restore uses the same passphrase; legacy v6 backups can still be unlocked with the original registered Gmail, phone and DOB, then migrated to the new passphrase format. Imported plain JSON files are immediately re-encrypted before being stored in the private app folder. JSON files exported for manual transfer may contain plaintext and must be kept secure.
 - Google Drive backup/restore uses versioned AES-256-GCM with PBKDF2-SHA-256 (180,000 iterations) and remains compatible with earlier encrypted backups and a user-entered passphrase of at least 12 characters. The passphrase is never saved by the app; keep it safe and use the same passphrase when restoring on another device. Configure the repository variable `VITE_GOOGLE_CLIENT_ID` with a Google OAuth web client ID and authorized origin before Drive connection is available. New loan-proof uploads are capped at 700 KB, matching transaction proofs; validated legacy stored attachments remain readable within the 8 MB compatibility limit.
-- Regular App Mode remains the default. Android builds also expose an optional Home / Default Launcher role; the user must still select TR Personal Accountant in Android Settings → Apps → Default apps → Home app.
-- The approved TR Personal Accountant icon asset (`tr-book-icon.svg`) is used for the app header, web splash, PWA and Android launcher. The separate `tr-book-portrait.svg` asset is used as the header profile fallback.
+- Regular App Mode remains the default. Android builds also expose an optional Home / Default Launcher role; the user must still select TR-personalAccountant in Android Settings → Apps → Default apps → Home app.
+- The approved TR-personalAccountant icon asset (`tr-book-icon.svg`) is used for the app header, web splash, PWA and Android launcher. The separate `tr-book-portrait.svg` asset is used as the header profile fallback.
 
 GitHub Pages uses `/TR-personalAccountant/` base path at `https://raghavendar1990.github.io/TR-personalAccountant/`. The latest verified Pages workflow must pass before considering the web deployment current.
 
@@ -82,7 +82,7 @@ GitHub Pages uses `/TR-personalAccountant/` base path at `https://raghavendar199
 
 ### Brand and calculators
 - [x] Blue/Cyan brand, TR logo, splash, PWA/Android icon and header portrait
-- [x] TR Personal Accountant app label
+- [x] TR-personalAccountant app label
 - [x] Standard calculator
 - [x] Simple and compound interest calculators
 - [x] EMI calculator
@@ -122,17 +122,17 @@ GitHub Pages uses `/TR-personalAccountant/` base path at `https://raghavendar199
 ## Latest verification (2026-12-01 21:13 UTC)
 
 - Android workflow run: `46745787897` — Lint passed; 6 test files / 51 tests passed; high-severity dependency audit passed with 0 vulnerabilities; Web bundle built; Android project generated; APK assembled.
-- APK signature verification in the CI log: v1 and v2 schemes both verified; one signer. AAPT confirmed application label `TR Personal Accountant`.
+- APK signature verification in the CI log: v1 and v2 schemes both verified; one signer. AAPT confirmed application label `TR-personalAccountant`.
 - Android artifact: `15541905061` (`TR-PersonalAccountant-debug-apk`, ZIP 6,508,439 bytes; expires 2026-12-31). APK extracted and ZIP integrity checked in the working container; APK size 7,759,105 bytes. APK SHA-256: `4ea57d90157633ed1e132d862bde2f0ee04892d6dccb76102e12ae9cfdd1bfd2`. This is a debug-signed APK, not a release build.
 - Pages workflow run: `46745788009` — build and deploy jobs both succeeded. Web artifact `15540765444`; deployment artifact `15540475831`.
-- Pages build contains the `/TR-personalAccountant/` base path, `TR Personal Accountant` label, manifest and icon/portrait assets. Direct live URL fetch was attempted but the network/web reader could not access the URL; do not claim direct browser verification.
+- Pages build contains the `/TR-personalAccountant/` base path, `TR-personalAccountant` label, manifest and icon/portrait assets. Direct live URL fetch was attempted but the network/web reader could not access the URL; do not claim direct browser verification.
 - Repository visibility remains Public; the available GitHub connection has no repository-visibility write action. The current Pages build includes `VITE_GOOGLE_CLIENT_ID`, but real Gmail/Drive authorization and physical-device verification remain pending. Release signing is also pending.
 - Latest commit: `87c34cb` — proof upload cap aligned to 700 KB. Proof attachment tests confirm exactly 700 KB is accepted and 700 KB + 1 byte rejected.
 
 ## Latest verification (2026-12-02 04:55 IST)
 
 - Android workflow run: `46767805802`, source commit `d2b187d950707544f5f1162e8264ea829629ba41`. Dependency audit reported 0 vulnerabilities; static lint passed; Vitest reported 6 test files and 51 tests passed; Vite web bundle and Android project generation succeeded; Gradle reported `BUILD SUCCESSFUL`.
-- APK signature verification: v1 and v2 schemes true; v3+ schemes are not enabled for this debug APK. AAPT confirmed `application-label:'TR Personal Accountant'`. Artifact `15549964281` (`TR-PersonalAccountant-debug-apk`) was downloaded and ZIP integrity passed. Extracted APK size: 7,759,104 bytes. APK SHA-256: `4c23aaeb67e7239b4a050f8fe0b0ec3a9352120ead12372161b328a3ac0f1d91`.
+- APK signature verification: v1 and v2 schemes true; v3+ schemes are not enabled for this debug APK. AAPT confirmed `application-label:'TR-personalAccountant'`. Artifact `15549964281` (`TR-PersonalAccountant-debug-apk`) was downloaded and ZIP integrity passed. Extracted APK size: 7,759,104 bytes. APK SHA-256: `4c23aaeb67e7239b4a050f8fe0b0ec3a9352120ead12372161b328a3ac0f1d91`.
 - Pages workflow run: `46767805913`; build and deploy jobs both succeeded. Web artifact `15549194282` was produced for GitHub Pages. Direct live URL fetch was attempted from the web reader but the URL was not accessible there; do not treat the Pages deployment job as a successful browser-level fetch.
 - Repository visibility remains Public; the available GitHub connection has no repository-visibility write action. The current Pages build includes `VITE_GOOGLE_CLIENT_ID`, but live Google OAuth/Drive authorization is not verified. Release keystore and physical-device testing remain pending.
 - Android workflow maintenance: the remaining `actions/upload-artifact@v4` reference was upgraded to `@v6` in commit `60858432fec1b75a34023c9474637d53e55c3715` to avoid the Node 20 deprecation warning.
