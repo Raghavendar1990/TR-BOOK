@@ -227,4 +227,19 @@ if "profileEmailAuthButton" not in s:
     s = s.replace(email_placeholder, email_placeholder + new_action, 1)
 # Ensure the connected email itself has a green treatment.
 s = s.replace('className="extraField" type="email"', 'className={"extraField"+(profile.gmailConnected?" profileEmailConnectedField":"")} type="email"', 1)
+# Keep exactly one authentication action in the profile email area.
+# Remove duplicate Login/Logout controls left by earlier patch versions.
+import re
+_email_actions = re.findall(r'<button\\b(?=[^>]*profileEmailAuthButton)[^>]*>.*?</button>', s, flags=re.S)
+if len(_email_actions) > 1:
+    _first = _email_actions[0]
+    _seen = False
+    def _keep_one_email_action(match):
+        global _seen
+        if not _seen:
+            _seen = True
+            return match.group(0)
+        return ''
+    s = re.sub(r'<button\\b(?=[^>]*profileEmailAuthButton)[^>]*>.*?</button>', _keep_one_email_action, s, flags=re.S)
+
 p.write_text(s, encoding='utf-8')
