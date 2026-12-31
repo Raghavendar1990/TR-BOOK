@@ -1681,3 +1681,70 @@ html, body, #root { width:100%; max-width:100%; overflow-x:clip; }
   margin:0!important;
   font-size:12px!important;
 }
+
+
+/* Compact every Settings card/box consistently (mobile and desktop). */
+.app .settings{padding:14px 12px!important}
+.app .settings h2{font-size:18px!important;margin:0 0 12px!important}
+.app .settings>.settingrow{
+  min-height:58px!important;
+  height:auto!important;
+  padding:9px 11px!important;
+  gap:10px!important;
+  margin-bottom:7px!important;
+  border-radius:12px!important;
+}
+.app .settings>.settingrow>svg{
+  width:21px!important;height:21px!important;flex:0 0 21px!important;
+}
+.app .settings>.settingrow b{
+  font-size:13px!important;
+  line-height:1.25!important;
+}
+.app .settings>.settingrow .extraField{
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 10px!important;
+  font-size:13px!important;
+  border-radius:9px!important;
+}
+.app .settings>.displaySettingsDisclosure{
+  margin:8px 0 10px!important;
+}
+.app .settings .displaySettingsDisclosure>summary{
+  min-height:42px!important;
+  padding:8px 2px!important;
+  font-size:13px!important;
+}
+.app .settings .displaySettingRow{
+  min-height:54px!important;
+  padding:8px 10px!important;
+  margin-bottom:7px!important;
+}
+.app .settings .displaySettingRow .extraField{
+  height:38px!important;
+  min-height:38px!important;
+}
+.app .settings .settingGroupTitle{
+  margin:10px 2px 6px!important;
+  font-size:12px!important;
+}
+.app .settings .driveBackupDisclosure.settingrow{
+  width:min(300px,100%)!important;
+  min-height:44px!important;
+  height:44px!important;
+  padding:0 11px!important;
+  margin:7px 0!important;
+}
+.app .settings .driveBackupRows .driveEmailLoginRow{
+  width:min(400px,100%)!important;
+  min-height:48px!important;
+  height:48px!important;
+  padding:5px 9px!important;
+  margin:0 0 7px!important;
+}
+.app .settings .driveBackupRows>.settingrow{
+  min-height:48px!important;
+  padding:7px 10px!important;
+  margin-bottom:7px!important;
+}
