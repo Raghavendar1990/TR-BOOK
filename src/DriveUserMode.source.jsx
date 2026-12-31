@@ -206,10 +206,6 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   }
 
   return <section className="driveBackupPanel driveBackupRows">
-    <button className="settingrow driveBackupHeading" type="button" aria-expanded={sectionOpen} onClick={() => setSectionOpen(value => !value)}>
-      <Cloud size={19}/><div><b>{t('Google Drive Backup','Google Drive Backup')}</b></div><ChevronDown size={18} style={{ transform: sectionOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform .2s ease' }}/>
-    </button>
-    {sectionOpen && <>
     <div className="settingrow driveEmailLoginRow">
       <Cloud size={19}/>
       <div className="driveEmailIdentity"><b>{expectedEmail || t('మెయిల్ అడ్రస్ లేదు','No email address')}</b></div>
@@ -250,7 +246,6 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     )}
     {busy && <p className="lockNote">{t('దయచేసి వేచి ఉండండి…','Please wait…')}</p>}
     {status && <p className="lockNote" role="status">{status}</p>}
-    </>}
   </section>;
 }
 
