@@ -1,4 +1,4 @@
-name: TR TR Personal Accountant Android APK
+name: TR Personal Accountant Android APK
 on:
   push:
     branches: [main]
@@ -274,13 +274,13 @@ jobs:
           ls -lh "$APK"
       - name: Rename APK for user download
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk
-          test -s android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/TR-PersonalAccountant.apk
+          test -s android/app/build/outputs/apk/debug/TR-PersonalAccountant.apk
       - name: Upload installable APK
         uses: actions/upload-artifact@v6
         with:
           name: TR-PersonalAccountant-APK
-          path: android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk
+          path: android/app/build/outputs/apk/debug/TR-PersonalAccountant.apk
           retention-days: 30
 
       - name: Assemble and verify signed release APK when signing secrets are configured
