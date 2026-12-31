@@ -202,13 +202,19 @@ s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0)-Math.max(0,Numbe
 
 # Add the Change action after the complete Email input. Match its stable placeholder,
 # not the whole JSX tag: the arrow in onChange (=>) contains a '>' character.
-change_button = '<button type="button" className="profileEmailChangeButton" onClick={()=>window.dispatchEvent(new Event("tr-profile-email-change"))}>Change</button>'
+# Place one Login/Logout control beside the email field; remove the old Change and Connected controls.
 email_placeholder = 'placeholder="name@example.com"/>'
-if "profileEmailConnectedBadge" not in s:
-    connected_email = '<span className="profileEmailConnectedBadge" style={{display:"inline-flex",alignItems:"center",gap:6,marginLeft:8,padding:"4px 9px",borderRadius:8,background:"#e8f7ee",border:"1px solid #9bd5ad",color:"#16733b",fontSize:12,fontWeight:700}}><CheckCircle2 size={15}/>{t("కనెక్ట్ అయింది","Connected")}</span>'
-    s = s.replace(email_placeholder, email_placeholder + '{profile.gmailConnected && ' + connected_email + '}', 1)
-if "profileEmailChangeButton" not in s:
-    if email_placeholder not in s:
-        raise SystemExit("ProfileTools patch failed: Email input placeholder not found")
-    s = s.replace(email_placeholder, email_placeholder + change_button, 1)
+old_badge = '{profile.gmailConnected && ' + connected_email + '}'
+old_change = change_button
+new_action = '<button type="button" className="profileEmailAuthButton" onClick={()=>profile.gmailConnected?onDisconnectEmail?.():onChangeEmail?.()}>{profile.gmailConnected?t("లాగౌట్","Logout"):t("లాగిన్","Login")}</button>'
+if email_placeholder not in s:
+    raise SystemExit("ProfileTools patch failed: Email input placeholder not found")
+# Rebuild the immediate action area idempotently, including prior patch versions.
+s = s.replace(email_placeholder + old_badge + old_change, email_placeholder + new_action, 1)
+s = s.replace(email_placeholder + old_change, email_placeholder + new_action, 1)
+s = s.replace(email_placeholder + old_badge, email_placeholder + new_action, 1)
+if "profileEmailAuthButton" not in s:
+    s = s.replace(email_placeholder, email_placeholder + new_action, 1)
+# Ensure the connected email itself has a green treatment.
+s = s.replace('className="extraField" type="email"', 'className={"extraField"+(profile.gmailConnected?" profileEmailConnectedField":"")} type="email"', 1)
 p.write_text(s, encoding='utf-8')
