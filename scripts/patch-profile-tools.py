@@ -204,6 +204,9 @@ s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0)-Math.max(0,Numbe
 # not the whole JSX tag: the arrow in onChange (=>) contains a '>' character.
 change_button = '<button type="button" className="profileEmailChangeButton" onClick={()=>window.dispatchEvent(new Event("tr-profile-email-change"))}>Change</button>'
 email_placeholder = 'placeholder="name@example.com"/>'
+if "profileEmailConnectedBadge" not in s:
+    connected_email = '<span className="profileEmailConnectedBadge" style={{display:"inline-flex",alignItems:"center",gap:6,marginLeft:8,padding:"4px 9px",borderRadius:8,background:"#e8f7ee",border:"1px solid #9bd5ad",color:"#16733b",fontSize:12,fontWeight:700}}><CheckCircle2 size={15}/>{t("కనెక్ట్ అయింది","Connected")}</span>'
+    s = s.replace(email_placeholder, email_placeholder + '{profile.gmailConnected && ' + connected_email + '}', 1)
 if "profileEmailChangeButton" not in s:
     if email_placeholder not in s:
         raise SystemExit("ProfileTools patch failed: Email input placeholder not found")
