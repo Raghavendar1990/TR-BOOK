@@ -1640,3 +1640,44 @@ html, body, #root { width:100%; max-width:100%; overflow-x:clip; }
   font-size:calc(12px * var(--pa-font-scale, 1))!important;
   border-radius:8px!important;
 }
+
+
+/* Final compact sizing override for the Settings > Google Drive Backup rows. */
+.app .driveBackupDisclosure.settingrow{
+  display:flex!important;
+  width:min(310px,100%)!important;
+  min-width:0!important;
+  min-height:48px!important;
+  height:48px!important;
+  padding:0 12px!important;
+  margin:8px 0!important;
+  border-radius:12px!important;
+  box-sizing:border-box!important;
+}
+.app .driveBackupRows .driveEmailLoginRow{
+  display:flex!important;
+  width:min(430px,100%)!important;
+  min-width:0!important;
+  min-height:54px!important;
+  height:54px!important;
+  padding:6px 10px!important;
+  margin:0 0 8px!important;
+  box-sizing:border-box!important;
+  border-radius:12px!important;
+  gap:8px!important;
+}
+.app .driveBackupRows .driveEmailIdentity{min-width:0!important;flex:1 1 auto!important}
+.app .driveBackupRows .driveEmailIdentity b{
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:600!important;
+}
+.app .driveBackupRows .driveEmailLoginButton{
+  width:auto!important;
+  min-width:58px!important;
+  height:30px!important;
+  min-height:30px!important;
+  padding:0 8px!important;
+  margin:0!important;
+  font-size:12px!important;
+}
