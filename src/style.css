@@ -1511,7 +1511,7 @@ body{background:#dceeff!important}
   padding:11px 13px!important;
   border:1px solid #d5e1eb!important;
   border-radius:12px!important;
-  background:#f9fcff!important;
+  background:#fff!important;
   color:#263f57!important;
   font-size:calc(16px * var(--pa-font-scale, 1))!important;
   line-height:1.4!important;
