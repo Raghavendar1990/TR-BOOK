@@ -1867,3 +1867,8 @@ html[data-pa-theme="dark"] .app .sideDrawer{background:#17202b!important;color:#
 html[data-pa-theme="dark"] .app .drawerItem{color:#e8edf4!important}
 html[data-pa-theme="dark"] .app .drawerItem.selected{background:#26384d!important}
 html[data-pa-theme="dark"] .app .empty{color:#aab7c6!important}
+
+/* Business company list: compact text sizing */
+.businessPanel .personText b{font-size:calc(12px * var(--pa-font-scale, 1))}
+.businessPanel .personText small,.businessPanel .personBal small{font-size:calc(10px * var(--pa-font-scale, 1))}
+.businessPanel .personBal b{font-size:calc(12px * var(--pa-font-scale, 1))}
