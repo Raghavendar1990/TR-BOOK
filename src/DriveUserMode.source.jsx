@@ -205,10 +205,9 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   }
 
   return <section className="driveBackupPanel driveBackupRows">
-    {expectedEmail && <div className="driveBackupEmailLine"><span><b>{t('Google ఖాతా కనెక్ట్ అయింది','Google account connected')}</b><small>{expectedEmail}</small></span><button type="button" onClick={()=>onGoogleLogin?.(true)} disabled={busy}>{t('Change','Change')}</button></div>}
     {!token ? (
       <button className="settingrow" type="button" onClick={connectDrive} disabled={busy}>
-        <Cloud size={19}/><div><b>{t('Connect Google Drive','Connect Google Drive')}</b></div><span>›</span>
+        <Cloud size={19}/><div><b>{t('ఇమెయిల్ లాగిన్','Email Login')}</b></div><span>›</span>
       </button>
     ) : (
       <>
