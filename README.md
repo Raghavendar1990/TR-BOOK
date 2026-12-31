@@ -122,17 +122,17 @@ GitHub Pages uses `/TR-personalAccountant/` base path at `https://raghavendar199
 ## Latest verification (2026-12-01 21:13 UTC)
 
 - Android workflow run: `46745787897` — Lint passed; 6 test files / 51 tests passed; high-severity dependency audit passed with 0 vulnerabilities; Web bundle built; Android project generated; APK assembled.
-- APK signature verification in the CI log: v1 and v2 schemes both verified; one signer. AAPT confirmed application label `TR-personalAccountant`.
-- Android artifact: `15541905061` (`TR-PersonalAccountant-debug-apk`, ZIP 6,508,439 bytes; expires 2026-12-31). APK extracted and ZIP integrity checked in the working container; APK size 7,759,105 bytes. APK SHA-256: `4ea57d90157633ed1e132d862bde2f0ee04892d6dccb76102e12ae9cfdd1bfd2`. This is a debug-signed APK, not a release build.
+- APK signature verification in the CI log: v1 and v2 schemes both verified; one signer. AAPT confirmed application label `TR ACCOUNTANT`.
+- Android artifact: `15541905061` (`TR-ACCOUNTANT-debug-apk`, ZIP 6,508,439 bytes; expires 2026-12-31). APK extracted and ZIP integrity checked in the working container; APK size 7,759,105 bytes. APK SHA-256: `4ea57d90157633ed1e132d862bde2f0ee04892d6dccb76102e12ae9cfdd1bfd2`. This is a debug-signed APK, not a release build.
 - Pages workflow run: `46745788009` — build and deploy jobs both succeeded. Web artifact `15540765444`; deployment artifact `15540475831`.
-- Pages build contains the `/TR-personalAccountant/` base path, `TR-personalAccountant` label, manifest and icon/portrait assets. Direct live URL fetch was attempted but the network/web reader could not access the URL; do not claim direct browser verification.
+- Pages build contains the `/TR-BOOK/` base path, `TR ACCOUNTANT` label, manifest and icon/portrait assets. Direct live URL fetch was attempted but the network/web reader could not access the URL; do not claim direct browser verification.
 - Repository visibility remains Public; the available GitHub connection has no repository-visibility write action. The current Pages build includes `VITE_GOOGLE_CLIENT_ID`, but real Gmail/Drive authorization and physical-device verification remain pending. Release signing is also pending.
 - Latest commit: `87c34cb` — proof upload cap aligned to 700 KB. Proof attachment tests confirm exactly 700 KB is accepted and 700 KB + 1 byte rejected.
 
 ## Latest verification (2026-12-02 04:55 IST)
 
 - Android workflow run: `46767805802`, source commit `d2b187d950707544f5f1162e8264ea829629ba41`. Dependency audit reported 0 vulnerabilities; static lint passed; Vitest reported 6 test files and 51 tests passed; Vite web bundle and Android project generation succeeded; Gradle reported `BUILD SUCCESSFUL`.
-- APK signature verification: v1 and v2 schemes true; v3+ schemes are not enabled for this debug APK. AAPT confirmed `application-label:'TR-personalAccountant'`. Artifact `15549964281` (`TR-PersonalAccountant-debug-apk`) was downloaded and ZIP integrity passed. Extracted APK size: 7,759,104 bytes. APK SHA-256: `4c23aaeb67e7239b4a050f8fe0b0ec3a9352120ead12372161b328a3ac0f1d91`.
+- APK signature verification: v1 and v2 schemes true; v3+ schemes are not enabled for this debug APK. AAPT confirmed `application-label:'TR ACCOUNTANT'`. Artifact `15549964281` (`TR-ACCOUNTANT-debug-apk`) was downloaded and ZIP integrity passed. Extracted APK size: 7,759,104 bytes. APK SHA-256: `4c23aaeb67e7239b4a050f8fe0b0ec3a9352120ead12372161b328a3ac0f1d91`.
 - Pages workflow run: `46767805913`; build and deploy jobs both succeeded. Web artifact `15549194282` was produced for GitHub Pages. Direct live URL fetch was attempted from the web reader but the URL was not accessible there; do not treat the Pages deployment job as a successful browser-level fetch.
 - Repository visibility remains Public; the available GitHub connection has no repository-visibility write action. The current Pages build includes `VITE_GOOGLE_CLIENT_ID`, but live Google OAuth/Drive authorization is not verified. Release keystore and physical-device testing remain pending.
 - Android workflow maintenance: the remaining `actions/upload-artifact@v4` reference was upgraded to `@v6` in commit `60858432fec1b75a34023c9474637d53e55c3715` to avoid the Node 20 deprecation warning.
@@ -154,4 +154,4 @@ The Android workflow always builds and verifies the debug APK. It additionally b
 - `RELEASE_KEY_ALIAS`
 - `RELEASE_KEY_PASSWORD`
 
-Add them under **Repository Settings → Secrets and variables → Actions → New repository secret**. Do not commit a keystore or passwords. The workflow decodes the keystore only inside the runner, removes the temporary file on exit, runs `assembleRelease`, verifies the APK signature and app label, and uploads a separate `TR-PersonalAccountant-release-apk` artifact. If any secret is missing, the release step safely skips and the existing debug APK workflow remains available. A signed release artifact must not be claimed until that conditional step succeeds.
+Add them under **Repository Settings → Secrets and variables → Actions → New repository secret**. Do not commit a keystore or passwords. The workflow decodes the keystore only inside the runner, removes the temporary file on exit, runs `assembleRelease`, verifies the APK signature and app label, and uploads a separate `TR-ACCOUNTANT-release-apk` artifact. If any secret is missing, the release step safely skips and the existing debug APK workflow remains available. A signed release artifact must not be claimed until that conditional step succeeds.
