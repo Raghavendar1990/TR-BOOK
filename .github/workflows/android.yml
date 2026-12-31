@@ -1,4 +1,4 @@
-name: TR ACCOUNTANT Android APK
+name: TR Personal Accountant Android APK
 on:
   push:
     branches: [main]
