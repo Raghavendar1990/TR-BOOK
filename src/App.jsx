@@ -3,7 +3,7 @@ import { translate } from './i18n.js';
 import {
   Search, Plus, ArrowDownLeft, ArrowUpRight, Users, FileText, Settings, ChevronRight, Menu,
   Wallet, Download, Share2, X, Check, Languages, LockKeyhole, Trash2, Calculator, History, UserRound,
-  Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, BookOpen, AlertCircle, Fingerprint
+  Pencil, Paperclip, Mail, MessageCircle, ShieldCheck, BookOpen, AlertCircle, Fingerprint, Cloud
 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
