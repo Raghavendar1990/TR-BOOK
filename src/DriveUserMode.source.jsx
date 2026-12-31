@@ -49,7 +49,7 @@ async function driveRequest(url, token, options = {}) {
 }
 
 // Shared OAuth scopes are requested by App.jsx: openid email https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.appdata
-export function DriveBackupPanel({ backupData, onRestore, clientId = '', expectedEmail = '', sharedAccessToken = '', onGoogleLogin, lang = 'te' }) {
+export function DriveBackupPanel({ backupData, onRestore, clientId = '', expectedEmail = '', sharedAccessToken = '', onGoogleLogin, onGoogleLogout, lang = 'te' }) {
   const te = lang === 'te';
   const t = (teText, enText) => te ? teText : enText;
   const [token, setToken] = useState('');
@@ -205,11 +205,10 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   }
 
   return <section className="driveBackupPanel driveBackupRows">
-    {!token ? (
-      <button className="settingrow" type="button" onClick={connectDrive} disabled={busy}>
-        <Cloud size={19}/><div><b>{t('ఇమెయిల్ లాగిన్','Email Login')}</b></div><span>›</span>
-      </button>
-    ) : (
+    <button className="settingrow" type="button" onClick={expectedEmail ? async () => { await onGoogleLogout?.(); setToken(''); setEncryptionKey(null); setBackups([]); setSelectedId(''); setStatus(''); } : connectDrive} disabled={busy}>
+      <Cloud size={19}/><div><b>{expectedEmail ? t('లాగౌట్','Logout') : t('లాగిన్','Login')}</b></div><span>›</span>
+    </button>
+    {token ? (
       <>
         <button className="settingrow" type="button" onClick={createBackup} disabled={busy}>
           <CloudUpload size={19}/><div><b>{t('Backup Now','Backup Now')}</b></div><span>›</span>
