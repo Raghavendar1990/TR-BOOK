@@ -178,7 +178,7 @@ s = re.sub(r"(<label[^>]*>)(?:(?!</label>).)*(?:Email|ఇమెయిల్|ఈ�
 
 
 # Ensure ProfilePanel receives the email authentication callbacks used by its Login/Logout control.
-profile_sig = re.search(r'(function\\s+ProfilePanel\\s*\\(\\s*\\{)([^}]*)(\\}\\s*\\))', s)
+profile_sig = re.search(r'(function\s+ProfilePanel\s*\(\s*\{)([^}]*)(\}\s*\))', s)
 if profile_sig:
     props = profile_sig.group(2)
     for prop in ('onChangeEmail', 'onDisconnectEmail'):
