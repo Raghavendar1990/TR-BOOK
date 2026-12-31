@@ -1748,3 +1748,42 @@ html, body, #root { width:100%; max-width:100%; overflow-x:clip; }
   padding:7px 10px!important;
   margin-bottom:7px!important;
 }
+
+
+/* Registration refresh: full blue page, larger app icon above the form. */
+.registrationPage{
+  background:linear-gradient(155deg,#0756C9 0%,#087FE8 52%,#20A7F5 100%)!important;
+  min-height:100dvh!important;
+  padding-top:calc(env(safe-area-inset-top,0px) + 28px)!important;
+}
+.registrationCard{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#fff!important;
+  padding:10px 22px 24px!important;
+}
+.registrationCard .lockLogoImg{
+  width:112px!important;
+  height:112px!important;
+  border-radius:26px!important;
+  margin:0 auto 18px!important;
+  box-shadow:0 8px 24px rgba(0,25,90,.25)!important;
+}
+.registrationCard h1{color:#fff!important;margin:8px 0!important}
+.registrationCard p{color:#e5f3ff!important}
+.registrationCard label{color:#fff!important}
+.registrationCard .field,
+.registrationCard input:not(.field){
+  background:#fff!important;
+  color:#173b5d!important;
+  border:1px solid #d7e9fb!important;
+}
+.registrationCard .field::placeholder{color:#8ca5bf!important}
+.registrationCard .lockNote{color:#e5f3ff!important}
+.registrationCard .lockNote:first-of-type{color:#ffe4e4!important}
+.registrationCard .primary{
+  background:#fff!important;
+  color:#0756C9!important;
+  box-shadow:0 5px 16px rgba(0,25,90,.18)!important;
+}
