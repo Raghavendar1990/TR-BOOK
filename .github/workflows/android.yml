@@ -267,7 +267,10 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
-          "$AAPT" dump badging "$APK" | grep -F "application-label:'Personal Accountant'"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf "%s\\n" "$BADGING" | grep -F "application-label:'Personal Accountant'"
+          printf "%s\\n" "$BADGING" | grep -F "package: name='com.trpersonalaccount.app'"
+          echo "Verified Android app label: Personal Accountant"
           ls -lh "$APK"
       - name: Rename APK for user download
         run: |
