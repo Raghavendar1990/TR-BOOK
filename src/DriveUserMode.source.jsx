@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck, Clock } from 'lucide-react';
+import { Cloud, CloudDownload, CloudUpload, Smartphone, House, ShieldCheck, Clock, ChevronDown } from 'lucide-react';
 import { buildDriveMultipartBody, createDriveEncryptionKey, decryptDriveBackupWithKey, encryptDriveBackupWithKey, bytesToBase64 } from './driveCrypto.js';
 import { isValidBackup } from './ledger.js';
 
@@ -58,6 +58,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   const [selectedId, setSelectedId] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const [sectionOpen, setSectionOpen] = useState(false);
   const [autoOpen, setAutoOpen] = useState(false);
   const [autoEnabled, setAutoEnabled] = useState(() => localStorage.getItem('tr-drive-auto-enabled') === 'true');
   const [autoFrequency, setAutoFrequency] = useState(() => localStorage.getItem('tr-drive-auto-frequency') || 'daily');
@@ -205,6 +206,10 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
   }
 
   return <section className="driveBackupPanel driveBackupRows">
+    <button className="settingrow driveBackupHeading" type="button" aria-expanded={sectionOpen} onClick={() => setSectionOpen(value => !value)}>
+      <Cloud size={19}/><div><b>{t('Google Drive Backup','Google Drive Backup')}</b></div><ChevronDown size={18} style={{ transform: sectionOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform .2s ease' }}/>
+    </button>
+    {sectionOpen && <>
     <button className="settingrow" type="button" onClick={expectedEmail ? async () => { await onGoogleLogout?.(); setToken(''); setEncryptionKey(null); setBackups([]); setSelectedId(''); setStatus(''); } : connectDrive} disabled={busy}>
       <Cloud size={19}/><div><b>{expectedEmail ? t('లాగౌట్','Logout') : t('లాగిన్','Login')}</b></div><span>›</span>
     </button>
@@ -214,7 +219,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
           <CloudUpload size={19}/><div><b>{t('Backup Now','Backup Now')}</b></div><span>›</span>
         </button>
         <button className="settingrow" type="button" onClick={restoreSelected} disabled={busy}>
-          <CloudDownload size={19}/><div><b>{t('Restore','Restore')}</b></div><span>›</span>
+          <CloudDownload size={19}/><div><b>{t('Restore Now','Restore Now')}</b></div><span>›</span>
         </button>
         <button className="settingrow" type="button" onClick={() => setAutoOpen(value => !value)}>
           <Clock size={19}/><div><b>{t('Auto Backup','Auto Backup')}</b><small>{autoEnabled ? t('ఆన్','On') : t('ఆఫ్','Off')}</small></div><span>›</span>
@@ -241,6 +246,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     )}
     {busy && <p className="lockNote">{t('దయచేసి వేచి ఉండండి…','Please wait…')}</p>}
     {status && <p className="lockNote" role="status">{status}</p>}
+    </>}
   </section>;
 }
 
