@@ -418,9 +418,16 @@ export default function App() {
   async function signOutGmail() {
     try {
       setGmailBusy(true);
+      // Clear the shared OAuth token as well as the saved account identity so the
+      // Drive panel cannot immediately reconnect using a stale access token.
+      const accessToken = googleAccessToken;
+      setGoogleAccessToken('');
       const updatedProfile = { ...extras.profile, gmailConnected: false, gmailAccountEmail: '', gmailPhoto: '' };
       const saved = await saveExtras({ ...extras, profile: updatedProfile });
       if (!saved) throw new Error('Could not update Gmail sign-in status');
+      if (accessToken && window.google?.accounts?.oauth2?.revoke) {
+        window.google.accounts.oauth2.revoke(accessToken, () => {});
+      }
       setGmailStatus(text('Gmail నుంచి Logout అయ్యారు','Signed out from Gmail in this app'));
     } catch (error) {
       const message = error?.message || text('Logout చేయలేకపోయాం','Could not sign out');
