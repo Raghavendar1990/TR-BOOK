@@ -204,8 +204,8 @@ s = s.replace('₹{money(emiAmount*Math.max(0,Number(emi.m)||0)-Math.max(0,Numbe
 # not the whole JSX tag: the arrow in onChange (=>) contains a '>' character.
 # Place one Login/Logout control beside the email field; remove the old Change and Connected controls.
 email_placeholder = 'placeholder="name@example.com"/>'
-old_badge = '{profile.gmailConnected && ' + connected_email + '}'
-old_change = change_button
+old_badge = ''
+old_change = ''
 new_action = '<button type="button" className="profileEmailAuthButton" onClick={()=>profile.gmailConnected?onDisconnectEmail?.():onChangeEmail?.()}>{profile.gmailConnected?t("లాగౌట్","Logout"):t("లాగిన్","Login")}</button>'
 if email_placeholder not in s:
     raise SystemExit("ProfileTools patch failed: Email input placeholder not found")
