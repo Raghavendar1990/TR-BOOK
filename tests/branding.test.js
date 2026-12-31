@@ -116,7 +116,8 @@ describe('Personal Accountant product identity and Drive key handling', () => {
     const app = read('../src/App.jsx');
     expect(app).toContain('checked={pinBiometric} onChange={e=>setPinBiometric(e.target.checked)}');
     expect(app).not.toContain('checked={pinBiometric} disabled={!lockConfig&&native}');
-    expect(app).toContain('Fingerprint Lock is available only in the Android APK');
+    expect(app).not.toContain('Fingerprint Lock is available only in the Android APK');
+    expect(app).not.toContain('The ledger is AES-GCM encrypted with your PIN');
   });
 
   it('keeps PIN and fingerprint lock for cold launch only, never app switching', () => {
