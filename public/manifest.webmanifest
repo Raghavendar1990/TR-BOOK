@@ -1,6 +1,6 @@
 {
-  "name": "TR Personal Accountant",
-  "short_name": "TR Personal Accountant",
+  "name": "TR-personalAccountant",
+  "short_name": "TR-personalAccountant",
   "description": "వ్యక్తిగత ఖాతాలు, చిట్టి మరియు లెక్కల యాప్",
   "start_url": "./",
   "scope": "./",
