@@ -17,8 +17,8 @@ describe('Android APK workflow reliability', () => {
     expect(verify).toBeGreaterThan(-1);
     expect(upload).toBeGreaterThan(verify);
     expect(workflow).toContain('verify --verbose "$APK"');
-    expect(workflow).toContain('name: TR-ACCOUNTANT-APK');
-    expect(workflow).toContain('android/app/build/outputs/apk/debug/TR-ACCOUNTANT.apk');
+    expect(workflow).toContain('name: TR-PersonalAccountant-APK');
+    expect(workflow).toContain('android/app/build/outputs/apk/debug/TR-PersonalAccountant.apk');
   });
 
   it('builds and uploads a release APK only after all signing secrets are supplied and the APK verifies', () => {
@@ -29,7 +29,7 @@ describe('Android APK workflow reliability', () => {
     expect(workflow).toContain('assembleRelease');
     expect(workflow).toContain('verify --verbose "$APK"');
     expect(workflow).toContain("if: steps.release.outputs.available == 'true'");
-    expect(workflow).toContain('name: TR-ACCOUNTANT-release-apk');
+    expect(workflow).toContain('name: TR-PersonalAccountant-release-apk');
     expect(workflow).toContain('trap \'rm -f "$KEYSTORE"\' EXIT');
   });
 
