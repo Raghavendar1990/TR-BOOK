@@ -194,14 +194,14 @@ if _email_start >= 0:
     if _next_label < 0:
         _next_label = min(len(s), _email_start + 5000)
     _email_region = s[_email_start:_next_label]
-    _auth_pattern = r'<button(?=[^>]*(?:profileEmailAuthButton|onClick=\\{\\(\\)=>profile\\.gmailConnected))[^>]*>.*?</button>'
+    _auth_pattern = r'<button(?=[^>]*(?:profileEmailAuthButton|onClick=\{\(\)=>profile\.gmailConnected))[^>]*>.*?</button>'
     _auth_matches = list(re.finditer(_auth_pattern, _email_region, flags=re.S))
     if len(_auth_matches) > 1:
         for _match in reversed(_auth_matches[1:]):
             _email_region = _email_region[:_match.start()] + _email_region[_match.end():]
         s = s[:_email_start] + _email_region + s[_next_label:]
     # Also remove legacy standalone Login/Logout action buttons in this email block.
-    _legacy = r'<button(?=[^>]*className="(?:secondary|profileEmail[^"]*)")[^>]*>\\s*(?:Login|Logout|లాగిన్|లాగౌట్)\\s*</button>'
+    _legacy = r'<button(?=[^>]*className="(?:secondary|profileEmail[^"]*)")[^>]*>\s*(?:Login|Logout|లాగిన్|లాగౌట్)\s*</button>'
     _email_region = s[_email_start:s.find('<label', _email_start + 1) if s.find('<label', _email_start + 1) >= 0 else min(len(s), _email_start + 5000)]
     _email_region = re.sub(_legacy, '', _email_region, flags=re.I)
     _end = s.find('<label', _email_start + 1)
@@ -263,7 +263,7 @@ s = s.replace('className="extraField" type="email"', 'className={"extraField"+(p
 # Keep exactly one authentication action in the profile email area.
 # Remove duplicate Login/Logout controls left by earlier patch versions.
 import re
-_email_actions = re.findall(r'<button\\b(?=[^>]*profileEmailAuthButton)[^>]*>.*?</button>', s, flags=re.S)
+_email_actions = re.findall(r'<button\b(?=[^>]*profileEmailAuthButton)[^>]*>.*?</button>', s, flags=re.S)
 if len(_email_actions) > 1:
     _first = _email_actions[0]
     _seen = False
@@ -273,6 +273,6 @@ if len(_email_actions) > 1:
             _seen = True
             return match.group(0)
         return ''
-    s = re.sub(r'<button\\b(?=[^>]*profileEmailAuthButton)[^>]*>.*?</button>', _keep_one_email_action, s, flags=re.S)
+    s = re.sub(r'<button\b(?=[^>]*profileEmailAuthButton)[^>]*>.*?</button>', _keep_one_email_action, s, flags=re.S)
 
 p.write_text(s, encoding='utf-8')
