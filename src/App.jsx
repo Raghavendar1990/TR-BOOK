@@ -355,7 +355,7 @@ export default function App() {
             ]
           }
         });
-        accessToken = login?.result?.accessToken || '';
+        accessToken = login?.result?.accessToken?.token || (typeof login?.result?.accessToken === 'string' ? login.result.accessToken : '');
         if (!accessToken) {
           const cancelled = login?.result?.responseType === 'cancel' || login?.result?.cancelled === true;
           if (cancelled) return '';
