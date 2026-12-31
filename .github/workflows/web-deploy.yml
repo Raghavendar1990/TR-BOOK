@@ -1,4 +1,4 @@
-name: TR Personal Accountant Web Deploy
+name: TR-personalAccountant Web Deploy
 on:
   push:
     branches: [main]
