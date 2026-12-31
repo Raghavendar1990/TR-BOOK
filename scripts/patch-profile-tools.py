@@ -186,6 +186,28 @@ if profile_sig:
             props += ', ' + prop
     s = s[:profile_sig.start(2)] + props + s[profile_sig.end(2):]
 
+# Remove any duplicate Login/Logout buttons rendered below the email row.
+# Keep only the first auth button immediately after the email input.
+_email_start = s.find('placeholder="name@example.com"')
+if _email_start >= 0:
+    _next_label = s.find('<label', _email_start + 1)
+    if _next_label < 0:
+        _next_label = min(len(s), _email_start + 5000)
+    _email_region = s[_email_start:_next_label]
+    _auth_pattern = r'<button(?=[^>]*(?:profileEmailAuthButton|onClick=\\{\\(\\)=>profile\\.gmailConnected))[^>]*>.*?</button>'
+    _auth_matches = list(re.finditer(_auth_pattern, _email_region, flags=re.S))
+    if len(_auth_matches) > 1:
+        for _match in reversed(_auth_matches[1:]):
+            _email_region = _email_region[:_match.start()] + _email_region[_match.end():]
+        s = s[:_email_start] + _email_region + s[_next_label:]
+    # Also remove legacy standalone Login/Logout action buttons in this email block.
+    _legacy = r'<button(?=[^>]*className="(?:secondary|profileEmail[^"]*)")[^>]*>\\s*(?:Login|Logout|లాగిన్|లాగౌట్)\\s*</button>'
+    _email_region = s[_email_start:s.find('<label', _email_start + 1) if s.find('<label', _email_start + 1) >= 0 else min(len(s), _email_start + 5000)]
+    _email_region = re.sub(_legacy, '', _email_region, flags=re.I)
+    _end = s.find('<label', _email_start + 1)
+    if _end < 0: _end = min(len(s), _email_start + 5000)
+    s = s[:_email_start] + _email_region + s[_end:]
+
 p.write_text(s, encoding='utf-8')
 
 
