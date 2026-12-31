@@ -15,7 +15,7 @@ A mobile-first personal ledger with a Khatabook-inspired flow (original implemen
 - Android launcher role: remains a normal app-drawer app and can also be selected manually as the Android Home app
 - Android launcher icon assets are rasterized directly from `public/tr-accountant-icon.jpg` into regular, round and foreground icon layers
 - The same JPEG is used directly for the browser favicon, app splash, header logo and lock screen.
-- Android local JSON backups are stored in the app-private `TR BOOK` folder; restore also checks the legacy `TR Personal Accountant` folder
+- Android local JSON backups are stored in the app-private `TR BOOK` folder; restore also checks the legacy `TR ACCOUNTANT` folder
 
 
 ## Web deployment (GitHub Pages)
