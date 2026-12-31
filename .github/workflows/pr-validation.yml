@@ -1,0 +1,49 @@
+name: Pull Request Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/business-privacy-pin]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Unpack compressed source modules
+        run: |
+          gzip -dc src/ProfileTools.jsx.gz > src/ProfileTools.jsx
+          python3 scripts/patch-profile-tools.py
+          cp src/DriveUserMode.source.jsx src/DriveUserMode.jsx
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Static lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build web bundle
+        run: npm run build
+        env:
+          VITE_BASE_PATH: /TR-personalAccountant/
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
