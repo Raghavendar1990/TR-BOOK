@@ -1584,3 +1584,11 @@ html, body, #root { width:100%; max-width:100%; overflow-x:clip; }
   .app .extraPanel { box-sizing:border-box; }
 }
 .lockCard .field{font-size:16px;letter-spacing:normal;text-align:left}
+
+/* Collapsible display preferences: keep the Settings page compact by default. */
+.displaySettingsDisclosure{margin:14px 0 16px}
+.displaySettingsDisclosure>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 2px 10px;color:#0284C7;font-size:calc(14px * var(--pa-font-scale, 1));font-weight:800;cursor:pointer;user-select:none}
+.displaySettingsDisclosure>summary::-webkit-details-marker{display:none}
+.displaySettingsChevron{font-size:25px;line-height:1;transition:transform .18s ease;color:#17618f}
+.displaySettingsDisclosure[open]>.displaySettingsChevron{transform:rotate(180deg)}
+.displaySettingsDisclosure>.settingrow{margin-bottom:9px}
