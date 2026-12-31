@@ -1,4 +1,4 @@
-name: TR ACCOUNTANT Web Deploy
+name: TR Personal Accountant Web Deploy
 on:
   push:
     branches: [main]
@@ -22,7 +22,7 @@ jobs:
       - name: Upload generated source modules before validation
         uses: actions/upload-artifact@v6
         with:
-          name: TRACCOUNTANT-source-preflight
+          name: TR-PersonalAccountant-source-preflight
           path: |
             src/ProfileTools.jsx
           retention-days: 2
@@ -42,7 +42,7 @@ jobs:
       - name: Upload dependency audit and generated lockfile
         uses: actions/upload-artifact@v6
         with:
-          name: TR-ACCOUNTANT-dependency-audit
+          name: TR-PersonalAccountant-dependency-audit
           path: |
             audit-before.json
             audit-after.json
@@ -57,12 +57,12 @@ jobs:
       - name: Build for GitHub Pages project path
         run: npm run build
         env:
-          VITE_BASE_PATH: /TR-BOOK/
+          VITE_BASE_PATH: /TR-personalAccountant/
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
       - name: Upload web build ZIP
         uses: actions/upload-artifact@v6
         with:
-          name: TR-ACCOUNTANT-web-build
+          name: TR-PersonalAccountant-web-build
           path: dist/
           retention-days: 30
       - name: Upload GitHub Pages artifact
