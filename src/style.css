@@ -1833,3 +1833,37 @@ html, body, #root { width:100%; max-width:100%; overflow-x:clip; }
   .registrationCard{padding:8px 14px 22px!important}
   .registrationCard .lockLogoImg{width:104px!important;height:104px!important}
 }
+
+
+/* User-selected app theme (persisted in Display Settings). */
+html[data-pa-theme="dark"] body{background:#10151d!important;color:#e8edf4!important}
+html[data-pa-theme="dark"] .app{background:#10151d!important;color:#e8edf4!important}
+html[data-pa-theme="dark"] .app .settingrow,
+html[data-pa-theme="dark"] .app .extraPanel,
+html[data-pa-theme="dark"] .app .person,
+html[data-pa-theme="dark"] .app .tx,
+html[data-pa-theme="dark"] .app .profileCardShell,
+html[data-pa-theme="dark"] .app .ledgerHead,
+html[data-pa-theme="dark"] .app .history,
+html[data-pa-theme="dark"] .app .settings details{
+  background:#1b2430!important;color:#e8edf4!important;border-color:#344253!important;
+}
+html[data-pa-theme="dark"] .app h1,
+html[data-pa-theme="dark"] .app h2,
+html[data-pa-theme="dark"] .app h3,
+html[data-pa-theme="dark"] .app b,
+html[data-pa-theme="dark"] .app label,
+html[data-pa-theme="dark"] .app small,
+html[data-pa-theme="dark"] .app p{color:inherit}
+html[data-pa-theme="dark"] .app input:not([type="range"]),
+html[data-pa-theme="dark"] .app select,
+html[data-pa-theme="dark"] .app textarea,
+html[data-pa-theme="dark"] .app .field,
+html[data-pa-theme="dark"] .app .extraField{
+  background:#252f3c!important;color:#f1f5f9!important;border-color:#465568!important;color-scheme:dark;
+}
+html[data-pa-theme="dark"] .app .top,
+html[data-pa-theme="dark"] .app .sideDrawer{background:#17202b!important;color:#f1f5f9!important;border-color:#344253!important}
+html[data-pa-theme="dark"] .app .drawerItem{color:#e8edf4!important}
+html[data-pa-theme="dark"] .app .drawerItem.selected{background:#26384d!important}
+html[data-pa-theme="dark"] .app .empty{color:#aab7c6!important}
