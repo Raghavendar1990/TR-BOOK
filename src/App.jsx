@@ -1013,7 +1013,8 @@ export default function App() {
     } else {
       setLocked(false);
       setPinBiometric(false);
-      setLockModal(true);
+      setLockModal(false);
+      setNotice(text('Logout చేయడానికి ముందుగా Settings లో PIN Lock సెటప్ చేయండి','Set up PIN Lock in Settings before using Logout'));
     }
   }
 
