@@ -210,9 +210,13 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
       <Cloud size={19}/><div><b>{t('Google Drive Backup','Google Drive Backup')}</b></div><ChevronDown size={18} style={{ transform: sectionOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform .2s ease' }}/>
     </button>
     {sectionOpen && <>
-    <button className="settingrow" type="button" onClick={expectedEmail ? async () => { await onGoogleLogout?.(); setToken(''); setEncryptionKey(null); setBackups([]); setSelectedId(''); setStatus(''); } : connectDrive} disabled={busy}>
-      <Cloud size={19}/><div><b>{expectedEmail ? t('లాగౌట్','Logout') : t('లాగిన్','Login')}</b></div><span>›</span>
-    </button>
+    <div className="settingrow driveEmailLoginRow">
+      <Cloud size={19}/>
+      <div className="driveEmailIdentity"><b>{expectedEmail || t('మెయిల్ అడ్రస్ లేదు','No email address')}</b></div>
+      <button className="secondary driveEmailLoginButton" type="button" onClick={expectedEmail ? async () => { await onGoogleLogout?.(); setToken(''); setEncryptionKey(null); setBackups([]); setSelectedId(''); setStatus(''); } : connectDrive} disabled={busy}>
+        {expectedEmail ? t('లాగౌట్','Logout') : t('లాగిన్','Login')}
+      </button>
+    </div>
     {token && (
       <>
         <button className="settingrow" type="button" onClick={createBackup} disabled={busy}>
