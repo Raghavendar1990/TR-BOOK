@@ -225,6 +225,17 @@ s = s.replace(email_placeholder + old_change, email_placeholder + new_action, 1)
 s = s.replace(email_placeholder + old_badge, email_placeholder + new_action, 1)
 if "profileEmailAuthButton" not in s:
     s = s.replace(email_placeholder, email_placeholder + new_action, 1)
+# Clear the profile email field immediately after Gmail logout.
+# The registration/default email must not remain visible in the editor.
+import re
+_email_input = re.search(r'<input(?=[^>]*type="email")[^>]*>', s, flags=re.S)
+if _email_input:
+    _tag = _email_input.group(0)
+    _value = re.search(r'value=\{[^}]*\}', _tag)
+    if _value:
+        _new_value = "value={profile.gmailConnected?(profile.gmailAccountEmail||profile.email||''):''}"
+        _tag = _tag[:_value.start()] + _new_value + _tag[_value.end():]
+        s = s[:_email_input.start()] + _tag + s[_email_input.end():]
 # Ensure the connected email itself has a green treatment.
 s = s.replace('className="extraField" type="email"', 'className={"extraField"+(profile.gmailConnected?" profileEmailConnectedField":"")} type="email"', 1)
 # Keep exactly one authentication action in the profile email area.
