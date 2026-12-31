@@ -208,7 +208,7 @@ export function DriveBackupPanel({ backupData, onRestore, clientId = '', expecte
     <button className="settingrow" type="button" onClick={expectedEmail ? async () => { await onGoogleLogout?.(); setToken(''); setEncryptionKey(null); setBackups([]); setSelectedId(''); setStatus(''); } : connectDrive} disabled={busy}>
       <Cloud size={19}/><div><b>{expectedEmail ? t('లాగౌట్','Logout') : t('లాగిన్','Login')}</b></div><span>›</span>
     </button>
-    {token ? (
+    {token && (
       <>
         <button className="settingrow" type="button" onClick={createBackup} disabled={busy}>
           <CloudUpload size={19}/><div><b>{t('Backup Now','Backup Now')}</b></div><span>›</span>
