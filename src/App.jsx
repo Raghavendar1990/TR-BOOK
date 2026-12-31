@@ -157,11 +157,9 @@ export default function App() {
   });
   const [tab, setTab] = useState(() => {
     try {
-      // Browser only: restore the last page after a web refresh. APK keeps its normal startup page.
-      if (!native) {
-        const lastScreen = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}');
-        if (typeof lastScreen.tab === 'string' && lastScreen.tab.trim()) return lastScreen.tab;
-      }
+      // Restore the last open page in both the web app and Android APK.
+      const lastScreen = JSON.parse(localStorage.getItem('tr-accountant-last-screen') || '{}');
+      if (typeof lastScreen.tab === 'string' && defaultTabOptions.includes(lastScreen.tab)) return lastScreen.tab;
       const saved = localStorage.getItem('tr-accountant-default-page');
       return defaultTabOptions.includes(saved) ? saved : 'home';
     } catch {
@@ -218,14 +216,13 @@ export default function App() {
   const [backupPassphraseConfirm, setBackupPassphraseConfirm] = useState('');
   const [pendingLocalImport, setPendingLocalImport] = useState(null);
 
-  // Keep the last open screen when Android backgrounds or recreates the WebView.
+  // Keep the last open screen across browser refreshes and Android WebView recreation.
   useEffect(() => {
-    // Persist refresh position only in the web app; do not change APK startup behavior.
-    if (native) return;
     try {
+      // A ledger needs its selected account object; fall back to the Accounts page on restart.
+      const safeTab = tab === 'ledger' ? 'home' : tab;
       localStorage.setItem('tr-accountant-last-screen', JSON.stringify({
-        tab, active: active ? { id: active.id } : null,
-        savedAt: Date.now()
+        tab: safeTab, active: null, savedAt: Date.now()
       }));
     } catch {}
   }, [tab, active]);
