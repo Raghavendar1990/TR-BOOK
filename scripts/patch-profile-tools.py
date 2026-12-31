@@ -176,6 +176,16 @@ if "monthly EMI amortization schedule" not in s:
 s = s.replace("import { Calculator, UserRound, Camera, Save, CheckCircle2 } from 'lucide-react';", "import { Calculator, UserRound, Camera, Save, CheckCircle2, Mail } from 'lucide-react';")
 s = re.sub(r"(<label[^>]*>)(?:(?!</label>).)*(?:Email|ఇమెయిల్|ఈమెయిల్)(?:(?!</label>).)*(</label>)", lambda m: m.group(1) + '<Mail size={16} style={{display:"inline-block",verticalAlign:"middle",marginRight:6}} />' + m.group(0)[len(m.group(1)): -len(m.group(2))] + m.group(2), s, count=1, flags=re.I)
 
+
+# Ensure ProfilePanel receives the email authentication callbacks used by its Login/Logout control.
+profile_sig = re.search(r'(function\\s+ProfilePanel\\s*\\(\\s*\\{)([^}]*)(\\}\\s*\\))', s)
+if profile_sig:
+    props = profile_sig.group(2)
+    for prop in ('onChangeEmail', 'onDisconnectEmail'):
+        if prop not in props:
+            props += ', ' + prop
+    s = s[:profile_sig.start(2)] + props + s[profile_sig.end(2):]
+
 p.write_text(s, encoding='utf-8')
 
 
