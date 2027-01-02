@@ -151,8 +151,8 @@ export function BusinessPanel({ data = {}, onSave, lang = 'te', verifyPrivacyPin
       doc.setFont('helvetica','normal');doc.setFontSize(9);
       const addTotal=(label,value,bold=false)=>{if(bold)doc.setFont('helvetica','bold');doc.text(label,labelX,y);doc.text('Rs. '+money(value),valueX,y,{align:'right'});y+=6;doc.setFont('helvetica','normal');};
       addTotal('Taxable amount',rows.taxableTotal);
-      if(invoice.supplyType==='inter')addTotal('IGST',rows.igst);
-      else {addTotal('CGST',rows.cgst);addTotal('SGST',rows.sgst);}
+      if(invoice.gstMode!=='without'){if(invoice.supplyType==='inter')addTotal('IGST',rows.igst);
+      else {addTotal('CGST',rows.cgst);addTotal('SGST',rows.sgst);}}
       doc.setDrawColor(110,130,150);doc.line(labelX,y-2,pageWidth-14,y-2);y+=4;addTotal('Grand Total',rows.grandTotal,true);
       if(y>255){doc.addPage();y=20;}doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('For '+String(company.name),pageWidth-14,y+3,{align:'right'});if(company.signature){const fmt=company.signature.startsWith('data:image/png')?'PNG':company.signature.startsWith('data:image/webp')?'WEBP':'JPEG';doc.addImage(company.signature,fmt,pageWidth-58,y+5,38,18);y+=25;}else{y+=9;}doc.setFont('helvetica','normal');doc.text('Authorized Signatory',pageWidth-14,y+2,{align:'right'});
       const safeCompanyName=String(company.name||'Business').replace(/[^a-z0-9-_ ]/gi,'').trim().replace(/\s+/g,'-');
