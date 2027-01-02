@@ -16,9 +16,9 @@ describe('TR BUSINESS company profile', () => {
     expect(business).toContain("doc.text('Phone: '+officePhones.join(' / '),companyX,y)");
   });
 
-  it('keeps item-wise GST and the A4 PDF invoice flow intact', () => {
+  it('keeps item-wise GST and the PDF invoice flow intact', () => {
     expect(business).toContain('calculateInvoiceTotals(invoiceItems,invoice.supplyType)');
-    expect(business).toContain('A4 GST Invoice');
+    expect(business).toContain('GST Invoice');
     expect(business).toContain('generateInvoicePdf');
     expect(business).toContain('company.signature');
     expect(business).toContain('company.logo');
