@@ -18,8 +18,12 @@ describe('TR BUSINESS company profile', () => {
 
   it('keeps item-wise GST and the PDF invoice flow intact', () => {
     expect(business).toContain("calculateInvoiceTotals(invoice.gstMode==='without'?invoiceItems.map(item=>({...item,gstRate:'0'})):invoiceItems,invoice.supplyType)");
-    expect(business).toContain("t('GST లేకుండా','Without GST')");
-    expect(business).toContain("t('GST జోడించు','Add GST')");
+    expect(business).toContain(">With GST</button>");
+    expect(business).toContain(">CGST + SGST</button>");
+    expect(business).toContain(">IGST</button>");
+    expect(business).toContain("gstSelection==='with'");
+    expect(business).toContain("gstSelection==='intra'");
+    expect(business).toContain("gstSelection==='inter'");
     expect(business).toContain('GST Invoice');
     expect(business).toContain('generateInvoicePdf');
     expect(business).toContain('company.signature');
