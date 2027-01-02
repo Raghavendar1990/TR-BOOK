@@ -90,7 +90,7 @@ This checklist follows the user's latest explicit requirements. Preserve the app
 - Multiple independent businesses and a Business Manage page.
 - Business profile: business type, name, company logo, optional GSTIN, office phone numbers, address and optional digital signature.
 - Business Mode shows business names and business-specific records, separate from Personal people and ledgers.
-- A4 invoice PDF with approved TR logo, business details, customer/item details, item-wise GST, totals and optional digital signature.
+- invoice PDF with approved TR logo, business details, customer/item details, item-wise GST, totals and optional digital signature.
 - Per-item GST rate selection including 10%, 15% and 18%, with a maintainable supported rate list.
 - Keep Personal ledger, Chitti, loans, calculators, backup and security intact when adding Business features.
 
