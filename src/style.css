@@ -1888,3 +1888,8 @@ html[data-pa-theme="dark"] .app .empty{color:#aab7c6!important}
 .businessPanel .selectedBusinessTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:13px 16px;border-radius:16px}
 .businessPanel .selectedBusinessTop h2{margin:0!important;min-width:0;overflow-wrap:anywhere;font-size:calc(18px * var(--pa-font-scale, 1))}
 .businessPanel .selectedBusinessTop .personMenu{background:#e5f2ff!important;color:#087bb8!important;width:40px;height:40px}
+
+
+/* Business landing: place the three navigation tabs at the top without the redundant heading. */
+.app .businessPanel{padding-top:4px!important}
+.app .businessPanel>.extraTabs{margin-top:0!important}
