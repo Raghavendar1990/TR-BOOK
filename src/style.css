@@ -1879,3 +1879,7 @@ html[data-pa-theme="dark"] .app .empty{color:#aab7c6!important}
 .accountActionMenu{position:absolute;right:4px;top:calc(100% - 4px);z-index:30;min-width:132px;padding:5px;border:1px solid var(--line,#d8e0ea);border-radius:12px;background:var(--panel,#fff);box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .accountActionMenu button{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;font:inherit}
 .accountActionMenu button:active{background:rgba(100,130,170,.14)}
+
+
+/* Selected business company actions menu */
+.ledgerCompanyTitle{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;width:100%}.ledgerCompanyTitle h2{margin:0}.ledgerCompanyTitle .accountMenuWrap{position:relative;display:inline-flex;align-items:center}.ledgerCompanyTitle .personMenu{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:inherit;padding:6px;min-width:34px;min-height:34px}.ledgerCompanyTitle .accountActionMenu{z-index:20;right:0;top:calc(100% + 4px);min-width:190px;text-align:left}
